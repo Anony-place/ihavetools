@@ -74,8 +74,10 @@ function guideHtml(tool) {
     if (b.links) {
       if (!Array.isArray(b.links) || !b.links.length) throw new Error(`Invalid guide links for ${tool.id}`);
       const links = b.links.map(link => {
-        if (!link || typeof link.text !== 'string' || !link.text.trim() || !tools.some(t => t.id === link.id) || link.id === tool.id) throw new Error(`Invalid guide link for ${tool.id}`);
-        return `<li><a href="/tools/${esc(link.id)}/">${esc(link.text)}</a></li>`;
+        const label = typeof link?.text === 'string' && link.text.trim() ? link.text.trim() : (typeof link?.label === 'string' && link.label.trim() ? link.label.trim() : '');
+        if (!link || !label || !tools.some(t => t.id === link.id) || link.id === tool.id) throw new Error(`Invalid guide link for ${tool.id}`);
+        const note = typeof link.note === 'string' && link.note.trim() ? ` — ${esc(link.note.trim())}` : '';
+        return `<li><a href="/tools/${esc(link.id)}/">${esc(label)}</a>${note}</li>`;
       });
       parts.push(`<ul>${links.join('')}</ul>`);
     }
@@ -102,7 +104,8 @@ const THEME_INIT = `<script>(function(){try{var t=localStorage.getItem('iht-them
    the HTML for crawlers and paint without JS (no layout shift). site.js only
    adds behaviour (theme values, toggles) to these elements. */
 function headerHtml(home, withSearch = false) {
-  const searchHtml = withSearch ? `<a class="icon-btn mobile-search-launch" href="${ROOT_PREFIX}#all-tools" aria-label="Search tools" aria-expanded="false" aria-controls="header-search-box">${icon('search')}</a><div id="header-search-box" class="search-box header-search" role="search"><span class="search-glyph">${icon('search')}</span><label class="sr-only" for="global-search">Search tools</label><input id="global-search" type="search" placeholder="Search ${tools.length} tools… (Ctrl K)" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"><ul class="search-results" id="search-results" role="listbox" aria-label="Matching tools" hidden></ul><span class="sr-only search-status" role="status" aria-live="polite"></span></div>` : (home ? '' : `<a class="btn btn-secondary btn-sm hide-sm" href="${ROOT_PREFIX}" aria-label="Search all tools" style="gap:7px"><span style="display:inline-flex">${icon('search')}</span>Search</a>`);
+  const cmdkBtn = `<button type="button" class="cmdk-trigger" data-open-cmdk aria-label="Open quick launcher (Ctrl+K)"><span style="display:inline-flex">${icon('search')}</span><span class="hide-sm">Quick jump</span><kbd class="cmdk-kbd hide-sm" aria-hidden="true">Ctrl K</kbd></button>`;
+  const searchHtml = withSearch ? `<a class="icon-btn mobile-search-launch" href="${ROOT_PREFIX}#all-tools" aria-label="Search tools" aria-expanded="false" aria-controls="header-search-box">${icon('search')}</a><div id="header-search-box" class="search-box header-search" role="search"><span class="search-glyph">${icon('search')}</span><label class="sr-only" for="global-search">Search tools</label><input id="global-search" type="search" placeholder="Search ${tools.length} tools… (Ctrl K)" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"><ul class="search-results" id="search-results" role="listbox" aria-label="Matching tools" hidden></ul><span class="sr-only search-status" role="status" aria-live="polite"></span></div>` : cmdkBtn;
   const drop = `<details class="nav-drop"><summary>Categories <span style="display:inline-flex;width:14px">${icon('arrow-down')}</span></summary><div class="dropdown-panel">${categories.map((c) => `<a href="${ROOT_PREFIX}categories/${c.id}/"><span style="display:inline-flex">${icon(c.icon)}</span>${esc(c.name)} <span class="dd-count" aria-label="${toolsByCategory(c.id).length} tools">${toolsByCategory(c.id).length}</span></a>`).join('')}</div></details>`;
   const popular6 = tools.slice().sort((a, b) => b.popularity - a.popularity).slice(0, 6);
   // Mobile menu links are text-only: 22 fewer icon references per page.
@@ -152,6 +155,9 @@ function layout({ bodyClass, title, description, canonical, jsonLd = [], content
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${pageUrl(ogImage)}">
 ${THEME_INIT}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="${ROOT_PREFIX}assets/css/styles.css">
 ${preloads}
 ${ld}
@@ -236,9 +242,9 @@ function buildHome() {
       <span class="sr-only search-status" role="status" aria-live="polite"></span>
     </div>
     <nav class="quick-links" aria-label="Quick access to tools">
-      <span>Try a tool</span><a href="/tools/pdf-merge/">Merge PDF</a><a href="/tools/image-compressor/">Compress image</a><a href="/tools/json-formatter/">Format JSON</a><a href="/tools/emi-calculator/">Calculate EMI</a>
+      <span>Popular</span><a href="/tools/python-playground/">Python 3 Playground</a><a href="/tools/pdf-compress/">Compress PDF</a><a href="/tools/pdf-merge/">Merge PDF</a><a href="/tools/invoice-generator/">Invoice Generator</a><a href="/tools/json-formatter/">Format JSON</a><a href="/tools/mortgage-calculator/">Mortgage Calculator</a>
     </nav>
-    <div class="hero-badges"><span class="badge">${icon('check')} ${tools.length} free tools</span><span class="badge">${icon('shield-check')} Runs in your browser</span><span class="badge">${icon('zap')} No sign-up</span></div>
+    <p class="hero-meta"><span>${tools.length} free tools</span><span class="meta-sep" aria-hidden="true">·</span><span>Runs in your browser</span><span class="meta-sep" aria-hidden="true">·</span><span>No sign-up</span></p>
   </div>
 </section>
 
@@ -300,12 +306,26 @@ function buildHome() {
 <section class="section" id="all-tools">
   <div class="container">
     <div class="section-head">
-      <div><h2>All tools A–Z</h2><p class="section-sub">Every tool on iHaveTools — all ${tools.length} of them work.</p></div>
-      <span class="section-sub">${tools.length} tools</span>
+      <div><h2>All tools A–Z</h2><p class="section-sub">Every tool on iHaveTools — all ${tools.length} of them work locally in your browser.</p></div>
+      <span class="section-sub" id="atoz-count">${tools.length} tools</span>
     </div>
-    <ul class="atoz">
-      ${atoz.map((t) => `<li><a href="${ROOT_PREFIX}tools/${t.id}/">${icon(t.icon)}<span>${esc(t.name)}</span><span class="cat-tag">${esc(categoryById.get(t.categories[0])?.name || '')}</span></a></li>`).join('')}
+    <div class="atoz-controls">
+      <div class="atoz-cat-filters" role="group" aria-label="Filter tools by category">
+        <button type="button" class="atoz-filter-btn is-active" data-cat-filter="all" aria-pressed="true">All (${tools.length})</button>
+        ${categories.map((c) => `<button type="button" class="atoz-filter-btn" data-cat-filter="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}
+      </div>
+      <div class="atoz-search-wrap">
+        <label class="sr-only" for="atoz-filter-input">Filter directory by name</label>
+        <input id="atoz-filter-input" type="search" placeholder="Filter directory by name…" autocomplete="off">
+      </div>
+    </div>
+    <ul class="atoz" id="atoz-list">
+      ${atoz.map((t) => `<li data-cats="${t.categories.join(' ')}" data-name="${esc((t.name + ' ' + t.id.replace(/-/g, ' ')).toLowerCase())}"><a href="${ROOT_PREFIX}tools/${t.id}/">${icon(t.icon)}<span>${esc(t.name)}</span><span class="cat-tag">${esc(categoryById.get(t.categories[0])?.name || '')}</span></a></li>`).join('')}
     </ul>
+    <div class="atoz-empty" id="atoz-empty" hidden>
+      <p>No tools match this filter.</p>
+      <button type="button" class="btn btn-secondary btn-sm" id="atoz-reset">Reset filter</button>
+    </div>
   </div>
 </section>
 
@@ -348,6 +368,14 @@ function buildHome() {
 function buildCategory(c) {
   const list = toolsByCategory(c.id);
   const others = categories.filter((x) => x.id !== c.id).slice(0, 8);
+  const catFaqs = Array.isArray(c.faqs) && c.faqs.length ? c.faqs : [];
+  const guideSection = (c.hubIntro || catFaqs.length) ? `
+<section class="section category-guide">
+  <div class="container" style="max-width:860px">
+    ${c.hubIntro ? `<h2>About ${esc(c.name)} tools</h2><p class="category-intro">${esc(c.hubIntro)}</p>` : ''}
+    ${catFaqs.length ? `<h2>Frequently asked questions</h2><div class="faq-list">${catFaqs.map((f) => `<details><summary>${esc(f.q)}</summary><p class="faq-a">${esc(f.a)}</p></details>`).join('')}</div>` : ''}
+  </div>
+</section>` : '';
   const content = `
 ${breadcrumb([[c.name]])}
 <div class="container">
@@ -361,27 +389,31 @@ ${breadcrumb([[c.name]])}
   <div class="container">
     <div class="card-grid cols-3">${list.map(toolCard).join('')}</div>
   </div>
-</section>
+</section>${guideSection}
 <section class="section tint">
   <div class="container">
     <div class="section-head"><div><h2>Other categories</h2></div><a class="section-link" href="${ROOT_PREFIX}#all-tools">All tools A–Z →</a></div>
     <div class="card-grid cols-3">${others.map(categoryCard).join('')}</div>
   </div>
 </section>`;
+  const jsonLd = [
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${c.name} Tools`, description: c.description, url: pageUrl(`/categories/${c.id}/`), inLanguage: 'en', isPartOf: { '@id': `${pageUrl('/')}#site` } },
+    { '@context': 'https://schema.org', '@type': 'ItemList', name: `${c.name} tools`, itemListElement: list.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: pageUrl(`/tools/${t.id}/`) })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: pageUrl('/') },
+      { '@type': 'ListItem', position: 2, name: c.name, item: pageUrl(`/categories/${c.id}/`) },
+    ] },
+  ];
+  if (catFaqs.length) {
+    jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: catFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+  }
   write(`categories/${c.id}/index.html`, layout({
     bodyClass: 'page-category',
     title: `${c.name} Tools — Free Online, No Sign-Up | ${site.name}`,
     description: metaDesc(`Free ${c.name.toLowerCase()} tools online (${list.length}) — ${c.description} No sign-up; tools run in your browser.`),
     canonical: pageUrl(`/categories/${c.id}/`),
     ogImage: `/assets/og/category-${c.id}.png`,
-    jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${c.name} Tools`, description: c.description, url: pageUrl(`/categories/${c.id}/`), inLanguage: 'en', isPartOf: { '@id': `${pageUrl('/')}#site` } },
-      { '@context': 'https://schema.org', '@type': 'ItemList', name: `${c.name} tools`, itemListElement: list.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: pageUrl(`/tools/${t.id}/`) })) },
-      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: pageUrl('/') },
-        { '@type': 'ListItem', position: 2, name: c.name, item: pageUrl(`/categories/${c.id}/`) },
-      ] },
-    ],
+    jsonLd,
     content,
   }));
 }
@@ -412,6 +444,7 @@ ${breadcrumb([[cat.name, `/categories/${cat.id}/`], [t.name]])}
     <noscript><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
     <div id="tool-app" data-tool-id="${t.id}"></div>
   </div>
+  ${related.length ? `<nav class="workflow-strip" aria-label="Continue your workflow"><span class="workflow-head">Continue your workflow</span><div class="workflow-links">${related.slice(0, 3).map((r) => `<a class="workflow-link" href="${ROOT_PREFIX}tools/${r.id}/"><span class="workflow-icon" aria-hidden="true">${icon(r.icon)}</span><span>${esc(r.name)}</span><span class="workflow-arrow" aria-hidden="true">→</span></a>`).join('')}</div></nav>` : ''}
 </div>
 <section class="section tool-docs" style="padding-top:8px">
   <div class="container" style="max-width:860px">
@@ -431,7 +464,7 @@ ${breadcrumb([[cat.name, `/categories/${cat.id}/`], [t.name]])}
 </section>`;
   write(`tools/${t.id}/index.html`, layout({
     bodyClass: 'page-tool',
-    title: `${t.name} — Free & Online | ${site.name}`,
+    title: t.name.length > 32 ? `${t.name} | ${site.name}` : `${t.name} — Free & Online | ${site.name}`,
     description: metaDesc(t.description),
     canonical: pageUrl(`/tools/${t.id}/`),
     // Top tools carry their own OG image (scripts/og.mjs); the rest share their category's.
@@ -507,7 +540,7 @@ ${body}
       body: `
     <section><h2>What data the tools process</h2>
     <p>Tools run in your browser. Files you select for PDF, image, audio and video processing and text entered into text tools are processed locally rather than uploaded for processing. Browser extensions, operating-system software, screen captures, downloads and services you choose to use separately are outside our control.</p>
-    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). That service receives the requested video ID and normal request information such as your IP address, under its own policies. Opening external links or QR-code actions also contacts their destinations. Code run in the HTML preview can load external resources or send data to other services; only run trusted code and avoid secrets.</p></section>
+    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground downloads the static Pyodide WebAssembly runtime on demand from jsDelivr CDN (cdn.jsdelivr.net) on first run while executing your Python code strictly inside your local browser Web Worker. Those CDNs receive normal request information such as your IP address under their own policies. Opening external links or QR-code actions also contacts their destinations. Code run in the HTML preview can load external resources or send data to other services; only run trusted code and avoid secrets.</p></section>
     <section><h2>Optional calculator links</h2>
     <p>Calculator inputs are not automatically added to the address bar. If you choose “Copy link with inputs”, the resulting link contains your values in its URL fragment. Fragments are not sent in normal HTTP requests, but anyone with the link can read them; they may also remain in browser history, bookmarks, clipboard or sharing apps. Avoid sharing sensitive information. “Copy page link” excludes inputs.</p>
     <p>Older links may contain values in the query string. Opening one sends those values to the host and intermediaries as part of the request and may record them in logs or history. The tool removes known input parameters from the address bar after loading, but cannot erase earlier records or prevent the initial request.</p></section>

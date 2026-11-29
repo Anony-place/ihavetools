@@ -5,17 +5,19 @@
 // else: if a tool is not in this registry, it does not exist on the site.
 // =============================================================================
 
+import { GLOBAL_POPULARITY, TOOL_GUIDES, TOOL_FAQS, CATEGORY_SEO } from './registry-seo-content.js';
+
 export const site = {
   name: 'iHaveTools',
   tagline: 'Free, fast, useful online tools.',
   description:
-    'Free online tools for everyday work — calculators, text utilities, image tools, converters and developer helpers. Most processing happens in your browser.',
+    'Free online tools for everyday work — PDF utilities, image compressors, calculators, text tools, unit converters and developer helpers. Runs locally in your browser with no sign-up.',
   // Primary canonical host. NOTE: ihavetools.web.app was never actually
   // deployed on Firebase ("Site Not Found") — the live, auto-deployed home
   // is Vercel. Point this at a custom domain here when one is bought.
   url: 'https://i-have-tools.vercel.app',
   themeColor: '#4f46e5',
-  themeColorDark: '#0b0f1a',
+  themeColorDark: '#0b0d12',
 };
 
 export const categories = [
@@ -23,19 +25,19 @@ export const categories = [
   { id: 'image',      name: 'Image',           icon: 'image',        description: 'Compress, resize, convert and crop images locally in your browser. Output quality and processing time depend on your settings and device.' },
   { id: 'video',      name: 'Video',           icon: 'film',         description: 'Inspect video files and pull out their audio track — processed locally in your browser.' },
   { id: 'audio',      name: 'Audio',           icon: 'volume',       description: 'Generate, trim and re-speed audio without uploading a thing. Decoded and rendered in your browser.' },
-  { id: 'text',       name: 'Text',            icon: 'type',         description: 'Counters, case converters, sorters and diff tools for working with text quickly.' },
-  { id: 'calculators',name: 'Calculators',     icon: 'calculator',   description: 'Everyday calculators for percentages, loans, discounts, health and money decisions.' },
-  { id: 'converters', name: 'Converters',      icon: 'repeat',       description: 'Convert between units of length, weight, temperature, data and more with exact factors.' },
-  { id: 'developer',  name: 'Developer',       icon: 'code',         description: 'Formatters, encoders, decoders and generators for daily development work.' },
+  { id: 'text',       name: 'Text',            icon: 'type',         description: 'Counters, case converters, sorters, diff tools and Markdown preview for working with text quickly.' },
+  { id: 'calculators',name: 'Calculators',     icon: 'calculator',   description: 'Everyday calculators for mortgages, percentages, loans, compound growth, discounts, health and money decisions.' },
+  { id: 'converters', name: 'Converters',      icon: 'repeat',       description: 'Convert between units of length, weight, area, temperature, data and more with exact factors.' },
+  { id: 'developer',  name: 'Developer',       icon: 'code',         description: 'Formatters, Markdown preview, cron parser, encoders, decoders and generators for daily development work.' },
   { id: 'security',   name: 'Security',        icon: 'shield',       description: 'Password, hash and randomness tools built on your browser’s cryptographic APIs.' },
-  { id: 'web-seo',    name: 'Web & SEO',       icon: 'globe',        description: 'Meta tags, robots.txt, sitemaps and URL utilities for site owners and marketers.' },
+  { id: 'web-seo',    name: 'Web & SEO',       icon: 'globe',        description: 'Meta tags, Open Graph previews, robots.txt, sitemaps, QR codes and URL utilities for site owners and marketers.' },
   { id: 'color',      name: 'Color',           icon: 'droplet',      description: 'Pick, convert and compare colors — HEX, RGB, HSL, contrast ratios and palettes.' },
-  { id: 'data',       name: 'Data',            icon: 'database',     description: 'Convert between CSV, JSON and JSON Lines with correct quoting and escaping.' },
-  { id: 'math',       name: 'Math',            icon: 'sigma',        description: 'Averages, ratios, GCD/LCM and other small math utilities with clear results.' },
-  { id: 'datetime',   name: 'Date & Time',     icon: 'calendar',     description: 'Date differences, date arithmetic and time zone conversion without the mental math.' },
-  { id: 'student',    name: 'Student',         icon: 'graduation',   description: 'Scientific, fraction and duration calculators for homework and study.' },
-  { id: 'misc',       name: 'Miscellaneous',   icon: 'grid',         description: 'Useful tools that do not fit a neat box — starting with cryptographically random numbers.' },
-];
+  { id: 'data',       name: 'Data',            icon: 'database',     description: 'Convert between CSV, JSON, YAML and JSON Lines with strict validation and clean formatting.' },
+  { id: 'math',       name: 'Math',            icon: 'sigma',        description: 'Averages, ratios, quadratics, probability, GCD/LCM and other math utilities with clear results.' },
+  { id: 'datetime',   name: 'Date & Time',     icon: 'calendar',     description: 'Date differences, business days, cron schedules, ISO weeks and time zone utilities without the mental math.' },
+  { id: 'student',    name: 'Student',         icon: 'graduation',   description: 'CGPA, GPA, attendance, scientific, fraction and study calculators for homework and exams.' },
+  { id: 'misc',       name: 'Miscellaneous',   icon: 'grid',         description: 'Handy everyday tools that do not fit a neat box — spin wheels, dice rollers, Morse code and cryptographic random numbers.' },
+].map((c) => ({ ...c, ...(CATEGORY_SEO[c.id] || {}) }));
 
 // fields: id (slug), name, icon, categories (first = primary), blurb (cards),
 // description (page lede), keywords, aliases, popularity 0-100, featured,
@@ -48,15 +50,6 @@ const T = (t) => ({ popularity: 50, featured: false, faqs: null, guide: null, al
 
 export const tools = [
   // ── Developer ──────────────────────────────────────────────────────────────
-  T({ id:'python-playground', name:'Python Playground', icon:'code', engine:'developer', categories:['developer','student'],
-    related:['html-live-preview','json-formatter','regex-tester'],
-    blurb:'Run small Python 3 programs in your browser with standard input.',
-    description:'Write and run Python 3 in a browser worker with standard input, output and errors. Each run starts fresh.',
-    keywords:['python playground','online python compiler','python interpreter','run python online','python code editor'], aliases:['python runner','python online'], popularity:80, added:'2026-10-31',
-    privacyOverride:'Code and input are not uploaded by this tool; code you run can access browser APIs and make network requests. Run only trusted code and do not enter secrets.',
-    steps:'Write a Python program and optionally provide standard input, one line at a time.|Press Run Python and wait for the runtime and result.|Stop a running program if needed; copy output or download your code.',
-    guide:[{h:'Try a program with input',p:'Put a name on the first line of standard input and run: name = input("Name: "); print("Hello", name). Input is supplied before execution, not interactively. Every run starts a fresh interpreter; variables and files are not retained.'},{h:'What works and what does not',list:['Pyodide runs Python 3 in WebAssembly in a browser worker. The runtime downloads from this site on first use and may take time or use significant memory. A modern browser is required.', 'Python standard library support differs from desktop Python. Third-party package installation, native executables, GUI windows, sockets and persistent files are not supported by this tool. Some imports or system calls may fail.', 'Output is limited to 100,000 bytes. Execution is stopped after 15 seconds, excluding initialization; the stop control terminates the worker. Heavy code can still exhaust device memory or make the browser unresponsive.']},{h:'Security and privacy',p:'A worker is not a security sandbox. Code can use browser APIs and make network requests; do not run untrusted code or enter passwords or secrets. This tool does not save or upload editor text. Download your work before leaving.'}],
-    faqs:[{q:'Is the code uploaded?',a:'The tool runs code locally and does not upload it, but code you run can make network requests. Do not run untrusted code or enter secrets.'},{q:'Can I use input()?',a:'Yes. Enter input lines before running. Interactive prompts while the program is running are not supported.'},{q:'Can I install packages?',a:'No package installation is provided. Pyodide is not identical to desktop Python, and some standard-library modules are unavailable.'}] }),
   T({ id: 'html-live-preview', name: 'Live HTML Editor & Preview', icon: 'code', engine: 'developer', categories: ['developer', 'web-seo'],
     related: ['html-formatter', 'css-formatter', 'js-formatter', 'json-formatter'],
     blurb: 'Edit HTML, CSS and JavaScript with a live sandboxed preview.',
@@ -1005,7 +998,7 @@ export const tools = [
     keywords: ['compress image', 'image optimizer', 'reduce image size', 'jpeg', 'png', 'webp', 'file size', 'target size', 'compress image to kb'],
     aliases: ['compress jpeg', 'compress png', 'reduce image size', 'image optimizer', 'image compression'],
     popularity: 92, featured: true, added: '2026-06-04',
-    steps: 'Drop or choose an image (JPG, PNG or WebP).|Choose the format, quality and optional maximum dimensions, or a maximum and optional minimum size for JPEG/WebP.|Click Compress, inspect the preview and compare sizes, then download.',
+    steps: 'Drop or choose an image (JPG, PNG or WebP).|Choose the format, quality and optional max width, or a target KiB for JPEG/WebP.|Click Compress, inspect the preview and compare sizes, then download.',
     guide: [
       { h: 'Lossy vs lossless, in one minute',
         p: 'JPEG and this browser’s quality-based WebP output are lossy: details can be discarded even at high quality. PNG encodes the canvas losslessly, but resizing, decoding and colour conversion can still alter the original pixels. JPEG flattens transparency onto white; PNG or WebP can retain it. Preserve the original and inspect the result.' },
@@ -1017,7 +1010,7 @@ export const tools = [
           ['Logo / graphic with transparency', 'Try PNG or WebP; inspect edges', '— / 90+'],
         ] },
         p: 'Start around 80 for a photo, then inspect at the intended display size and compare output bytes. Format, image content and browser encoder all affect results; no format is always smallest.' },
-      { h: 'Try a target size', p: 'For JPEG or WebP, enter a maximum and optionally a minimum in KB (1,000 bytes) or KiB (1,024 bytes). The tool searches a bounded set of qualities and checks the actual output bytes; it can fail even if an untested quality would fit. It does not automatically resize to meet a target or guarantee the best quality. Adjust the range or maximum dimensions if needed. PNG does not support this quality search. Check your form’s current requirements; no portal acceptance is guaranteed.' },
+      { h: 'Try a target size', p: 'For JPEG or WebP, enter a target in KiB (1 KiB is 1,024 bytes). The tool tests a bounded set of quality levels and returns a tested file at or below the target, if found. It does not resize automatically or guarantee the best quality. If no tested quality fits, increase the target or lower max width. PNG does not support this quality search.' },
       { h: 'Shrink dimensions before quality',
         p: 'A 4000 × 3000 image resized to 800 × 600 has 25 times fewer pixels, but file size does not fall by a predictable percentage. A smaller width can reduce bytes while discarding detail; inspect on the actual display and keep the original. A maximum width does not enlarge a smaller image.' },
     ],
@@ -1103,11 +1096,10 @@ export const tools = [
     keywords: ['crop image', 'cut image', 'trim photo', 'square crop', '16:9'],
     aliases: ['photo cropper', 'cut image', 'image cutter'],
     popularity: 72, added: '2026-09-16',
-    steps: 'Choose an image; the full image is selected initially.|Drag a selection or enter left, top, width and height in pixels. Choose an aspect preset and use Center selection if needed.|Optionally enter both output dimensions and a JPEG/WebP maximum file size. Choose the format, crop and inspect the result before downloading.',
+    steps: 'Choose an image; the full image is selected initially.|Drag a selection or enter left, top, width and height in pixels. Choose an aspect preset and use Center selection if needed.|Choose PNG, JPEG or WebP and quality if applicable, then crop and download.',
     guide: [
-      {h:'Choose a crop', p:'Coordinates start at the top-left of the decoded image. Enter whole-number left, top, width and height within its boundaries, or drag on the preview. By default the selected rectangle is cut out without resizing; Select full image resets the rectangle. Optionally specify both output dimensions to resize. A different output aspect ratio stretches the image; check the preview.'},
+      {h:'Choose a crop', p:'Coordinates start at the top-left of the decoded image. Enter whole-number left, top, width and height within its boundaries, or drag on the preview. The selected rectangle is cut out without resizing; Select full image resets the rectangle.'},
       {h:'Aspect ratios and centering', p:'A ratio preset adjusts the current selection from its top-left and constrains new drags. Center selection instead fits the active ratio inside the whole image and centers it. Free mode selects the whole image. Pixel rounding can make the ratio approximate, especially for very small images; manually edited coordinates can use any ratio.'},
-      {h:'Fit a form upload limit', p:'After selecting your crop, optionally enter both required output dimensions and a maximum file size in decimal KB or binary KiB. For JPEG or WebP the browser tests a limited number of qualities and reports the actual bytes; no match may be found. It does not enforce a minimum size or guarantee portal acceptance. Check the current form requirements and inspect the result.'},
       {h:'Formats and privacy', p:'Processing is local. PNG and WebP can retain transparency; JPEG uses white behind transparent pixels. JPEG and quality-based WebP are lossy. Canvas re-encoding may discard metadata, color profiles and animation; browser decoding may apply orientation. Keep the original and check the result. Input is limited to 100 MiB and output to 16,384 pixels per side and 40 million pixels; browser memory limits vary.'}
     ] }),
   T({ id: 'image-metadata-viewer', name: 'Image Metadata Viewer', icon: 'info', engine: 'image', categories: ['image'],
@@ -2773,7 +2765,529 @@ export const tools = [
       {h:'Year-boundary example',p:'1 January 2021 was a Friday in ISO week 2020-W53. That week ran from Monday 28 December 2020 to Sunday 3 January 2021.'},
       {h:'Use the right week convention',list:['ISO weeks are not the same as Sunday-start week numbering used by some calendars.', 'A date near New Year may have a different calendar year and ISO week-year.', 'No holidays or time-of-day settings are applied.']}
     ] }),
+
+  // ── Global Flagship Expansion ──────────────────────────────────────────────
+  T({ id:'mortgage-calculator', name:'Mortgage Calculator', icon:'bank', categories:['calculators'], engine:'calculators', popularity:94, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    blurb:'Estimate monthly home mortgage payments with PITI breakdown and yearly amortization.',
+    description:'Calculate monthly home mortgage payments with principal and interest, property tax, home insurance, HOA dues and a year-by-year amortization schedule in your choice of currency.',
+    keywords:['mortgage calculator','home loan payment','piti calculator','mortgage amortization','house payment estimator','down payment','monthly mortgage'],
+    aliases:['home mortgage calculator','house loan calculator','mortgage payment calculator','piti mortgage'],
+    steps:'Enter the home price, down payment (% or amount), annual interest rate and loan term in years|Optionally include annual property tax, home insurance and monthly HOA dues|Click Calculate mortgage to review the monthly PITI breakdown, total interest and downloadable yearly schedule',
+    faqs:[
+      {q:'What does PITI stand for in a mortgage payment?',a:'PITI stands for Principal, Interest, Taxes (property tax) and Insurance (homeowners insurance). Many buyers also budget for monthly HOA or condo dues.'},
+      {q:'How does a larger down payment affect monthly costs?',a:'A higher down payment lowers your borrowed loan amount directly, reducing both the monthly principal-and-interest payment and total lifetime interest paid.'},
+      {q:'Does this calculator include PMI or closing costs?',a:'No. Private mortgage insurance (PMI), lender origination fees and closing costs vary by loan program and region; this tool focuses on core loan amortization plus optional tax, insurance and HOA inputs.'},
+      {q:'Can I switch currencies for non-US mortgages?',a:'Yes. Pick USD ($), EUR (€), GBP (£), CAD (C$), AUD (A$) or INR (₹) at the top of the calculator.'},
+    ],
+    guide:[
+      {h:'How fixed-rate mortgage payments are calculated',p:'For a standard fixed-rate amortizing mortgage with loan principal P, monthly interest rate r (annual rate ÷ 12 ÷ 100) and n monthly payments (years × 12), the monthly principal-and-interest payment is P × r × (1 + r)^n ÷ ((1 + r)^n − 1). In early years most of each payment covers interest; in later years most reduces principal.'},
+      {h:'Sample 30-year vs 15-year mortgage comparison ($400,000 home, 20% down, 6.5% APR)',table:{
+        head:['Term','Loan amount','Monthly P&I','Total interest','Total paid (P&I)'],
+        rows:[
+          ['30 years','320,000','2,022.62','408,142.36','728,142.36'],
+          ['15 years','320,000','2,787.54','181,757.88','501,757.88'],
+        ],
+      }},
+      {h:'Key factors to verify with your lender',list:[
+        'Some regions (such as Canada) compound fixed-rate mortgages semi-annually rather than monthly; check your lender’s exact compounding convention.',
+        'Property tax and homeowners insurance rates change over time even when your mortgage interest rate is fixed.',
+        'Compare extra payment impact using our Loan Prepayment Calculator to see how lump sums or higher monthly payments shorten payoff time.',
+      ]},
+      {h:'Related home & loan calculators',links:[
+        {id:'loan-prepayment-calculator',label:'Loan Prepayment Calculator',note:'model extra monthly or lump-sum payments'},
+        {id:'emi-calculator',label:'EMI Calculator',note:'compare two loan rates and tenures side by side'},
+        {id:'debt-to-income-calculator',label:'Debt-to-Income Calculator',note:'check how a new mortgage fits lender DTI thresholds'},
+      ]},
+    ] }),
+
+  T({ id:'markdown-preview', name:'Markdown Live Preview', icon:'file-text', categories:['developer','text'], engine:'developer', popularity:93, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    blurb:'Write GitHub-flavored Markdown with live split-pane HTML preview, toolbar and safe export.',
+    description:'Write and preview Markdown side by side with instant HTML rendering, formatting toolbar, tables, fenced code blocks, task lists, word stats and one-click HTML or .md export.',
+    keywords:['markdown preview','markdown editor','markdown to html','gfm preview','live markdown','readme editor','markdown viewer'],
+    aliases:['markdown to html','online markdown editor','readme preview','gfm viewer'],
+    steps:'Type or paste Markdown in the left editor pane — or use the formatting toolbar buttons|Inspect the live rendered preview on the right, or toggle HTML Source to view the generated markup|Copy the Markdown or sanitized HTML, or download a .md or .html file locally',
+    faqs:[
+      {q:'Which Markdown features are supported?',a:'Headings (H1–H6), bold, italic, strikethrough, inline code, fenced code blocks, ordered and unordered lists, GFM task checklists, tables, blockquotes, horizontal rules, links and safe HTTP/HTTPS images.'},
+      {q:'Is raw HTML or script injection safe in the preview?',a:'Yes. The renderer escapes raw HTML tags and blocks unsafe URL schemes such as javascript: or data: links before rendering the preview.'},
+      {q:'Can I export the rendered HTML or save a .md file?', a:'Yes. Copy the clean HTML source to your clipboard or download either a .md file or a standalone styled .html document.'},
+      {q:'Does my document leave my browser?',a:'No. Markdown parsing, preview rendering and file exports run 100% locally on your device.'},
+    ],
+    guide:[
+      {h:'Quick Markdown syntax reference',table:{
+        head:['Element','Markdown syntax','Rendered output'],
+        rows:[
+          ['Heading','## Section title','<h2>Section title</h2>'],
+          ['Bold & italic','**bold** and *italic*','<strong>bold</strong> and <em>italic</em>'],
+          ['Link','[iHaveTools](https://i-have-tools.vercel.app)','Clickable hyperlink'],
+          ['Task list','- [x] Done / - [ ] Next','Interactive checklist items'],
+          ['Table','| Col A | Col B | + separator row','Responsive HTML table'],
+        ],
+      }},
+      {h:'Safe HTML rendering by design',list:[
+        'All raw HTML characters (<, >, &, ") in Markdown text are escaped before inline formatting runs.',
+        'Links and images are filtered so only http:, https:, mailto: and #anchor URLs produce active href/src attributes.',
+        'Word count, character count and estimated reading time update live as you edit.',
+      ]},
+      {h:'Companion writing & markup tools',links:[
+        {id:'html-formatter',label:'HTML Formatter',note:'beautify or minify exported HTML markup'},
+        {id:'word-counter',label:'Word Counter',note:'check reading time and word goals on long drafts'},
+        {id:'text-diff',label:'Text Diff',note:'compare two versions of a README or markdown doc'},
+      ]},
+    ] }),
+
+  T({ id:'yaml-to-json', name:'YAML to JSON Converter', icon:'code', categories:['data','developer'], engine:'data', popularity:90, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    blurb:'Convert YAML to formatted JSON and JSON back to clean YAML locally in your browser.',
+    description:'Convert YAML configuration files to strict formatted JSON and transform JSON back into clean YAML locally. Supports nested mappings, lists, quoted strings, block scalars and comments.',
+    keywords:['yaml to json','json to yaml','yml converter','kubernetes yaml','docker compose yaml','yaml parser','config converter'],
+    aliases:['yml to json','json to yml','yaml json converter','convert yaml to json'],
+    steps:'Paste YAML or JSON — or drop a local .yaml, .yml or .json file|Choose your desired indentation (2 spaces, 4 spaces or compact JSON)|Click YAML → JSON or JSON → YAML, then copy or download the converted file',
+    faqs:[
+      {q:'Does this converter work in both directions?',a:'Yes. Click YAML → JSON to parse YAML into formatted JSON, or click JSON → YAML to emit clean indented YAML from any valid JSON input.'},
+      {q:'Which YAML features are supported?',a:'Standard YAML 1.2 mappings, nested sequences, flow arrays/objects ([], {}), single- and double-quoted strings, numbers, booleans, null, comments and literal/folded block scalars (| and >).'},
+      {q:'What happens with duplicate keys or unsupported YAML anchors?',a:'Duplicate keys in the same mapping and unsupported anchors/aliases (& and *) raise a clear error instead of silently overwriting or misreading configuration data.'},
+      {q:'Are Kubernetes or CI config files uploaded anywhere?',a:'No. All parsing and serialization run strictly in your browser memory.'},
+    ],
+    guide:[
+      {h:'Common YAML ↔ JSON differences to watch for',table:{
+        head:['Feature','YAML','JSON'],
+        rows:[
+          ['Comments','# supported anywhere','Not valid in strict RFC 8259 JSON'],
+          ['Strings','Often unquoted (name: api)','Always double-quoted ("name": "api")'],
+          ['Multiline text','Block scalars (| and >)','Escaped \\n inside double quotes'],
+          ['Trailing commas','Allowed in flow collections','Rejected by strict JSON parsers'],
+        ],
+      }},
+      {h:'Practical DevOps & config tips',list:[
+        'Quote values like "yes", "no", "on", "off" or version numbers like "1.0" if you want them preserved strictly as strings across parsers.',
+        'Check indentation uses spaces rather than tabs — YAML disallows tab indentation for block structure.',
+        'After converting YAML to JSON, you can validate or diff complex payloads using our JSON tools.',
+      ]},
+      {h:'Related data & config tools',links:[
+        {id:'json-formatter',label:'JSON Formatter',note:'pretty-print, sort keys or minify JSON output'},
+        {id:'json-compare',label:'JSON Compare',note:'diff two JSON config snapshots structurally'},
+        {id:'json-to-typescript',label:'JSON to TypeScript',note:'generate TypeScript types from converted JSON'},
+      ]},
+    ] }),
+
+  T({ id:'cron-expression-parser', name:'Cron Expression Parser', icon:'clock', categories:['developer','datetime'], engine:'developer', popularity:91, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    blurb:'Translate 5-field cron schedules into plain English and preview the next 10 run dates.',
+    description:'Decode standard 5-field Unix cron expressions into plain-English schedules, build expressions interactively with presets, and preview the next 10 execution timestamps in Local time or UTC.',
+    keywords:['cron expression parser','crontab guru','cron schedule','cron builder','next cron runs','cron translator','unix cron'],
+    aliases:['cron parser','cron generator','crontab parser','cron schedule explainer'],
+    steps:'Enter a 5-field cron expression (minute, hour, day-of-month, month, day-of-week) or click a preset|Optionally edit any individual field box to update the expression in real time|Switch between Local time and UTC to inspect the next 10 scheduled execution timestamps',
+    faqs:[
+      {q:'What are the 5 fields in a standard Unix cron expression?',a:'From left to right: Minute (0–59), Hour (0–23), Day of Month (1–31), Month (1–12 or JAN–DEC) and Day of Week (0–7 or SUN–SAT, where both 0 and 7 mean Sunday).'},
+      {q:'How does cron handle when both Day-of-Month and Day-of-Week are restricted?',a:'Standard Vixie cron runs when EITHER the day-of-month OR the day-of-week matches (logical OR), whereas if one field is * it matches solely on the other.'},
+      {q:'Does this parser support 6-field seconds or Quartz cron?',a:'This tool implements standard 5-field Unix/Linux, GitHub Actions and Kubernetes CronJob syntax (minute granularity) plus shorthand nicknames like @daily and @hourly.'},
+      {q:'Can I preview schedules in UTC instead of my computer’s local timezone?',a:'Yes. Toggle between Local time and UTC to match cloud servers, GitHub Actions and Kubernetes clusters that schedule in UTC.'},
+    ],
+    guide:[
+      {h:'5-field cron syntax cheat sheet',table:{
+        head:['Field','Allowed values','Special tokens'],
+        rows:[
+          ['Minute','0–59','* , - /'],
+          ['Hour','0–23','* , - /'],
+          ['Day of month','1–31','* , - /'],
+          ['Month','1–12 or JAN–DEC','* , - /'],
+          ['Day of week','0–7 or SUN–SAT (0 & 7 = Sun)','* , - /'],
+        ],
+      }},
+      {h:'Common production cron schedules',list:[
+        '*/15 * * * * — Every 15 minutes (health checks and sync jobs).',
+        '0 9 * * 1-5 — At 09:00 Monday through Friday (weekday digests and reports).',
+        '0 0 1 * * — At midnight on the 1st of every month (monthly billing and cleanup).',
+        '30 2 * * 0 — At 02:30 every Sunday (weekly database backups).',
+      ]},
+      {h:'Related developer & scheduling tools',links:[
+        {id:'timestamp-converter',label:'Unix Timestamp Converter',note:'convert epoch timestamps between UTC and local dates'},
+        {id:'time-zone-converter',label:'Time Zone Converter',note:'compare UTC cron schedules against local team time zones'},
+        {id:'business-day-calculator',label:'Business Day Calculator',note:'count working days and schedule weekday milestones'},
+      ]},
+    ] }),
+
+  T({ id:'python-playground', name:'Python 3 Playground', icon:'terminal', categories:['developer','student'], engine:'developer', popularity:97, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['javascript-playground','html-live-preview','json-formatter','regex-tester','csv-to-json','markdown-preview'],
+    blurb:'Write and execute real Python 3 code in your browser via Pyodide WebAssembly.',
+    description:'Run real Python 3 scripts locally in an isolated browser Web Worker powered by Pyodide WebAssembly — complete with starter templates, stdout/stderr console, execution timing, stop/reset control and .py download.',
+    keywords:['python playground','online python compiler','run python online','python 3 online','pyodide playground','python sandbox','browser python ide'],
+    aliases:['python online','python compiler','python interpreter','online python runner','python ide'],
+    privacyOverride:'Your Python code executes locally in your browser Web Worker and is never uploaded. On first run, the Python 3 WebAssembly runtime (~10 MB) downloads on demand from jsDelivr CDN and is cached by your browser.',
+    steps:'Pick a starter template or write your own Python 3 code in the editor|Click Run Python (or press Ctrl+Enter) — the Python 3 WebAssembly runtime loads once on demand|Inspect stdout/stderr output, copy results, download script.py, or click Stop to reset infinite loops',
+    faqs:[
+      {q:'Is this real Python 3 or a JavaScript emulator?',a:'It runs genuine CPython 3 compiled to WebAssembly via Pyodide inside an isolated browser Web Worker, supporting real Python syntax and the standard library (math, json, re, statistics, datetime, collections, itertools).'},
+      {q:'Why does the first run take a few seconds?',a:'To keep the rest of the site lightweight, the Python 3 WebAssembly runtime (~10 MB) is downloaded on demand from jsDelivr CDN only when you click Run Python. Subsequent runs execute in milliseconds.'},
+      {q:'What happens if my Python code has an infinite loop?',a:'Execution runs inside a dedicated Web Worker with a configurable safety timeout (10–30 s) and an instant Stop button that terminates and resets the worker without freezing your browser tab.'},
+      {q:'Is my Python code uploaded to any server?',a:'No. Only the static Pyodide WebAssembly runtime files are fetched from jsDelivr; your code and output remain strictly inside your browser.'},
+    ],
+    guide:[
+      {h:'What works out of the box in Python 3 Playground',list:[
+        'Full CPython 3 syntax: f-strings, list/dict comprehensions, dataclasses, type hints, generators, decorators and classes.',
+        'Standard library modules including math, statistics, json, re, datetime, collections, itertools, functools, random and decimal.',
+        'Ctrl+Enter (⌘+Enter on Mac) runs your script immediately; optional 4-space Tab indentation keeps editing comfortable.',
+      ]},
+      {h:'Built-in safety & browser limits',list:[
+        'Runs in an isolated Web Worker so heavy calculations or infinite loops never lock the page.',
+        'Interactive terminal stdin (input()) and direct raw network sockets are not supported inside the browser sandbox.',
+        'Output is capped at 200,000 characters to prevent accidental print floods from exhausting browser memory.',
+      ]},
+      {h:'Continue your developer workflow',links:[
+        {id:'javascript-playground',label:'JavaScript Sandbox',note:'test ES2024 JavaScript snippets in an instant zero-download worker'},
+        {id:'json-formatter',label:'JSON Formatter',note:'inspect and pretty-print JSON payloads generated by your scripts'},
+        {id:'regex-tester',label:'Regex Tester',note:'debug regular expressions before using them with Python re'},
+      ]},
+    ] }),
+
+  T({ id:'javascript-playground', name:'JavaScript Sandbox', icon:'code', categories:['developer','web-seo'], engine:'developer', popularity:94, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['python-playground','html-live-preview','js-formatter','json-formatter','regex-tester','cron-expression-parser'],
+    blurb:'Run ES2024 JavaScript in an isolated Web Worker with captured console output.',
+    description:'Test modern ES2024 JavaScript and async/await snippets instantly inside an isolated browser Web Worker — captures console.log, console.warn, console.error, return values and execution time with timeout protection.',
+    keywords:['javascript playground','js sandbox','run javascript online','online js compiler','es2024 runner','javascript console online'],
+    aliases:['js playground','javascript runner','online javascript','js console','javascript tester'],
+    steps:'Choose a starter template or write modern ES2024 JavaScript (including async/await)|Press Run JS (or Ctrl+Enter) to execute inside a fresh isolated Web Worker|Review color-coded console logs and return values, copy output or download sandbox.js',
+    faqs:[
+      {q:'Does JavaScript Sandbox support async/await and top-level return?',a:'Yes. Your snippet runs inside an async worker function so you can use await directly and optionally return a value to display it in the console.'},
+      {q:'Can code in the sandbox access cookies or the page DOM?',a:'No. Each run spins up an isolated Web Worker with no access to document, window, cookies or localStorage, and network/importScripts helpers are shadowed.'},
+      {q:'How does timeout protection work?',a:'If a script exceeds your chosen 2s, 5s or 10s limit (for example an infinite while loop), the worker is forcefully terminated so your browser stays responsive.'},
+    ],
+    guide:[
+      {h:'Clean, isolated ES2024 execution',list:[
+        'Supports modern JavaScript features available in your browser: optional chaining, Map/Set, Intl formatters, Web Crypto, structuredClone and async/await.',
+        'Pretty-prints nested objects, arrays, Maps, Sets and Error stack traces directly inside the output console.',
+        'Fresh worker per run ensures global variables never leak between experiments.',
+      ]},
+      {h:'Continue your coding workflow',links:[
+        {id:'python-playground',label:'Python 3 Playground',note:'switch to real CPython 3 WebAssembly execution in your browser'},
+        {id:'html-live-preview',label:'Live HTML Editor & Preview',note:'test full HTML, CSS and DOM scripts side by side'},
+        {id:'js-formatter',label:'JavaScript Formatter',note:'beautify or clean up JavaScript code before sharing'},
+      ]},
+    ] }),
+
+  T({ id:'pdf-compress', name:'PDF Compressor', icon:'minimize', categories:['pdf'], engine:'pdf', popularity:97, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['pdf-merge','pdf-split','pdf-to-image','image-to-pdf','pdf-text-watermark','pdf-metadata-viewer'],
+    blurb:'Shrink PDF file sizes locally with lossless structure optimization or scan raster mode.',
+    description:'Compress PDF files directly in your browser without uploading them. Choose lossless Structure Optimization to keep text crisp, or Visual Raster Compression with adjustable DPI and JPEG quality for heavy scanned PDFs.',
+    keywords:['compress pdf','pdf compressor','reduce pdf size','shrink pdf online','optimize pdf locally','pdf size reducer'],
+    aliases:['reduce pdf file size','make pdf smaller','pdf optimizer','compress pdf free'],
+    steps:'Drop or choose a PDF file (up to 100 MB) — nothing is uploaded|Select Structure optimize (keeps selectable text) or Visual raster (for large scanned PDFs) and adjust DPI/quality if needed|Click Compress PDF, review the exact byte savings, and download your smaller PDF',
+    faqs:[
+      {q:'Which compression mode should I choose?',a:'Start with Structure optimize if your PDF contains digital text and you want it to stay crisp and selectable. Switch to Visual raster (100–144 DPI, 65–75% JPEG quality) for large scanned documents or image-heavy PDFs.'},
+      {q:'Why did my PDF barely shrink in Structure optimize mode?',a:'Many modern PDFs are already saved with compressed object streams. When a PDF is already compact, Structure optimize reports the honest byte delta and recommends Visual raster mode for scans.'},
+      {q:'Are my confidential PDFs uploaded to a server?',a:'Never. Both Structure optimization (pdf-lib) and Visual rasterization (pdf.js + Canvas) execute 100% locally in your browser.'},
+      {q:'Will Visual raster mode keep text selectable?',a:'No — Visual raster mode re-renders pages as compressed JPEG images, which shrinks heavy scans dramatically but makes text non-selectable. Always keep your original copy.'},
+    ],
+    guide:[
+      {h:'Comparing Structure optimize vs. Visual raster mode',table:{
+        head:['Mode','Best for','Text selectable?','Typical reduction'],
+        rows:[
+          ['Structure optimize','Digital PDFs, exports with unused objects or metadata','Yes (lossless vectors & text)','5%–35% (varies by source)'],
+          ['Visual raster (144 DPI)','Scanned contracts, photo PDFs, mobile camera scans','No (JPEG pages)','40%–85% on large scans'],
+          ['Visual raster (100 DPI)','Email attachments with strict MB caps','No (JPEG pages)','60%–90% on high-DPI scans'],
+        ],
+      }},
+      {h:'Continue your PDF workflow',links:[
+        {id:'pdf-merge',label:'Merge PDF',note:'combine multiple compressed PDFs into one document'},
+        {id:'pdf-split',label:'Split PDF',note:'extract specific pages before or after shrinking'},
+        {id:'pdf-text-watermark',label:'PDF Text Watermark',note:'stamp Draft or Confidential across pages locally'},
+      ]},
+    ] }),
+
+  T({ id:'invoice-generator', name:'Invoice Generator', icon:'file-text', categories:['pdf','calculators'], engine:'pdf', popularity:95, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['pdf-compress','pdf-merge','pdf-text-watermark','salary-calculator','percentage-calculator','discount-calculator'],
+    blurb:'Create clean, watermark-free PDF invoices with live preview, tax and discounts.',
+    description:'Build professional client-ready PDF invoices locally in your browser. Customize currency, sender and client details, dynamic line items, discounts, tax rates and payment notes — preview live and download a crisp watermark-free A4 PDF.',
+    keywords:['invoice generator','free pdf invoice maker','online invoice creator','freelance invoice template','create invoice pdf'],
+    aliases:['pdf invoice generator','make an invoice','free invoice maker','billing invoice creator'],
+    steps:'Select your currency and fill in invoice number, dates, sender and client details|Add, edit or remove line items along with any discount or tax percentage|Inspect the live paper preview and click Download PDF Invoice for a clean watermark-free A4 PDF',
+    faqs:[
+      {q:'Does the downloaded PDF invoice include any watermark or branding?',a:'No. Every generated A4 PDF invoice is 100% clean and watermark-free, ready to send directly to clients.'},
+      {q:'Are my client details or financial figures saved on a server?',a:'No. The entire invoice calculation and PDF generation happen inside your browser using pdf-lib. Nothing is uploaded or stored online.'},
+      {q:'How are discounts and taxes calculated?',a:'Line items are summed into the Subtotal, any percentage discount is deducted first, and the tax rate is applied to the discounted taxable subtotal.'},
+      {q:'Which currencies are supported?',a:'You can invoice in USD ($), EUR (€), GBP (£), INR (₹), CAD (C$) and AUD (A$) with automatic tabular number formatting.'},
+    ],
+    guide:[
+      {h:'Checklist for a client-ready invoice',list:[
+        'Use a unique sequential invoice number (such as INV-1001) so both you and your client can reconcile payments.',
+        'Include both the issue date and an explicit due date (Net 14 or Net 30) alongside clear payment instructions in the Notes field.',
+        'Break deliverables into clear line items with quantity and unit rate so approvals happen faster.',
+      ]},
+      {h:'Continue your freelancer & PDF workflow',links:[
+        {id:'salary-calculator',label:'Salary & Hourly Converter',note:'calculate your target hourly billing rate from an annual goal'},
+        {id:'pdf-merge',label:'Merge PDF',note:'attach a signed statement of work or receipt to your invoice'},
+        {id:'pdf-compress',label:'PDF Compressor',note:'shrink combined invoice packets before emailing'},
+      ]},
+    ] }),
+
+  T({ id:'salary-calculator', name:'Salary & Hourly Converter', icon:'coins', categories:['calculators'], engine:'calculators', popularity:94, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['mortgage-calculator','invoice-generator','work-hours-calculator','compound-interest-calculator','percentage-calculator','budget-calculator'],
+    blurb:'Convert between hourly, daily, weekly, bi-weekly, monthly and annual pay rates.',
+    description:'Convert any gross salary or hourly wage across hourly, daily, weekly, bi-weekly, monthly and annual equivalents — with customizable hours/week, working days and unpaid holiday/vacation adjustments plus CSV export.',
+    keywords:['salary calculator','hourly to salary','salary to hourly converter','annual wage calculator','monthly pay converter','compensation breakdown'],
+    aliases:['hourly wage calculator','paycheck converter','annual to hourly','salary converter'],
+    steps:'Choose your currency, enter any gross pay amount, and select its pay period (hourly through annual)|Adjust hours per week, days per week, and any unpaid holidays or vacation days|Review both the 52-week unadjusted and holiday-adjusted breakdowns or export the table to CSV',
+    faqs:[
+      {q:'How is an hourly wage converted to an annual salary?',a:'Standard full-time conversion multiplies Hourly Rate × Hours per Week × 52 weeks (for example, $45/hr × 40 hrs × 52 = $93,600/year).'},
+      {q:'What is the difference between Unadjusted and Adjusted pay?',a:'Unadjusted assumes 52 full paid weeks per year. Adjusted accounts for unpaid holidays and unpaid vacation days — essential for contractors and hourly workers who are not paid for time off.'},
+      {q:'Does this calculator deduct income taxes?',a:'No — it computes gross pre-tax compensation so it stays accurate globally across USD, EUR, GBP, CAD, AUD and INR. Pair it with your local tax rate for take-home estimates.'},
+    ],
+    guide:[
+      {h:'Quick reference: full-time hourly to annual (40 hrs/week, 52 weeks)',table:{
+        head:['Hourly rate','Weekly (40h)','Monthly (÷12)','Annual gross'],
+        rows:[
+          ['$20.00','$800.00','$3,466.67','$41,600.00'],
+          ['$35.00','$1,400.00','$6,066.67','$72,800.00'],
+          ['$50.00','$2,000.00','$8,666.67','$104,000.00'],
+          ['$75.00','$3,000.00','$13,000.00','$156,000.00'],
+        ],
+      }},
+      {h:'Continue your finance workflow',links:[
+        {id:'mortgage-calculator',label:'Mortgage Calculator',note:'estimate how much monthly housing payment fits your gross salary'},
+        {id:'invoice-generator',label:'Invoice Generator',note:'bill clients cleanly using your calculated hourly or daily rate'},
+        {id:'budget-calculator',label:'50/30/20 Budget Calculator',note:'split monthly income into needs, wants and savings'},
+      ]},
+    ] }),
+
+  T({ id:'sql-formatter', name:'SQL Formatter & Validator', icon:'database', categories:['developer','data'], engine:'developer', popularity:95, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['json-formatter','csv-to-json','yaml-to-json','python-playground','regex-tester','json-compare'],
+    blurb:'Format, minify and syntax-check SQL queries cleanly in your browser.',
+    description:'Beautify complex SELECT, JOIN, CTE (WITH), INSERT, UPDATE and CREATE TABLE SQL queries with configurable keyword casing and indentation, or minify SQL for compact logs and scripts — all locally.',
+    keywords:['sql formatter','beautify sql','format sql online','sql prettifier','minify sql','sql query formatter','sql validator'],
+    aliases:['sql beautifier','sql pretty print','format sql query','online sql formatter'],
+    steps:'Paste any SQL query or load a sample CTE, JOIN or CREATE TABLE query|Choose UPPERCASE, lowercase or preserved keywords and 2- or 4-space indentation|Click Format SQL or Minify SQL, then copy or download query.sql',
+    faqs:[
+      {q:'Which SQL dialects are supported?',a:'The formatter handles Standard SQL along with PostgreSQL, MySQL and SQLite syntax including CTEs (WITH), JOIN variants, RETURNING clauses, type casts (::), quoted identifiers and single- or block-line comments.'},
+      {q:'Does it modify values inside quoted strings or comments?',a:'No. Single-quoted string literals, escaped quotes, double-quoted or backtick identifiers, and SQL comments are tokenized separately so formatting never corrupts your data.'},
+      {q:'Are my production queries sent to a server?',a:'Never. Tokenizing, syntax validation (parentheses, quotes and comments) and formatting execute 100% locally in your browser.'},
+    ],
+    guide:[
+      {h:'When to format vs. minify SQL',list:[
+        'Format SQL for pull requests, query optimization, debugging multi-table JOINs and documenting analytics CTEs.',
+        'Minify SQL when embedding compact queries into application logs, configuration files or automated scripts.',
+        'Validation checks balanced parentheses, unclosed string literals and unclosed /* ... */ block comments before formatting.',
+      ]},
+      {h:'Continue your data & backend workflow',links:[
+        {id:'json-formatter',label:'JSON Formatter',note:'inspect JSONB payloads returned by PostgreSQL or MySQL'},
+        {id:'csv-to-json',label:'CSV to JSON',note:'convert exported SQL query results into JSON arrays'},
+        {id:'python-playground',label:'Python 3 Playground',note:'prototype data transformations alongside your SQL queries'},
+      ]},
+    ] }),
+
+  T({ id:'pdf-sign', name:'Sign PDF Online', icon:'check-circle', categories:['pdf'], engine:'pdf', popularity:96, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['pdf-compress','pdf-merge','invoice-generator','pdf-text-watermark','pdf-split','pdf-organizer'],
+    blurb:'Draw or type a signature and embed it onto any PDF page locally — zero uploads.',
+    description:'Sign PDF contracts, forms and invoices directly in your browser without uploading sensitive files. Draw your handwritten signature on a smooth touch/mouse pad or type a styled signature, choose page and placement, and download immediately.',
+    keywords:['sign pdf online','add signature to pdf','pdf signer free','draw signature on pdf','fill and sign pdf locally'],
+    aliases:['pdf signature tool','esign pdf free','insert signature into pdf','sign pdf without upload'],
+    steps:'Drop or select your PDF file (processed locally on your device)|Draw your signature on the canvas pad (or switch to Type signature) and pick ink color|Choose target page, corner placement, width and optional date stamp, then click Sign PDF and download',
+    faqs:[
+      {q:'Are my signed contracts uploaded to any server?',a:'No. Both your PDF and your drawn or typed signature stay 100% inside your browser using pdf-lib. Nothing is uploaded or stored online.'},
+      {q:'Is this a visual signature or a cryptographic digital certificate?',a:'This tool embeds a crisp transparent handwritten or typed signature image (plus optional date stamp) directly onto the PDF pages. It does not apply a PKI X.509 cryptographic certificate.'},
+      {q:'Can I sign on mobile or tablet with my finger or stylus?',a:'Yes. The signature pad uses standard Pointer Events so you can sign smoothly with a mouse, trackpad, finger or stylus and undo strokes at any time.'},
+    ],
+    guide:[
+      {h:'Tips for crisp PDF signatures',list:[
+        'Draw with a slightly thicker stroke (3–4 px) in black or royal blue ink so your signature stays sharp when printed.',
+        'Use Last page + Bottom right for standard contracts and agreements, or Every page for initialing multi-page leases.',
+        'Enable the date stamp toggle to print “Signed YYYY-MM-DD” neatly beneath your signature.',
+      ]},
+      {h:'Continue your PDF document workflow',links:[
+        {id:'pdf-compress',label:'PDF Compressor',note:'shrink the signed PDF before emailing it back'},
+        {id:'pdf-merge',label:'Merge PDF',note:'combine your signed agreement with supporting attachments'},
+        {id:'invoice-generator',label:'Invoice Generator',note:'create a matching client invoice to send alongside your signed SOW'},
+      ]},
+    ] }),
+
+  T({ id:'svg-optimizer', name:'SVG Optimizer', icon:'image', categories:['image','developer'], engine:'image', popularity:93, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['image-compressor','image-converter','color-picker','css-formatter','html-live-preview','base64-encoder'],
+    blurb:'Minify SVG files, strip editor bloat, preview safely and copy as CSS Data URI.',
+    description:'Shrink SVG icons and illustrations locally in your browser. Strip XML prologs, comments, Inkscape/Sketch metadata and empty containers, round path decimals, inspect a sandboxed live preview and copy a ready-to-use CSS Data URI.',
+    keywords:['svg optimizer','minify svg','compress svg online','svgo online','svg to css data uri','clean svg code'],
+    aliases:['svg minifier','svg compressor','optimize svg online','svg cleaner'],
+    steps:'Drop an .svg file or paste raw SVG markup into the editor|Toggle metadata stripping, empty container cleanup and coordinate decimal rounding|Inspect the sandboxed preview and byte savings, then copy SVG, copy CSS Data URI or download .svg',
+    faqs:[
+      {q:'How much smaller can SVG files get?',a:'Exports from vector editors often contain 25%–60% redundant XML headers, comments, editor namespaces and 4–6 decimal places that can be stripped with zero visible quality loss.'},
+      {q:'Is it safe to preview untrusted SVG files here?',a:'Yes. The live preview renders inside an isolated <img> element via a data URI rather than injecting raw SVG into the page DOM, so embedded scripts cannot execute.'},
+      {q:'Can I use the output directly inside CSS background-image?',a:'Yes — click Copy CSS Data URI to copy a properly encoded url("data:image/svg+xml;charset=utf-8,...") string ready for your stylesheet.'},
+    ],
+    guide:[
+      {h:'What SVG Optimizer cleans safely',list:[
+        'Removes XML processing headers, DOCTYPE lines, HTML comments, <metadata> blocks and Inkscape/Sodipodi/Sketch attributes.',
+        'Prunes empty <defs></defs> and <g></g> wrappers left behind by design exports.',
+        'Rounds overly precise coordinates (e.g. 10.0000 → 10) inside viewBox, path d, and shape geometry attributes.',
+      ]},
+      {h:'Continue your design & frontend workflow',links:[
+        {id:'image-compressor',label:'Image Compressor',note:'compress raster PNG, JPEG and WebP assets alongside your SVGs'},
+        {id:'css-formatter',label:'CSS Formatter',note:'clean up stylesheets where you embed your SVG Data URIs'},
+        {id:'color-picker',label:'Color Picker',note:'pick exact HEX or HSL brand colors for your SVG fills and strokes'},
+      ]},
+    ] }),
+
+  T({ id:'pomodoro-timer', name:'Pomodoro Focus Timer', icon:'clock', categories:['datetime','student'], engine:'datetime', popularity:94, featured:true, added:'2026-11-29', modified:'2026-11-29',
+    related:['work-hours-calculator','time-duration-calculator','time-zone-converter','typing-speed-test','word-counter','attendance-calculator'],
+    blurb:'Distraction-free Pomodoro focus timer with live tab countdown, gentle chime and session log.',
+    description:'Stay focused with a clean, zero-distraction Pomodoro timer in your browser. Customize Focus, Short Break and Long Break durations, track completed focus blocks locally, watch live tab-title countdowns and control with Space/R shortcuts.',
+    keywords:['pomodoro timer','focus timer online','study timer 25 minutes','pomodoro technique timer','productivity countdown'],
+    aliases:['pomodoro clock','25 minute timer','study focus timer','online pomodoro'],
+    steps:'Pick Focus (25m), Short break (5m) or Long break (15m), or customize the minutes|Optionally type your current task and click Start (or press Spacebar)|Work until the gentle local chime signals your break; completed blocks log automatically in your browser',
+    faqs:[
+      {q:'Does the timer stay accurate if I switch browser tabs?',a:'Yes. Instead of relying solely on interval tick counts (which browsers throttle in background tabs), the countdown anchors to wall-clock timestamps (Date.now()) and updates the browser tab title live.'},
+      {q:'Where is my completed session history stored?',a:'Your focus log is saved solely in your browser’s localStorage on this device — no account, no cloud sync and no tracking.'},
+      {q:'Can I control the timer with keyboard shortcuts?',a:'Yes. Press Spacebar to start or pause the timer, and press R to reset the current phase (disabled automatically while typing in an input field).'},
+    ],
+    guide:[
+      {h:'How the classic Pomodoro rhythm works',list:[
+        'Work on a single task with full focus for 25 minutes (1 Pomodoro block).',
+        'Take a 5-minute short break to stretch, hydrate or rest your eyes away from the screen.',
+        'After 4 completed focus blocks, take a restorative 15-minute long break before starting the next cycle.',
+      ]},
+      {h:'Continue your study & productivity workflow',links:[
+        {id:'work-hours-calculator',label:'Work Hours Calculator',note:'log total shift hours and break deductions for the day'},
+        {id:'word-counter',label:'Word Counter',note:'track writing output during focused drafting sprints'},
+        {id:'typing-speed-test',label:'Typing Speed Test',note:'warm up your typing speed and accuracy between sessions'},
+      ]},
+    ] }),
+  T({ id: 'css-gradient-generator', name: 'CSS Gradient Generator', icon: 'palette', engine: 'color', categories: ['color', 'web-seo', 'developer'],
+    related: ['palette-generator', 'color-picker', 'color-contrast-checker', 'hex-rgb-converter', 'svg-optimizer'],
+    blurb: 'Design linear, radial & conic CSS gradients with presets, live preview and PNG wallpaper export.',
+    description: 'Build multi-stop linear, radial and conic CSS gradients visually with curated presets, angle controls, live preview, instant cross-browser CSS copy and high-resolution PNG export — 100% in your browser.',
+    keywords: ['css gradient generator', 'linear gradient generator', 'radial gradient css', 'conic gradient maker', 'css background gradient', 'gradient png export'],
+    aliases: ['gradient generator', 'css gradient maker', 'background gradient generator', 'gradient wallpaper maker'],
+    popularity: 95, added: '2026-11-29',
+    steps: 'Pick Linear, Radial or Conic mode, or start from a curated gradient preset|Customize color stops, drag stop positions and adjust the gradient angle|Copy ready-to-paste CSS code or download a crisp PNG at HD, Open Graph or square resolution',
+    faqs: [
+      { q: 'Does the generated CSS work across all modern browsers?', a: 'Yes. The tool outputs standard CSS linear-gradient(), radial-gradient() and conic-gradient() syntax along with a solid hex fallback color line for older browsers.' },
+      { q: 'Can I export my gradient as a PNG background image?', a: 'Yes. Pick 1920×1080 (Full HD), 1200×630 (Open Graph), 1080×1080 (Square) or 1080×1920 (Story) and click Download PNG — the gradient is rendered locally via HTML5 Canvas with zero uploads.' },
+      { q: 'How many color stops can I add?', a: 'You can use anywhere from 2 to 6 color stops, each with its own HEX color and 0–100% position slider, and randomize harmonies anytime.' },
+    ],
+    guide: [
+      { h: 'When to use Linear, Radial and Conic gradients', list: [
+        'Linear gradients transition smoothly along a straight angle (e.g. 135deg) — ideal for hero backgrounds, buttons and cards.',
+        'Radial gradients radiate from a center or corner focal point — great for subtle spotlight glows and dark-mode ambient backdrops.',
+        'Conic gradients sweep around a center point like a color wheel — useful for rings, progress halos and prismatic accents.',
+      ] },
+      { h: 'Continue your color & UI workflow', links: [
+        { id: 'color-contrast-checker', label: 'Color Contrast Checker', note: 'verify WCAG AA/AAA legibility for text over your gradient' },
+        { id: 'palette-generator', label: 'Palette Generator', note: 'generate matching complementary and triadic harmonies' },
+        { id: 'svg-optimizer', label: 'SVG Optimizer', note: 'minify SVG icons and copy CSS Data URIs' },
+      ] },
+    ] }),
+  T({ id: 'favicon-generator', name: 'Favicon & App Icon Generator', icon: 'image', engine: 'image', categories: ['image', 'web-seo'],
+    related: ['svg-optimizer', 'image-resizer', 'image-converter', 'meta-tag-generator', 'open-graph-preview'],
+    blurb: 'Create favicon.ico, Apple Touch & Android PNG icons plus HTML tags — all locally.',
+    description: 'Generate a complete website favicon package locally in your browser from any logo image or a custom monogram badge. Includes multi-size binary favicon.ico (16/32/48px), Apple Touch 180px, Android 192/512px PNGs, site.webmanifest and HTML <link> tags.',
+    keywords: ['favicon generator', 'ico converter', 'create favicon online', 'apple touch icon generator', 'favicon zip pack', 'website icon maker'],
+    aliases: ['favicon maker', 'png to ico', 'favicon.ico generator', 'app icon generator'],
+    popularity: 96, added: '2026-11-29',
+    steps: 'Design a crisp initials badge or switch to Upload image and drop your logo (PNG, JPG, WebP or SVG)|Preview all icon sizes (16px tab, 32px, 48px, 180px Apple, 192px Android) and adjust corner rounding|Download favicon.ico directly or grab the complete 9-file ZIP pack and paste the HTML tags into <head>',
+    faqs: [
+      { q: 'Is the generated favicon.ico a real multi-size ICO file?', a: 'Yes. The tool writes a genuine binary ICONDIR + ICONDIRENTRY container embedding crisp 16×16, 32×32 and 48×48 PNG frames directly inside favicon.ico.' },
+      { q: 'What files are inside the downloaded ZIP pack?', a: 'The ZIP includes favicon.ico, favicon-16x16.png, favicon-32x32.png, favicon-48x48.png, apple-touch-icon.png (180×180), android-chrome-192x192.png, android-chrome-512x512.png, site.webmanifest and favicon-tags.html.' },
+      { q: 'Is my logo uploaded to any server?', a: 'Never. All resizing, rounded corner clipping, ICO binary packing and ZIP archiving run 100% locally in your browser memory.' },
+    ],
+    guide: [
+      { h: 'Recommended favicon sizes for modern sites', table: { head: ['File', 'Size', 'Where it appears'], rows: [
+        ['favicon.ico', '16, 32, 48 px', 'Legacy & desktop browser tabs, bookmarks'],
+        ['favicon-32x32.png', '32 × 32 px', 'High-DPI desktop browser tabs'],
+        ['apple-touch-icon.png', '180 × 180 px', 'iOS / iPadOS home screen shortcuts'],
+        ['android-chrome-192x192.png', '192 × 192 px', 'Android Chrome & PWA launcher'],
+        ['android-chrome-512x512.png', '512 × 512 px', 'PWA splash screens and install prompts'],
+      ] } },
+      { h: 'Complete your website launch setup', links: [
+        { id: 'meta-tag-generator', label: 'Meta Tag Generator', note: 'generate matching SEO title, description and Twitter tags' },
+        { id: 'open-graph-preview', label: 'Open Graph Preview', note: 'check how your site card looks when shared on social media' },
+        { id: 'sitemap-generator', label: 'Sitemap Generator', note: 'build a valid XML sitemap for search engines' },
+      ] },
+    ] }),
+  T({ id: 'image-exif-remover', name: 'Image EXIF & Metadata Remover', icon: 'lock', engine: 'image', categories: ['image', 'security'],
+    related: ['image-metadata-viewer', 'image-compressor', 'image-converter', 'image-resizer', 'pdf-metadata-viewer'],
+    blurb: 'Strip GPS location, camera EXIF, XMP and IPTC metadata from photos locally.',
+    description: 'Remove hidden GPS coordinates, camera serial numbers, timestamps and EXIF/XMP/IPTC metadata from JPG, PNG and WebP photos locally in your browser. Uses lossless binary marker stripping for JPEGs with batch ZIP download.',
+    keywords: ['remove exif data', 'exif remover online', 'strip photo metadata', 'remove gps from photo', 'clean image metadata', 'lossless exif stripper'],
+    aliases: ['exif stripper', 'photo metadata remover', 'remove location from photo', 'delete exif online'],
+    popularity: 95, added: '2026-11-29',
+    steps: 'Drop up to 25 JPG, PNG or WebP photos into the browser dropzone|Review detected metadata tags and exact bytes stripped from each file|Download individual clean photos or grab all cleaned photos in one ZIP archive',
+    faqs: [
+      { q: 'Does removing EXIF reduce my JPEG photo quality?', a: 'No. For JPEG photos, this tool strips metadata marker segments (APP1 EXIF/XMP, APP2, APP13 IPTC, APP14 and COM comments) directly at the binary byte level without re-compressing image pixels.' },
+      { q: 'How are PNG and WebP files cleaned?', a: 'PNG and WebP images are decoded and re-encoded cleanly through HTML5 Canvas so embedded text chunks (tEXt/iTXt/zTXt), eXIf blocks and XMP metadata are omitted from the output file.' },
+      { q: 'Are my private photos uploaded anywhere?', a: 'Never. Every photo is read and stripped purely inside your browser tab memory, making it safe for private IDs, personal photos and sensitive screenshots.' },
+    ],
+    guide: [
+      { h: 'Why strip metadata before sharing photos online', list: [
+        'Smartphone photos often embed exact latitude and longitude GPS coordinates of your home or workplace.',
+        'EXIF headers store your phone or camera model, lens, software editor and exact capture timestamp.',
+        'Lossless JPEG stripping removes those hidden segments instantly while preserving 100% of original image quality.',
+      ] },
+      { h: 'Inspect and optimize your images', links: [
+        { id: 'image-metadata-viewer', label: 'Image Metadata Viewer', note: 'inspect exact EXIF, GPS and PNG metadata fields before or after cleaning' },
+        { id: 'image-compressor', label: 'Image Compressor', note: 'reduce file size after stripping metadata' },
+        { id: 'pdf-metadata-viewer', label: 'PDF Metadata Viewer', note: 'check hidden author and title fields inside PDF documents' },
+      ] },
+    ] }),
+  T({ id: 'voice-recorder', name: 'Online Voice Recorder (WAV)', icon: 'wave', engine: 'audio', categories: ['audio'],
+    related: ['audio-trimmer', 'audio-speed-changer', 'tone-generator', 'extract-audio'],
+    blurb: 'Record microphone audio with live waveform and download uncompressed WAV locally.',
+    description: 'Record voice notes, podcasts or quick audio memos directly in your browser with a live microphone waveform, pause/resume controls, instant playback and uncompressed 16-bit PCM WAV export — zero uploads.',
+    keywords: ['online voice recorder', 'record audio online', 'mic recorder wav', 'browser voice recorder', 'free audio recorder', 'record microphone online'],
+    aliases: ['voice recorder', 'audio recorder online', 'microphone recorder', 'wav voice recorder'],
+    popularity: 93, added: '2026-11-29',
+    steps: 'Click Start recording and grant browser microphone permission when prompted|Watch the live waveform and timer; pause or resume anytime|Click Stop & prepare WAV, listen back in the player and download your local WAV file',
+    faqs: [
+      { q: 'Is my voice recording uploaded to any server?', a: 'No. Microphone capture, waveform rendering and 16-bit PCM WAV encoding run strictly inside your browser tab memory. Closing the tab clears everything immediately.' },
+      { q: 'Why does it export uncompressed WAV?', a: '16-bit PCM WAV works universally in every audio editor, video editor, phone and browser with zero generational compression loss, and can be trimmed directly with our Audio Trimmer.' },
+      { q: 'Why did the browser say microphone access was blocked?', a: 'Browsers require explicit user permission (and HTTPS or localhost) to access your microphone. Click the lock/site-settings icon in your address bar to allow microphone access and try again.' },
+    ],
+    guide: [
+      { h: 'Tips for cleaner browser voice recordings', list: [
+        'Use headphones or earbuds when recording voiceovers to prevent speaker echo from bleeding into your mic.',
+        'Keep the microphone 15–20 cm away and slightly off-axis to reduce plosive pops on P and B sounds.',
+        'Export WAV first, then trim silence at the start and end using the local Audio Trimmer.',
+      ] },
+      { h: 'Edit your recorded audio locally', links: [
+        { id: 'audio-trimmer', label: 'Audio Trimmer', note: 'cut silence or extract the exact clip from your WAV recording' },
+        { id: 'audio-speed-changer', label: 'Audio Speed Changer', note: 'speed up or slow down voice notes cleanly' },
+        { id: 'tone-generator', label: 'Tone Generator', note: 'test speakers or generate calibration reference tones' },
+      ] },
+    ] }),
+  T({ id: 'markdown-to-pdf', name: 'Markdown & Text to PDF', icon: 'file-text', engine: 'pdf', categories: ['pdf', 'developer', 'text'],
+    related: ['markdown-preview', 'invoice-generator', 'pdf-merge', 'pdf-compress', 'pdf-sign'],
+    blurb: 'Convert Markdown or plain text into clean, watermark-free multi-page PDFs locally.',
+    description: 'Write or paste Markdown or plain text, preview formatted headings, lists, blockquotes and code blocks live, choose A4 or US Letter page size and font, and export a real selectable vector PDF directly in your browser.',
+    keywords: ['markdown to pdf', 'md to pdf online', 'text to pdf converter', 'convert markdown to pdf free', 'readme to pdf', 'export markdown pdf'],
+    aliases: ['md to pdf', 'txt to pdf', 'markdown pdf converter', 'readme to pdf converter'],
+    popularity: 94, added: '2026-11-29',
+    steps: 'Paste Markdown or plain text (or load a local .md / .txt file)|Pick A4 or US Letter page size, font family, body font size and optional page numbers|Review the live page preview and click Download PDF for an instant watermark-free vector PDF',
+    faqs: [
+      { q: 'Is the exported PDF selectable text or a blurry image?', a: 'It is a real multi-page vector PDF generated locally with pdf-lib standard fonts — every heading, paragraph, list item and code line remains crisp and copy-selectable.' },
+      { q: 'Are there any watermarks or page limits?', a: 'Zero watermarks and no artificial page count paywalls. Multi-page documents paginate automatically with optional centered page numbers.' },
+      { q: 'What Markdown features are supported?', a: 'Headings (#, ##, ###), paragraphs, bulleted and numbered lists, blockquotes (>), fenced code blocks (```), horizontal rules (---) and inline links/emphasis.' },
+    ],
+    guide: [
+      { h: 'Build polished documentation PDFs in seconds', list: [
+        'Use # for the document title (adds a subtle divider rule), ## for major sections and ### for subsections.',
+        'Wrap terminal commands or config snippets in triple backticks (```) to render them inside shaded monospace blocks.',
+        'Choose A4 for international sharing or US Letter for North American printing.',
+      ] },
+      { h: 'Continue your PDF document workflow', links: [
+        { id: 'markdown-preview', label: 'Markdown Live Preview', note: 'preview full GitHub-Flavored Markdown and export clean HTML' },
+        { id: 'pdf-sign', label: 'Sign PDF Online', note: 'add a handwritten or typed signature onto your exported PDF' },
+        { id: 'pdf-merge', label: 'PDF Merge', note: 'combine your generated PDF with cover sheets or appendices' },
+      ] },
+    ] }),
 ];
+
+for (const t of tools) {
+  if ((!t.guide || !t.guide.length) && TOOL_GUIDES[t.id]) t.guide = TOOL_GUIDES[t.id];
+  if ((!t.faqs || !t.faqs.length) && TOOL_FAQS[t.id]) t.faqs = TOOL_FAQS[t.id];
+  if (Object.prototype.hasOwnProperty.call(GLOBAL_POPULARITY, t.id)) t.popularity = GLOBAL_POPULARITY[t.id];
+  if (Array.isArray(t.guide)) {
+    for (const block of t.guide) {
+      if (Array.isArray(block.links)) {
+        for (const link of block.links) {
+          if (link && !link.text && link.label) link.text = link.label;
+        }
+      }
+    }
+  }
+}
 
 // ── Lookups & helpers ──────────────────────────────────────────────────────────
 export const toolById = new Map(tools.map((t) => [t.id, t]));

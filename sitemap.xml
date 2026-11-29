@@ -52,9 +52,6 @@
     <loc>https://i-have-tools.vercel.app/categories/misc/</loc>
   </url>
   <url>
-    <loc>https://i-have-tools.vercel.app/tools/python-playground/</loc>
-  </url>
-  <url>
     <loc>https://i-have-tools.vercel.app/tools/html-live-preview/</loc>
   </url>
   <url>
@@ -556,6 +553,73 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/iso-week-calculator/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/mortgage-calculator/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/markdown-preview/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/yaml-to-json/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/cron-expression-parser/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/python-playground/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/javascript-playground/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/pdf-compress/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/invoice-generator/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/salary-calculator/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/sql-formatter/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/pdf-sign/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/svg-optimizer/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/pomodoro-timer/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/css-gradient-generator/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/favicon-generator/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/image-exif-remover/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/voice-recorder/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/tools/markdown-to-pdf/</loc>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/about/</loc>

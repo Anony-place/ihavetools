@@ -2,7 +2,7 @@
 // iHaveTools — Color tools: color-picker, hex-rgb-converter,
 // color-contrast-checker, palette-generator
 // =============================================================================
-import { h, field, input, btn, actionsRow, statusLine, statsGrid, table, toast, copyText, mountTool } from '../ui.js';
+import { h, field, input, select, segControl, btn, actionsRow, resultPanel, statusLine, statsGrid, table, toast, copyText, downloadBlob, mountTool } from '../ui.js';
 
 /* ═══════════════════════════ Color engine ═══════════════════════════ */
 export function clampByte(v) { return Math.max(0, Math.min(255, Math.round(v))); }
@@ -90,6 +90,30 @@ export function paletteCss(name, colors = []) {
     ...colors.map((color, i) => `  --${slug}-${i + 1}: ${rgbToHex(color).slice(0, 7)};`),
     '}',
   ].join('\n');
+}
+
+export function buildGradientCss({ type = 'linear', angle = 135, radialPos = 'center', stops = [] } = {}) {
+  if (!['linear', 'radial', 'conic'].includes(type)) throw new Error('Gradient type must be linear, radial, or conic.');
+  if (!Array.isArray(stops) || stops.length < 2) throw new Error('Add at least two color stops.');
+  const deg = Number(angle);
+  if (!Number.isFinite(deg) || deg < 0 || deg > 360) throw new Error('Angle must be between 0 and 360 degrees.');
+  const normalized = stops.map((s) => {
+    const rgb = hexToRgb(s.color);
+    const hex = rgbToHex(rgb).slice(0, 7).toLowerCase();
+    const pos = Math.max(0, Math.min(100, Math.round(Number(s.pos))));
+    if (!Number.isFinite(pos)) throw new Error('Stop position must be between 0% and 100%.');
+    return { hex, pos };
+  }).sort((a, b) => a.pos - b.pos);
+  const stopList = normalized.map((s) => `${s.hex} ${s.pos}%`).join(', ');
+  let fn;
+  if (type === 'linear') fn = `linear-gradient(${Math.round(deg)}deg, ${stopList})`;
+  else if (type === 'radial') fn = `radial-gradient(circle at ${radialPos || 'center'}, ${stopList})`;
+  else fn = `conic-gradient(from ${Math.round(deg)}deg at ${radialPos || 'center'}, ${stopList})`;
+  return {
+    value: fn,
+    css: `background: ${normalized[0].hex};\nbackground: ${fn};`,
+    stops: normalized,
+  };
 }
 
 /* ═══════════════════════════ UI definitions ═══════════════════════════ */
@@ -293,7 +317,237 @@ const defs = {
       h('p', { class: 'hint', text: 'Click any swatch to copy one color, or copy a whole harmony as a HEX list or CSS variables.' }));
     render();
   },
+
+  'css-gradient-generator'(root) {
+    const PRESETS = [
+      { name: 'Indigo Sky', type: 'linear', angle: 135, stops: [{ color: '#4f46e5', pos: 0 }, { color: '#06b6d4', pos: 100 }] },
+      { name: 'Sunset', type: 'linear', angle: 120, stops: [{ color: '#f97316', pos: 0 }, { color: '#ec4899', pos: 52 }, { color: '#8b5cf6', pos: 100 }] },
+      { name: 'Emerald Mint', type: 'linear', angle: 135, stops: [{ color: '#059669', pos: 0 }, { color: '#34d399', pos: 55 }, { color: '#a7f3d0', pos: 100 }] },
+      { name: 'Midnight', type: 'linear', angle: 145, stops: [{ color: '#0f172a', pos: 0 }, { color: '#1e1b4b', pos: 55 }, { color: '#4338ca', pos: 100 }] },
+      { name: 'Warm Peach', type: 'linear', angle: 90, stops: [{ color: '#fb7185', pos: 0 }, { color: '#fdba74', pos: 100 }] },
+      { name: 'Aurora Radial', type: 'radial', angle: 135, stops: [{ color: '#6366f1', pos: 0 }, { color: '#0ea5e9', pos: 50 }, { color: '#0f172a', pos: 100 }] },
+      { name: 'Prism Conic', type: 'conic', angle: 45, stops: [{ color: '#4f46e5', pos: 0 }, { color: '#ec4899', pos: 33 }, { color: '#f59e0b', pos: 66 }, { color: '#4f46e5', pos: 100 }] },
+    ];
+
+    let state = {
+      type: 'linear',
+      angle: 135,
+      radialPos: 'center',
+      stops: [
+        { color: '#4f46e5', pos: 0 },
+        { color: '#06b6d4', pos: 100 },
+      ],
+    };
+
+    const preview = h('div', { class: 'grad-preview', role: 'img', 'aria-label': 'Live CSS gradient preview' });
+    const typeSeg = segControl({
+      ariaLabel: 'Gradient type',
+      options: [
+        { v: 'linear', t: 'Linear' },
+        { v: 'radial', t: 'Radial' },
+        { v: 'conic', t: 'Conic' },
+      ],
+      value: 'linear',
+      onChange: (v) => { state.type = v; syncControls(); render(); },
+    });
+    const angleRange = input({ type: 'range', min: '0', max: '360', step: '1', value: '135', 'aria-label': 'Gradient angle degrees' });
+    const angleVal = h('span', { class: 'hint', text: '135°' });
+    const angleWrap = field({ label: 'Angle', control: h('div', { style: 'display:flex;align-items:center;gap:10px' }, angleRange, angleVal) });
+    const posSel = select({
+      ariaLabel: 'Gradient focal position',
+      options: [
+        { v: 'center', t: 'Center' },
+        { v: 'top left', t: 'Top left' },
+        { v: 'top right', t: 'Top right' },
+        { v: 'bottom left', t: 'Bottom left' },
+        { v: 'bottom right', t: 'Bottom right' },
+      ],
+      value: 'center',
+    });
+    const posWrap = field({ label: 'Origin position', control: posSel });
+    const exportSize = select({
+      ariaLabel: 'PNG export resolution',
+      options: [
+        { v: '1920x1080', t: '1920 × 1080 (Full HD)' },
+        { v: '1200x630', t: '1200 × 630 (Open Graph)' },
+        { v: '1080x1080', t: '1080 × 1080 (Square)' },
+        { v: '1080x1920', t: '1080 × 1920 (Story)' },
+      ],
+      value: '1920x1080',
+    });
+    const stopsWrap = h('div', { class: 'grad-stops' });
+    const outPanel = resultPanel({
+      label: 'Generated CSS',
+      download: true,
+      downloadName: 'gradient.css',
+      downloadMime: 'text/css;charset=utf-8',
+      placeholder: 'CSS gradient code will appear here.',
+    });
+    const status = statusLine('Adjust stops, angle or pick a preset — CSS updates live.');
+
+    const syncControls = () => {
+      angleWrap.hidden = state.type === 'radial';
+      posWrap.hidden = state.type === 'linear';
+    };
+
+    const renderStops = () => {
+      stopsWrap.replaceChildren(...state.stops.map((s, idx) => {
+        const picker = input({ type: 'color', value: s.color, 'aria-label': `Stop ${idx + 1} color picker` });
+        const hexBox = input({ type: 'text', class: 'input mono', value: s.color, 'aria-label': `Stop ${idx + 1} HEX color` });
+        const posRange = input({ type: 'range', min: '0', max: '100', step: '1', value: String(s.pos), 'aria-label': `Stop ${idx + 1} position percent` });
+        const posText = h('span', { class: 'hint mono', text: `${s.pos}%` });
+        picker.addEventListener('input', () => { s.color = picker.value; hexBox.value = picker.value; render(); });
+        hexBox.addEventListener('input', () => {
+          try {
+            const norm = rgbToHex(hexToRgb(hexBox.value)).slice(0, 7);
+            s.color = norm;
+            picker.value = norm;
+            render();
+          } catch { /* wait until valid hex */ }
+        });
+        posRange.addEventListener('input', () => { s.pos = Number(posRange.value); posText.textContent = `${s.pos}%`; render(); });
+        const rmBtn = btn({
+          label: 'Remove',
+          variant: 'ghost',
+          icon: 'x',
+          disabled: state.stops.length <= 2,
+          onClick: () => {
+            if (state.stops.length <= 2) return;
+            state.stops.splice(idx, 1);
+            renderStops();
+            render();
+          },
+        });
+        return h('div', { class: 'grad-stop-row' }, picker, hexBox, posRange, posText, rmBtn);
+      }));
+    };
+
+    const render = () => {
+      try {
+        const built = buildGradientCss(state);
+        preview.style.background = built.value;
+        outPanel.set(built.css);
+        status.set(`Live ${state.type} gradient with ${built.stops.length} color stops ✓`, 'success');
+      } catch (e) {
+        outPanel.placeholder();
+        status.set(e.message, 'error');
+      }
+    };
+
+    const exportPng = () => {
+      try {
+        const built = buildGradientCss(state);
+        const [w, ht] = exportSize.value.split('x').map(Number);
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = ht;
+        const ctx = c.getContext('2d');
+        if (!ctx) throw new Error('Canvas 2D is unavailable in this browser.');
+        let grad;
+        if (state.type === 'linear') {
+          const rad = ((state.angle - 90) * Math.PI) / 180;
+          const halfDiag = Math.abs(w * Math.cos(rad)) / 2 + Math.abs(ht * Math.sin(rad)) / 2;
+          const cx = w / 2, cy = ht / 2;
+          grad = ctx.createLinearGradient(
+            cx - Math.cos(rad) * halfDiag, cy - Math.sin(rad) * halfDiag,
+            cx + Math.cos(rad) * halfDiag, cy + Math.sin(rad) * halfDiag
+          );
+        } else if (state.type === 'radial') {
+          const cx = state.radialPos.includes('left') ? 0 : state.radialPos.includes('right') ? w : w / 2;
+          const cy = state.radialPos.includes('top') ? 0 : state.radialPos.includes('bottom') ? ht : ht / 2;
+          const r = Math.hypot(Math.max(cx, w - cx), Math.max(cy, ht - cy));
+          grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        } else if (typeof ctx.createConicGradient === 'function') {
+          const cx = state.radialPos.includes('left') ? 0 : state.radialPos.includes('right') ? w : w / 2;
+          const cy = state.radialPos.includes('top') ? 0 : state.radialPos.includes('bottom') ? ht : ht / 2;
+          grad = ctx.createConicGradient(((state.angle - 90) * Math.PI) / 180, cx, cy);
+        } else {
+          grad = ctx.createLinearGradient(0, 0, w, ht);
+        }
+        for (const s of built.stops) grad.addColorStop(s.pos / 100, s.hex);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, ht);
+        c.toBlob((blob) => {
+          if (!blob) { status.set('Could not export PNG.', 'error'); return; }
+          downloadBlob(blob, `gradient-${w}x${ht}.png`);
+          toast(`Exported gradient-${w}x${ht}.png`, 'success');
+        }, 'image/png');
+      } catch (e) {
+        status.set(e.message, 'error');
+      }
+    };
+
+    const randomize = () => {
+      const h1 = Math.floor(Math.random() * 360);
+      const h2 = (h1 + 45 + Math.floor(Math.random() * 140)) % 360;
+      const c1 = rgbToHex(hslToRgb({ h: h1, s: 75, l: 55 })).slice(0, 7);
+      const c2 = rgbToHex(hslToRgb({ h: h2, s: 78, l: 52 })).slice(0, 7);
+      state.angle = Math.floor(Math.random() * 360);
+      angleRange.value = String(state.angle);
+      angleVal.textContent = `${state.angle}°`;
+      state.stops = [{ color: c1, pos: 0 }, { color: c2, pos: 100 }];
+      renderStops();
+      render();
+    };
+
+    angleRange.addEventListener('input', () => {
+      state.angle = Number(angleRange.value);
+      angleVal.textContent = `${state.angle}°`;
+      render();
+    });
+    posSel.addEventListener('change', () => { state.radialPos = posSel.value; render(); });
+
+    const presetsBar = h('div', { class: 'grad-presets', role: 'group', 'aria-label': 'Gradient presets' },
+      ...PRESETS.map((p) => {
+        const previewCss = buildGradientCss({ type: p.type, angle: p.angle, stops: p.stops }).value;
+        return h('button', {
+          type: 'button',
+          class: 'grad-preset',
+          onclick: () => {
+            state = { type: p.type, angle: p.angle, radialPos: 'center', stops: p.stops.map((x) => ({ ...x })) };
+            typeSeg.setValue(p.type);
+            angleRange.value = String(p.angle);
+            angleVal.textContent = `${p.angle}°`;
+            posSel.value = 'center';
+            syncControls();
+            renderStops();
+            render();
+          },
+        }, h('span', { class: 'grad-preset-dot', style: `background:${previewCss}`, 'aria-hidden': 'true' }), p.name);
+      })
+    );
+
+    root.append(
+      preview,
+      field({ label: 'Presets', control: presetsBar }),
+      h('div', { class: 'field-row', style: 'align-items:end' },
+        field({ label: 'Type', control: typeSeg }),
+        angleWrap,
+        posWrap),
+      field({ label: 'Color stops', control: stopsWrap }),
+      actionsRow(
+        btn({
+          label: 'Add color stop',
+          variant: 'secondary',
+          onClick: () => {
+            if (state.stops.length >= 6) { toast('Up to 6 stops supported.', 'info'); return; }
+            state.stops.push({ color: '#ec4899', pos: 50 });
+            renderStops();
+            render();
+          },
+        }),
+        btn({ label: 'Randomize', variant: 'secondary', icon: 'shuffle', onClick: randomize }),
+        btn({ label: 'Download PNG', icon: 'download', onClick: exportPng })
+      ),
+      field({ label: 'PNG export size', control: exportSize }),
+      outPanel.panel,
+      status
+    );
+    syncControls();
+    renderStops();
+    render();
+  },
 };
 
 export function mount(id) { mountTool(id, defs); }
-export const __test = { hexToRgb, rgbToHex, rgbToHsl, hslToRgb, parseColor, luminance, contrastRatio, harmony, paletteCss };
+export const __test = { hexToRgb, rgbToHex, rgbToHsl, hslToRgb, parseColor, luminance, contrastRatio, harmony, paletteCss, buildGradientCss };

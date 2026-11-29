@@ -21,13 +21,6 @@
       ]
     },
     {
-      "source": "/tools/python-playground/",
-      "headers": [
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
-        { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" }
-      ]
-    },
-    {
       "source": "/sw.js",
       "headers": [
         {
@@ -182,6 +175,196 @@
     {
       "source": "/tools/emi/",
       "destination": "/tools/emi-calculator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/mortgage",
+      "destination": "/tools/mortgage-calculator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/mortgage/",
+      "destination": "/tools/mortgage-calculator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/markdown",
+      "destination": "/tools/markdown-preview/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/markdown/",
+      "destination": "/tools/markdown-preview/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/yaml",
+      "destination": "/tools/yaml-to-json/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/yaml/",
+      "destination": "/tools/yaml-to-json/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/cron",
+      "destination": "/tools/cron-expression-parser/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/cron/",
+      "destination": "/tools/cron-expression-parser/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/python",
+      "destination": "/tools/python-playground/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/python/",
+      "destination": "/tools/python-playground/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/js",
+      "destination": "/tools/javascript-playground/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/js/",
+      "destination": "/tools/javascript-playground/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/javascript",
+      "destination": "/tools/javascript-playground/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/javascript/",
+      "destination": "/tools/javascript-playground/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/compress-pdf",
+      "destination": "/tools/pdf-compress/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/compress-pdf/",
+      "destination": "/tools/pdf-compress/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/invoice",
+      "destination": "/tools/invoice-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/invoice/",
+      "destination": "/tools/invoice-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/salary",
+      "destination": "/tools/salary-calculator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/salary/",
+      "destination": "/tools/salary-calculator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/sql",
+      "destination": "/tools/sql-formatter/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/sql/",
+      "destination": "/tools/sql-formatter/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/sign-pdf",
+      "destination": "/tools/pdf-sign/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/sign-pdf/",
+      "destination": "/tools/pdf-sign/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/svg",
+      "destination": "/tools/svg-optimizer/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/svg/",
+      "destination": "/tools/svg-optimizer/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/pomodoro",
+      "destination": "/tools/pomodoro-timer/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/pomodoro/",
+      "destination": "/tools/pomodoro-timer/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/gradient",
+      "destination": "/tools/css-gradient-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/gradient/",
+      "destination": "/tools/css-gradient-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/favicon",
+      "destination": "/tools/favicon-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/favicon/",
+      "destination": "/tools/favicon-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/remove-exif",
+      "destination": "/tools/image-exif-remover/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/remove-exif/",
+      "destination": "/tools/image-exif-remover/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/record-voice",
+      "destination": "/tools/voice-recorder/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/record-voice/",
+      "destination": "/tools/voice-recorder/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/md-to-pdf",
+      "destination": "/tools/markdown-to-pdf/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/md-to-pdf/",
+      "destination": "/tools/markdown-to-pdf/",
       "permanent": true
     }
   ]

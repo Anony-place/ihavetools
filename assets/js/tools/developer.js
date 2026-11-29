@@ -643,86 +643,6 @@ function encodingTool(root,{label,convert,hint}) {
 }
 
 const defs = {
-  'python-playground'(root) {
-    const starter = 'print("Hello, world!")\nprint(2 + 3)\n';
-    const code = textarea({rows:18,value:starter}), stdin = textarea({rows:3,value:''});
-    const liveInput = h('input',{type:'text',class:'python-live-input',autocomplete:'off',spellcheck:'false',placeholder:'Type input() answer and press Enter'});
-    const liveInputLabel = h('label',{class:'python-live-input-label',text:'Program is waiting for input'});
-    const liveInputRow = h('div',{class:'python-live-input-row'},liveInputLabel,liveInput,btn({label:'Send input',onClick:sendLiveInput}));
-    liveInputRow.hidden = true;
-    let stdinBuffer = null, stdinControl = null;
-    function sendLiveInput() {
-      if (!stdinControl || Atomics.load(stdinControl,0) !== 0) return;
-      const bytes = new TextEncoder().encode(liveInput.value);
-      if (bytes.length > 65536) { status.set('Input is too long (maximum 65,536 UTF-8 bytes).','error'); return; }
-      new Uint8Array(stdinBuffer,8).set(bytes);
-      outputText += liveInput.value + '\\n'; showOutput();
-      Atomics.store(stdinControl,1,bytes.length);
-      Atomics.store(stdinControl,0,1);
-      Atomics.notify(stdinControl,0);
-      liveInput.value = ''; liveInputRow.hidden = true;
-      status.set('Input sent. Python is running…');
-      timer = setTimeout(() => { if(worker) { stopWorker(); status.set('Stopped after the 15-second execution limit.','error'); } },15000);
-    } 
-    liveInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();sendLiveInput();}});
-    const out = resultPanel({label:'Python output',download:true,downloadName:'python-output.txt',placeholder:'Run your program to see output.'});
-    const status = statusLine('Ready. The Python runtime loads when you run code.');
-    let worker = null, timer = null, outputText = '';
-    const showOutput = () => { if (outputText) out.set(outputText); };
-    const stopWorker = () => { clearTimeout(timer); timer = null; if (worker) worker.terminate(); worker = null; runButton.disabled = false; stopButton.disabled = true; };
-    const reset = () => { if (worker) stopWorker(); outputText = ''; out.placeholder(); status.set('Input changed. Run again.'); };
-    code.addEventListener('input', reset); stdin.addEventListener('input', reset);
-    const runButton = btn({label:'Run Python', onClick:() => {
-      stopWorker(); outputText = ''; out.placeholder('Loading Python…');
-      if (code.value.length > 100000 || stdin.value.length > 100000) { status.set('Code and input must each be at most 100,000 characters.','error'); return; }
-      if (!window.Worker) { status.set('This browser does not support Web Workers.','error'); return; }
-      if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') { status.set('Interactive input requires cross-origin isolation, which this browser or deployment does not provide.','error'); return; }
-      stdinBuffer = new SharedArrayBuffer(8 + 65536); stdinControl = new Int32Array(stdinBuffer);
-      try { worker = new Worker('/assets/js/python-worker.js'); } catch { status.set('Could not start the Python worker.','error'); return; }
-      const current = worker; runButton.disabled = true; stopButton.disabled = false;
-      status.set('Loading Python runtime…');
-      timer = setTimeout(() => { if (worker === current) { stopWorker(); status.set('Python runtime did not load within 60 seconds. Check your connection and retry.','error'); } },60000);
-      current.onmessage = ({data}) => {
-        if (worker !== current) return;
-        if (data.type === 'ready') { clearTimeout(timer); status.set('Running Python…'); timer = setTimeout(() => { if(worker === current) { stopWorker(); status.set('Stopped after the 15-second execution limit.','error'); } },15000); }
-        else if (data.type === 'input-request') { clearTimeout(timer); timer = null; outputText += String(data.prompt || ''); showOutput(); liveInputLabel.textContent = data.prompt || 'Enter a value'; liveInputRow.hidden = false; liveInput.focus(); status.set('Python is waiting for input…'); }
-        else if (data.type === 'output') { outputText += data.text; showOutput(); }
-        else if (data.type === 'result') { stopWorker(); outputText += data.output; if (data.error) outputText += (outputText && !outputText.endsWith('\n') ? '\n' : '') + data.error; if (data.truncated) outputText += '\n[Output truncated at 100,000 bytes.]'; out.set(outputText || '(No output)'); status.set(data.error ? 'Program ended with an error.' : 'Program finished. Each run starts fresh.', data.error ? 'error' : 'success'); }
-        else if (data.type === 'failure') { stopWorker(); status.set('Python failed to initialize: ' + data.message,'error'); }
-      };
-      current.onerror = e => { if(worker === current) { stopWorker(); status.set('Python worker failed to load or run. Check your connection and retry.','error'); e.preventDefault(); } };
-      current.postMessage({code:code.value,stdin:stdin.value,stdinBuffer});
-    }});
-    const stopButton = btn({label:'Stop Python',variant:'secondary',disabled:true,onClick:() => { if(stdinControl){Atomics.store(stdinControl,0,2);Atomics.notify(stdinControl,0);} liveInputRow.hidden=true; stopWorker(); if (!outputText) out.placeholder('Stopped before output.'); status.set('Stopped. The interpreter and its temporary files were discarded.'); }});
-    window.addEventListener('pagehide', stopWorker);
-    const fallback = field({label:'Python code',control:code});
-    const editorHost = h('div',{class:'python-code-editor'});
-    const editorTitle = h('div',{class:'python-file-tab', 'aria-hidden':'true'},'●  main.py',h('span',{class:'python-language',text:'Python 3'}));
-    const tabs = switchChip({label:'Tab inserts spaces',checked:false}); tabs.hidden = true;
-    const workspace = h('div',{class:'python-workspace'});
-    const fullscreen = btn({label:'Full screen',variant:'secondary',onClick:async () => {
-      try {
-        if (document.fullscreenElement === workspace) await document.exitFullscreen();
-        else if (workspace.requestFullscreen) await workspace.requestFullscreen();
-        else status.set('Full screen is not supported in this browser.','warning');
-      } catch { status.set('Unable to enter full screen in this browser.','warning'); }
-    }});
-    document.addEventListener('fullscreenchange', () => { fullscreen.textContent = document.fullscreenElement === workspace ? 'Exit full screen' : 'Full screen'; });
-    workspace.append(
-      h('div',{class:'python-toolbar'},actionsRow(runButton,stopButton,fullscreen,copyButton(()=>code.value,{label:'Copy code'}),downloadButton(()=>code.value,'main.py',{label:'Download code',mime:'text/x-python;charset=utf-8'}))),
-      status,
-      h('div',{class:'python-playground'},
-        h('div',{class:'python-editor'},editorTitle,editorHost,fallback,
-          h('div',{class:'python-editor-footer'},tabs,h('span',{class:'hint',text:'Ctrl/⌘ + Enter runs · Code is not saved automatically'}))),
-        h('div',{class:'python-console'},field({label:'Preloaded input (optional)',control:stdin,hint:'Optional: one answer per line. Leave empty to get a live prompt whenever Python calls input().' }),liveInputRow,out.panel)));
-    root.append(h('p',{class:'hint',text:'Run trusted code only. Code can make network requests; do not enter secrets. Each run starts fresh.'}),workspace,
-      privacyNote('The runtime downloads from this site on first use. Worker isolation is not a security sandbox; code can make network requests. Runs stop after 15 seconds, but memory is not strictly limited.'));
-    import('/assets/vendor/codemirror-python/editor.js').then(({mountPythonEditor}) => {
-      const editor = mountPythonEditor(editorHost, code.value, text => { code.value = text; code.dispatchEvent(new Event('input',{bubbles:true})); }, () => { if (!runButton.disabled) runButton.click(); });
-      fallback.hidden = true; tabs.hidden = false;
-      tabs.querySelector('input').addEventListener('change', event => editor.setTabMode(event.target.checked));
-    }).catch(() => { editorTitle.hidden = true; editorHost.hidden = true; status.set('Code editor could not load; using the basic editor instead. You can still run Python.','warning'); });
-  },
   'json-string-escape'(root) {encodingTool(root,{label:'Text or JSON string literal',convert:jsonStringConvert,hint:'Encode plain text as a quoted JSON string; decode requires one complete quoted JSON string literal.'});},
   'text-hex-converter'(root) {encodingTool(root,{label:'Text or hex bytes',convert:utf8HexConvert,hint:'UTF-8 text ↔ hexadecimal byte pairs; max 1,000,000 UTF-16 code units. Invalid UTF-8 is rejected.'});},
   'html-entity-converter'(root) {encodingTool(root,{label:'Text or HTML entities',convert:htmlEntitiesConvert,hint:'Encodes five HTML-sensitive characters; decodes amp, lt, gt, quot, apos and numeric references. Not a sanitizer.'});},
@@ -1491,7 +1411,1321 @@ const defs = {
       status, outWrap);
     run();
   },
+
+  'markdown-preview'(root) {
+    const sample = `# Project Notes\n\nWrite **clean Markdown** on the left and see a live, *sanitized* HTML preview on the right.\n\n## Everyday features\n\n- Live **bold**, *italic*, ~~strikethrough~~, and \`inline code\`\n- Task checklists:\n  - [x] Runs 100% locally in your browser\n  - [ ] Export as \`.md\` or standalone \`.html\`\n- Safe [links](https://i-have-tools.vercel.app/) and GFM tables\n\n| Feature | Shortcut | Output |\n| --- | --- | --- |\n| Heading | \`## Title\` | \`<h2>\` |\n| Code block | \`\`\`js | Syntax block |\n| Quote | \`> Note\` | Blockquote |\n\n> Tip: Raw HTML tags and unsafe \`javascript:\` links are escaped automatically so previews stay safe.\n\n\`\`\`js\nconst greet = (name) => \`Hello, \${name}!\`;\nconsole.log(greet('world'));\n\`\`\`\n`;
+    const inp = textarea({ rows: 16, value: sample, placeholder: 'Type or paste Markdown here…', mono: true });
+    const mode = segControl({
+      ariaLabel: 'Preview mode',
+      options: [{ v: 'preview', t: 'Rendered preview' }, { v: 'html', t: 'HTML source' }],
+      value: 'preview',
+      onChange: () => render(),
+    });
+    const stats = statsGrid();
+    const previewBox = h('div', { class: 'md-preview-box', role: 'region', 'aria-label': 'Markdown preview', tabindex: '0' });
+    const status = statusLine('Live preview updates as you type. All raw HTML and unsafe URLs are escaped.');
+    let lastHtml = '';
+
+    const insertAtCursor = (before, after = '', placeholder = 'text') => {
+      const start = inp.selectionStart ?? inp.value.length;
+      const end = inp.selectionEnd ?? inp.value.length;
+      const selected = inp.value.slice(start, end) || placeholder;
+      inp.value = inp.value.slice(0, start) + before + selected + after + inp.value.slice(end);
+      inp.focus();
+      inp.setSelectionRange(start + before.length, start + before.length + selected.length);
+      render();
+    };
+
+    const toolbar = h('div', { class: 'action-row md-toolbar', role: 'toolbar', 'aria-label': 'Markdown formatting' },
+      btn({ label: 'H2', variant: 'secondary', onClick: () => insertAtCursor('\n## ', '\n', 'Heading') }),
+      btn({ label: 'Bold', variant: 'secondary', onClick: () => insertAtCursor('**', '**', 'bold text') }),
+      btn({ label: 'Italic', variant: 'secondary', onClick: () => insertAtCursor('*', '*', 'italic text') }),
+      btn({ label: 'Code', variant: 'secondary', onClick: () => insertAtCursor('`', '`', 'code') }),
+      btn({ label: 'Link', variant: 'secondary', onClick: () => insertAtCursor('[', '](https://example.com)', 'link label') }),
+      btn({ label: 'List', variant: 'secondary', onClick: () => insertAtCursor('\n- ', '\n', 'List item') }),
+      btn({ label: 'Table', variant: 'secondary', onClick: () => insertAtCursor('\n| Column A | Column B |\n| --- | --- |\n| Value 1 | Value 2 |\n', '', '') }),
+      btn({ label: 'Load sample', variant: 'ghost', onClick: () => { inp.value = sample; render(); } }),
+      btn({ label: 'Clear', variant: 'ghost', onClick: () => { inp.value = ''; render(); } })
+    );
+
+    const render = () => {
+      try {
+        const md = inp.value;
+        lastHtml = renderMarkdown(md);
+        const st = markdownStats(md);
+        stats.set([
+          { label: 'Words', value: st.words.toLocaleString('en-US') },
+          { label: 'Characters', value: st.chars.toLocaleString('en-US') },
+          { label: 'Headings', value: String(st.headings) },
+          { label: 'Read time', value: st.words ? `${st.readingMinutes} min` : '0 min' },
+        ]);
+        if (mode.getValue() === 'html') {
+          previewBox.replaceChildren(h('pre', { class: 'md-html-src', text: lastHtml || '<!-- Empty document -->' }));
+        } else {
+          previewBox.innerHTML = lastHtml || '<p class="placeholder">Start typing Markdown to see the live preview.</p>';
+        }
+        status.set('Rendered locally with HTML escaping enabled.', 'success');
+      } catch (e) {
+        lastHtml = '';
+        previewBox.replaceChildren(errorBanner('Could not render Markdown', e.message));
+        status.set(e.message, 'error');
+      }
+    };
+
+    const standaloneDoc = () => `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Markdown Export</title>\n<style>body{max-width:780px;margin:2rem auto;padding:0 1rem;font-family:system-ui,-apple-system,sans-serif;line-height:1.65;color:#17171c}pre{background:#f4f4f6;padding:12px;border-radius:8px;overflow:auto}code{font-family:ui-monospace,monospace}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d3d5dd;padding:8px 10px;text-align:left}blockquote{border-left:3px solid #4f46e5;margin:1em 0;padding-left:14px;color:#5b6069}</style>\n</head>\n<body>\n${lastHtml}\n</body>\n</html>\n`;
+
+    inp.addEventListener('input', render);
+    const pane = h('div', { class: 'md-playground' },
+      h('div', { class: 'md-pane' }, field({ label: 'Markdown input', control: inp })),
+      h('div', { class: 'md-pane' },
+        h('div', { class: 'md-pane-head' }, h('span', { class: 'field-legend', text: 'Output' }), mode),
+        previewBox)
+    );
+
+    root.append(
+      toolbar,
+      stats,
+      pane,
+      actionsRow(
+        copyButton(() => lastHtml, { label: 'Copy HTML', small: false }),
+        copyButton(() => inp.value, { label: 'Copy Markdown', small: false }),
+        downloadButton(() => inp.value, 'document.md', { label: 'Download .md', mime: 'text/markdown;charset=utf-8', small: false }),
+        downloadButton(() => (lastHtml ? standaloneDoc() : ''), 'document.html', { label: 'Download .html', mime: 'text/html;charset=utf-8', small: false })
+      ),
+      status
+    );
+    render();
+  },
+
+  'cron-expression-parser'(root) {
+    const expr = input({ type: 'text', value: '*/15 9-17 * * 1-5', placeholder: 'e.g. */15 9-17 * * 1-5', 'aria-label': 'Cron expression' });
+    const tzMode = segControl({
+      ariaLabel: 'Timezone',
+      options: [{ v: 'local', t: 'Local time' }, { v: 'utc', t: 'UTC' }],
+      value: 'local',
+      onChange: () => run(),
+    });
+    const fMin = input({ type: 'text', value: '*/15', 'aria-label': 'Minute field' });
+    const fHour = input({ type: 'text', value: '9-17', 'aria-label': 'Hour field' });
+    const fDom = input({ type: 'text', value: '*', 'aria-label': 'Day of month field' });
+    const fMon = input({ type: 'text', value: '*', 'aria-label': 'Month field' });
+    const fDow = input({ type: 'text', value: '1-5', 'aria-label': 'Day of week field' });
+
+    const summaryBox = h('div', { class: 'cron-summary', role: 'status', 'aria-live': 'polite' });
+    const runsWrap = h('div');
+    const status = statusLine('Standard 5-field cron: minute (0–59), hour (0–23), day of month (1–31), month (1–12), day of week (0–6, Sun=0).');
+
+    const syncFieldsFromExpr = () => {
+      const trimmed = expr.value.trim();
+      const aliasMap = { '@yearly': '0 0 1 1 *', '@annually': '0 0 1 1 *', '@monthly': '0 0 1 * *', '@weekly': '0 0 * * 0', '@daily': '0 0 * * *', '@midnight': '0 0 * * *', '@hourly': '0 * * * *' };
+      const parts = (aliasMap[trimmed.toLowerCase()] || trimmed).split(/\s+/);
+      if (parts.length === 5) {
+        [fMin.value, fHour.value, fDom.value, fMon.value, fDow.value] = parts;
+      }
+    };
+    const syncExprFromFields = () => {
+      expr.value = [fMin.value.trim() || '*', fHour.value.trim() || '*', fDom.value.trim() || '*', fMon.value.trim() || '*', fDow.value.trim() || '*'].join(' ');
+      run();
+    };
+
+    const run = () => {
+      try {
+        const tz = tzMode.getValue();
+        const desc = describeCron(expr.value);
+        const runs = nextCronRuns(expr.value, 10, new Date(), tz);
+        summaryBox.replaceChildren(
+          h('div', { class: 'cron-summary-label', text: 'Schedule summary' }),
+          h('div', { class: 'cron-summary-text', text: desc })
+        );
+        const fmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz === 'utc' ? 'UTC' : undefined,
+          weekday: 'short', year: 'numeric', month: 'short', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hour12: false,
+        });
+        if (runs.length) {
+          runsWrap.replaceChildren(
+            h('h3', { text: `Next ${runs.length} scheduled runs (${tz === 'utc' ? 'UTC' : 'Local time'})`, style: 'margin:18px 0 10px' }),
+            table({
+              headers: ['#', 'Scheduled time', 'ISO 8601 (UTC)'],
+              rows: runs.map((d, idx) => [String(idx + 1), fmt.format(d), d.toISOString().replace('.000Z', 'Z')]),
+            })
+          );
+          status.set('Valid 5-field cron expression.', 'success');
+        } else {
+          runsWrap.replaceChildren();
+          status.set('Valid syntax, but no matching calendar date occurs within the next 4 years (for example, Feb 30 never occurs).', 'warning');
+        }
+      } catch (e) {
+        summaryBox.replaceChildren();
+        runsWrap.replaceChildren();
+        status.set(e.message, 'error');
+      }
+    };
+
+    const presets = [
+      ['Every 5 min', '*/5 * * * *'],
+      ['Every hour', '0 * * * *'],
+      ['Daily 9:00 AM', '0 9 * * *'],
+      ['Weekdays 8:30 AM', '30 8 * * 1-5'],
+      ['Weekly Monday', '0 9 * * 1'],
+      ['Monthly 1st', '0 0 1 * *'],
+    ];
+
+    expr.addEventListener('input', () => { syncFieldsFromExpr(); run(); });
+    [fMin, fHour, fDom, fMon, fDow].forEach((f) => f.addEventListener('input', syncExprFromFields));
+
+    root.append(
+      h('div', { class: 'field-row', style: 'align-items:end' },
+        field({ label: 'Cron expression (5 fields or @daily / @hourly)', control: expr }),
+        field({ label: 'Display timezone', control: tzMode })),
+      h('div', { class: 'action-row' },
+        h('span', { class: 'hint', text: 'Presets:' }),
+        ...presets.map(([label, val]) => btn({ label, variant: 'secondary', onClick: () => { expr.value = val; syncFieldsFromExpr(); run(); } })),
+        copyButton(() => expr.value.trim(), { label: 'Copy cron', small: false })),
+      h('div', { class: 'cron-fields-grid' },
+        field({ label: 'Minute (0–59)', control: fMin }),
+        field({ label: 'Hour (0–23)', control: fHour }),
+        field({ label: 'Day of month (1–31)', control: fDom }),
+        field({ label: 'Month (1–12)', control: fMon }),
+        field({ label: 'Day of week (0–6)', control: fDow })),
+      summaryBox,
+      status,
+      runsWrap
+    );
+    run();
+  },
+
+  'python-playground'(root) {
+    const templates = PYTHON_TEMPLATES;
+    const tmplSelect = select({
+      ariaLabel: 'Starter template',
+      options: templates.map((t) => ({ v: t.id, t: t.label })),
+      value: templates[0].id,
+    });
+    const timeoutSel = select({
+      ariaLabel: 'Execution timeout',
+      options: [
+        { v: '10000', t: '10 s timeout' },
+        { v: '20000', t: '20 s timeout' },
+        { v: '30000', t: '30 s timeout' },
+      ],
+      value: '20000',
+    });
+    const editor = textarea({
+      rows: 16,
+      mono: true,
+      value: templates[0].code,
+      placeholder: '# Write Python 3 code here and click Run Python (Ctrl+Enter)…',
+      'aria-label': 'Python 3 code editor',
+    });
+    const tabIndent = switchChip({ label: 'Tab inserts 4 spaces', checked: false });
+    const consoleBody = h('div', { class: 'code-console-body', role: 'log', 'aria-live': 'polite', tabindex: '0' },
+      h('pre', { class: 'placeholder', text: 'Click “Run Python” (or press Ctrl+Enter) to execute Python 3 in your browser via Pyodide WebAssembly.' }));
+    const metaSpan = h('span', { class: 'code-meta-inline', text: 'Runtime: Pyodide (on demand)' });
+    const status = statusLine('First run downloads the Python 3 WebAssembly runtime (~10 MB from jsDelivr, then cached locally by your browser). Your code stays on your device.');
+
+    let worker = null;
+    let running = false;
+    let runId = 0;
+    let timer = null;
+    let lastOutput = '';
+    let pyVersion = '';
+
+    const runBtn = btn({ label: 'Run Python', icon: 'play', onClick: () => runCode() });
+    const stopBtn = btn({ label: 'Stop', variant: 'danger', icon: 'stop', onClick: () => stopRun('Execution stopped and Python worker reset.') });
+    stopBtn.disabled = true;
+
+    const killWorker = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (worker) { worker.terminate(); worker = null; }
+      running = false;
+      runBtn.disabled = false;
+      stopBtn.disabled = true;
+    };
+
+    const stopRun = (msg) => {
+      runId++;
+      killWorker();
+      metaSpan.textContent = 'Runtime reset';
+      status.set(msg, 'warning');
+    };
+
+    const ensureWorker = () => {
+      if (worker) return worker;
+      worker = new Worker('/assets/js/python-worker.js');
+      worker.onmessage = ({ data }) => {
+        if (!data) return;
+        if (data.type === 'status') {
+          if (data.phase === 'loading') {
+            metaSpan.textContent = 'Loading Python 3…';
+            status.set(data.message, 'info');
+          } else if (data.phase === 'ready') {
+            pyVersion = data.version || '3';
+            metaSpan.textContent = `Python ${pyVersion} ready`;
+          } else if (data.phase === 'running' && data.runId === runId) {
+            metaSpan.textContent = pyVersion ? `Running Python ${pyVersion}…` : 'Running…';
+          }
+          return;
+        }
+        if (data.type === 'done' && data.runId === runId) {
+          if (timer) { clearTimeout(timer); timer = null; }
+          running = false;
+          runBtn.disabled = false;
+          stopBtn.disabled = true;
+          const nodes = [];
+          const combined = [];
+          if (data.stdout) {
+            nodes.push(h('pre', { class: 'console-stdout', text: data.stdout }));
+            combined.push(data.stdout);
+          }
+          if (data.stderr) {
+            nodes.push(h('pre', { class: 'console-stderr', text: data.stderr }));
+            combined.push(data.stderr);
+          }
+          if (!nodes.length) {
+            nodes.push(h('pre', { class: 'placeholder', text: '(Program finished with no printed output.)' }));
+          }
+          if (data.truncated) {
+            nodes.push(h('p', { class: 'hint', text: 'Output capped at 200,000 characters to keep the browser responsive.' }));
+          }
+          lastOutput = combined.join('\n').trim();
+          consoleBody.replaceChildren(...nodes);
+          const timing = formatRunTime(data.elapsedMs);
+          metaSpan.textContent = `${pyVersion ? `Python ${pyVersion} · ` : ''}${timing}`;
+          status.set(
+            data.ok ? `Executed cleanly in ${timing}.` : `Python exited with an error after ${timing}.`,
+            data.ok ? 'success' : 'error'
+          );
+        }
+      };
+      worker.onerror = () => {
+        killWorker();
+        consoleBody.replaceChildren(h('pre', { class: 'console-stderr', text: 'Python worker could not start. Check your connection or browser Web Worker support.' }));
+        status.set('Python worker error.', 'error');
+      };
+      return worker;
+    };
+
+    const runCode = () => {
+      const code = editor.value;
+      if (!code.trim()) {
+        status.set('Enter some Python code before running.', 'warning');
+        return;
+      }
+      if (code.length > 200000) {
+        status.set('Code exceeds the 200,000-character editor limit.', 'error');
+        return;
+      }
+      if (typeof Worker === 'undefined') {
+        status.set('Web Workers are unavailable in this browser; isolated Python execution requires Web Worker support.', 'error');
+        return;
+      }
+      if (running) stopRun('Previous run cancelled.');
+      const myRun = ++runId;
+      running = true;
+      runBtn.disabled = true;
+      stopBtn.disabled = false;
+      lastOutput = '';
+      consoleBody.replaceChildren(h('pre', { class: 'placeholder', text: pyVersion ? 'Running Python 3…' : 'Initializing Python 3 WebAssembly runtime (first run only)…' }));
+      const limitMs = Number(timeoutSel.value) || 20000;
+      const bootAllowance = pyVersion ? limitMs : limitMs + 45000;
+      timer = setTimeout(() => {
+        if (myRun !== runId) return;
+        stopRun(`Execution timed out after ${Math.round(limitMs / 1000)}s (possible infinite loop). Worker was reset.`);
+        consoleBody.replaceChildren(h('pre', { class: 'console-stderr', text: `TimeoutError: execution exceeded ${Math.round(limitMs / 1000)} seconds and was terminated.` }));
+      }, bootAllowance);
+      ensureWorker().postMessage({ type: 'run', runId: myRun, code });
+    };
+
+    tmplSelect.addEventListener('change', () => {
+      const chosen = templates.find((t) => t.id === tmplSelect.value);
+      if (chosen) {
+        editor.value = chosen.code;
+        lastOutput = '';
+        consoleBody.replaceChildren(h('pre', { class: 'placeholder', text: `Loaded “${chosen.label}” template. Click Run Python (or Ctrl+Enter).` }));
+        status.set(`Loaded template: ${chosen.label}.`, 'info');
+      }
+    });
+
+    editor.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runCode();
+        return;
+      }
+      if (e.key === 'Tab' && !e.shiftKey && tabIndent.querySelector('input').checked) {
+        e.preventDefault();
+        const start = editor.selectionStart ?? 0;
+        const end = editor.selectionEnd ?? 0;
+        editor.value = `${editor.value.slice(0, start)}    ${editor.value.slice(end)}`;
+        editor.setSelectionRange(start + 4, start + 4);
+      }
+    });
+
+    window.addEventListener('pagehide', killWorker, { once: true });
+
+    const workspace = h('div', { class: 'code-playground' },
+      h('div', { class: 'code-pane' },
+        h('div', { class: 'code-pane-head' },
+          h('span', { class: 'code-pane-title', text: 'main.py' }),
+          h('span', { class: 'code-pane-shortcut', text: 'Ctrl+Enter to run' })),
+        editor),
+      h('div', { class: 'code-pane' },
+        h('div', { class: 'code-pane-head' },
+          h('span', { class: 'code-pane-title', text: 'Console output' }),
+          metaSpan),
+        consoleBody));
+
+    root.append(
+      h('div', { class: 'field-row', style: 'align-items:end' },
+        field({ label: 'Starter template', control: tmplSelect }),
+        field({ label: 'Safety timeout', control: timeoutSel })),
+      actionsRow(
+        runBtn,
+        stopBtn,
+        copyButton(() => lastOutput, { label: 'Copy output', small: false }),
+        downloadButton(() => editor.value, 'script.py', { label: 'Download .py', mime: 'text/x-python;charset=utf-8', small: false }),
+        btn({ label: 'Clear console', variant: 'ghost', icon: 'x', onClick: () => { lastOutput = ''; consoleBody.replaceChildren(h('pre', { class: 'placeholder', text: 'Console cleared.' })); } })
+      ),
+      h('div', { class: 'switch-row', style: 'margin-bottom:12px' }, tabIndent),
+      workspace,
+      status
+    );
+  },
+
+  'javascript-playground'(root) {
+    const templates = JS_TEMPLATES;
+    const tmplSelect = select({
+      ariaLabel: 'Starter template',
+      options: templates.map((t) => ({ v: t.id, t: t.label })),
+      value: templates[0].id,
+    });
+    const timeoutSel = select({
+      ariaLabel: 'Execution timeout',
+      options: [
+        { v: '2000', t: '2 s timeout' },
+        { v: '5000', t: '5 s timeout' },
+        { v: '10000', t: '10 s timeout' },
+      ],
+      value: '5000',
+    });
+    const editor = textarea({
+      rows: 16,
+      mono: true,
+      value: templates[0].code,
+      placeholder: '// Write ES2024 JavaScript here and click Run JS (Ctrl+Enter)…',
+      'aria-label': 'JavaScript code editor',
+    });
+    const tabIndent = switchChip({ label: 'Tab inserts 2 spaces', checked: false });
+    const consoleBody = h('div', { class: 'code-console-body', role: 'log', 'aria-live': 'polite', tabindex: '0' },
+      h('pre', { class: 'placeholder', text: 'Click “Run JS” (or press Ctrl+Enter) to execute in an isolated Web Worker.' }));
+    const metaSpan = h('span', { class: 'code-meta-inline', text: 'Isolated ES2024 Worker' });
+    const status = statusLine('Runs locally in an isolated Web Worker with zero DOM or cookie access.');
+
+    let worker = null;
+    let running = false;
+    let runId = 0;
+    let timer = null;
+    let lastOutput = '';
+
+    const runBtn = btn({ label: 'Run JS', icon: 'play', onClick: () => runCode() });
+    const stopBtn = btn({ label: 'Stop', variant: 'danger', icon: 'stop', onClick: () => stopRun('Execution stopped.') });
+    stopBtn.disabled = true;
+
+    const killWorker = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (worker) { worker.terminate(); worker = null; }
+      running = false;
+      runBtn.disabled = false;
+      stopBtn.disabled = true;
+    };
+
+    const stopRun = (msg) => {
+      runId++;
+      killWorker();
+      metaSpan.textContent = 'Stopped';
+      status.set(msg, 'warning');
+    };
+
+    const runCode = () => {
+      const code = editor.value;
+      if (!code.trim()) {
+        status.set('Enter some JavaScript code before running.', 'warning');
+        return;
+      }
+      if (code.length > 200000) {
+        status.set('Code exceeds the 200,000-character editor limit.', 'error');
+        return;
+      }
+      if (typeof Worker === 'undefined') {
+        status.set('Web Workers are unavailable in this browser; sandbox execution requires Web Worker support.', 'error');
+        return;
+      }
+      killWorker();
+      const myRun = ++runId;
+      running = true;
+      runBtn.disabled = true;
+      stopBtn.disabled = false;
+      lastOutput = '';
+      consoleBody.replaceChildren(h('pre', { class: 'placeholder', text: 'Running JavaScript…' }));
+      const limitMs = Number(timeoutSel.value) || 5000;
+
+      worker = new Worker('/assets/js/js-worker.js');
+      worker.onmessage = ({ data }) => {
+        if (!data || data.type !== 'done' || data.runId !== myRun) return;
+        killWorker();
+        const nodes = [];
+        const lines = [];
+        for (const entry of data.logs || []) {
+          const cls = entry.level === 'error' ? 'console-stderr' : entry.level === 'warn' ? 'console-warn' : 'console-stdout';
+          const prefix = entry.level === 'warn' ? '[warn] ' : entry.level === 'error' ? '[error] ' : '';
+          nodes.push(h('pre', { class: cls, text: `${prefix}${entry.text}` }));
+          lines.push(`${prefix}${entry.text}`);
+        }
+        if (data.returnValue !== null && data.returnValue !== undefined) {
+          nodes.push(h('pre', { class: 'console-return', text: `← ${data.returnValue}` }));
+          lines.push(`← ${data.returnValue}`);
+        }
+        if (data.error) {
+          nodes.push(h('pre', { class: 'console-stderr', text: data.error }));
+          lines.push(data.error);
+        }
+        if (!nodes.length) {
+          nodes.push(h('pre', { class: 'placeholder', text: '(Finished with no console output.)' }));
+        }
+        if (data.truncated) {
+          nodes.push(h('p', { class: 'hint', text: 'Output capped at 200,000 characters.' }));
+        }
+        lastOutput = lines.join('\n').trim();
+        consoleBody.replaceChildren(...nodes);
+        const timing = formatRunTime(data.elapsedMs);
+        metaSpan.textContent = `ES2024 · ${timing}`;
+        status.set(
+          data.ok ? `Executed in ${timing}.` : `Runtime error after ${timing}.`,
+          data.ok ? 'success' : 'error'
+        );
+      };
+      worker.onerror = () => {
+        killWorker();
+        consoleBody.replaceChildren(h('pre', { class: 'console-stderr', text: 'JavaScript worker could not start.' }));
+        status.set('Worker error.', 'error');
+      };
+      timer = setTimeout(() => {
+        if (myRun !== runId) return;
+        stopRun(`Execution timed out after ${Math.round(limitMs / 1000)}s and was terminated.`);
+        consoleBody.replaceChildren(h('pre', { class: 'console-stderr', text: `TimeoutError: exceeded ${Math.round(limitMs / 1000)}s limit.` }));
+      }, limitMs);
+      worker.postMessage({ type: 'run', runId: myRun, code });
+    };
+
+    tmplSelect.addEventListener('change', () => {
+      const chosen = templates.find((t) => t.id === tmplSelect.value);
+      if (chosen) {
+        editor.value = chosen.code;
+        lastOutput = '';
+        consoleBody.replaceChildren(h('pre', { class: 'placeholder', text: `Loaded “${chosen.label}” template. Click Run JS (or Ctrl+Enter).` }));
+        status.set(`Loaded template: ${chosen.label}.`, 'info');
+      }
+    });
+
+    editor.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runCode();
+        return;
+      }
+      if (e.key === 'Tab' && !e.shiftKey && tabIndent.querySelector('input').checked) {
+        e.preventDefault();
+        const start = editor.selectionStart ?? 0;
+        const end = editor.selectionEnd ?? 0;
+        editor.value = `${editor.value.slice(0, start)}  ${editor.value.slice(end)}`;
+        editor.setSelectionRange(start + 2, start + 2);
+      }
+    });
+
+    window.addEventListener('pagehide', killWorker, { once: true });
+
+    const workspace = h('div', { class: 'code-playground' },
+      h('div', { class: 'code-pane' },
+        h('div', { class: 'code-pane-head' },
+          h('span', { class: 'code-pane-title', text: 'sandbox.js' }),
+          h('span', { class: 'code-pane-shortcut', text: 'Ctrl+Enter to run' })),
+        editor),
+      h('div', { class: 'code-pane' },
+        h('div', { class: 'code-pane-head' },
+          h('span', { class: 'code-pane-title', text: 'Console output' }),
+          metaSpan),
+        consoleBody));
+
+    root.append(
+      h('div', { class: 'field-row', style: 'align-items:end' },
+        field({ label: 'Starter template', control: tmplSelect }),
+        field({ label: 'Safety timeout', control: timeoutSel })),
+      actionsRow(
+        runBtn,
+        stopBtn,
+        copyButton(() => lastOutput, { label: 'Copy output', small: false }),
+        downloadButton(() => editor.value, 'sandbox.js', { label: 'Download .js', mime: 'text/javascript;charset=utf-8', small: false }),
+        btn({ label: 'Clear console', variant: 'ghost', icon: 'x', onClick: () => { lastOutput = ''; consoleBody.replaceChildren(h('pre', { class: 'placeholder', text: 'Console cleared.' })); } })
+      ),
+      h('div', { class: 'switch-row', style: 'margin-bottom:12px' }, tabIndent),
+      workspace,
+      status
+    );
+  },
+
+  'sql-formatter'(root) {
+    const samples = {
+      analytics: `with active_orders as (select o.id, o.customer_id, o.total_amount, o.created_at from orders o where o.status = 'paid' and o.created_at >= '2026-01-01') select c.country, count(a.id) as order_count, sum(a.total_amount) as revenue from customers c inner join active_orders a on a.customer_id = c.id where c.archived = false group by c.country having sum(a.total_amount) > 1000 order by revenue desc limit 25;`,
+      schema: `create table invoices (id serial primary key, invoice_number varchar(32) not null unique, customer_id integer not null references customers(id), subtotal numeric(12,2) not null default 0, tax_rate numeric(5,2) not null default 0, issued_on date not null, created_at timestamp not null default current_timestamp);`,
+      update: `update products set price = round(price * 1.05, 2), updated_at = current_timestamp where category in ('tools', 'pro') and active = true returning id, name, price;`,
+    };
+    const sampleSel = select({
+      ariaLabel: 'Sample SQL query',
+      options: [
+        { v: 'analytics', t: 'Analytics CTE + JOIN query' },
+        { v: 'schema', t: 'CREATE TABLE schema' },
+        { v: 'update', t: 'UPDATE ... RETURNING' },
+      ],
+      value: 'analytics',
+    });
+    const kwCase = select({
+      ariaLabel: 'Keyword case',
+      options: [
+        { v: 'upper', t: 'UPPERCASE keywords' },
+        { v: 'lower', t: 'lowercase keywords' },
+        { v: 'preserve', t: 'Preserve original case' },
+      ],
+      value: 'upper',
+    });
+    const indentSel = select({
+      ariaLabel: 'Indentation',
+      options: [
+        { v: '2', t: '2 spaces' },
+        { v: '4', t: '4 spaces' },
+      ],
+      value: '2',
+    });
+    const inputArea = textarea({
+      rows: 9,
+      mono: true,
+      value: samples.analytics,
+      placeholder: 'Paste a SELECT, INSERT, UPDATE, DELETE, WITH or CREATE TABLE SQL query…',
+      'aria-label': 'SQL input',
+    });
+    const outPanel = resultPanel({
+      label: 'Formatted SQL',
+      download: 'query.sql',
+      downloadName: 'query.sql',
+      downloadMime: 'application/sql;charset=utf-8',
+      placeholder: 'Formatted SQL will appear here.',
+    });
+    const grid = statsGrid();
+    const status = statusLine('Paste any SQL query and choose Format or Minify. Comments and quoted strings are preserved safely.');
+
+    const run = (mode = 'format') => {
+      try {
+        const raw = inputArea.value;
+        if (!raw.trim()) {
+          outPanel.placeholder();
+          grid.replaceChildren();
+          status.set('Paste a SQL query to format or minify.', 'warning');
+          return;
+        }
+        const check = validateSqlSyntax(raw);
+        if (!check.valid) throw new Error(check.error);
+        const formatted = mode === 'minify'
+          ? minifySql(raw)
+          : formatSql(raw, { indent: Number(indentSel.value) || 2, keywordCase: kwCase.value });
+        outPanel.set(formatted);
+        const inBytes = new TextEncoder().encode(raw).length;
+        const outBytes = new TextEncoder().encode(formatted).length;
+        grid.set([
+          { label: 'Statements', value: String(check.statements) },
+          { label: 'Input lines', value: String(raw.split(/\r?\n/).length) },
+          { label: 'Output lines', value: String(formatted.split('\n').length) },
+          { label: 'Output size', value: `${outBytes.toLocaleString('en-US')} B` },
+        ]);
+        status.set(
+          mode === 'minify'
+            ? `Minified SQL (${inBytes} B → ${outBytes} B) ✓`
+            : `Formatted ${check.statements} SQL statement${check.statements === 1 ? '' : 's'} cleanly ✓`,
+          'success'
+        );
+      } catch (e) {
+        outPanel.placeholder();
+        grid.replaceChildren();
+        status.set(e.message, 'error');
+      }
+    };
+
+    sampleSel.addEventListener('change', () => {
+      if (samples[sampleSel.value]) {
+        inputArea.value = samples[sampleSel.value];
+        run('format');
+      }
+    });
+    kwCase.addEventListener('change', () => run('format'));
+    indentSel.addEventListener('change', () => run('format'));
+    inputArea.addEventListener('input', () => {
+      outPanel.placeholder();
+      grid.replaceChildren();
+      status.set('SQL edited — click Format SQL or Minify SQL to update.', 'info');
+    });
+
+    root.append(
+      h('div', { class: 'field-row', style: 'align-items:end' },
+        field({ label: 'Load example', control: sampleSel }),
+        field({ label: 'Keyword case', control: kwCase }),
+        field({ label: 'Indent', control: indentSel })),
+      field({ label: 'SQL query', control: inputArea }),
+      actionsRow(
+        btn({ label: 'Format SQL', icon: 'code', onClick: () => run('format') }),
+        btn({ label: 'Minify SQL', variant: 'secondary', icon: 'minimize', onClick: () => run('minify') }),
+        btn({ label: 'Clear', variant: 'ghost', icon: 'x', onClick: () => { inputArea.value = ''; outPanel.placeholder(); grid.replaceChildren(); status.set('Cleared.', 'info'); } })
+      ),
+      grid,
+      outPanel.panel,
+      status
+    );
+    run('format');
+  },
 };
+
+/* ═══════════════════════════ Markdown engine (XSS-safe) ═══════════════════════════ */
+const MAX_MD_CHARS = 500_000;
+function escHtmlMd(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeHref(raw) {
+  const url = String(raw || '').trim();
+  if (!url) return null;
+  if (/^(https?:|mailto:|\/|#)/i.test(url)) return escHtmlMd(url);
+  return null;
+}
+function renderInlineMd(raw) {
+  const tokens = [];
+  const hold = (html) => { const idx = tokens.push(html) - 1; return `\u0000${idx}\u0000`; };
+  let s = escHtmlMd(raw);
+  // Protect inline code spans first
+  s = s.replace(/`([^`\n]+)`/g, (_, code) => hold(`<code>${code}</code>`));
+  // Images ![alt](url)
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => {
+    const clean = safeHref(url);
+    return clean && /^(https?:|\/)/i.test(url.trim()) ? hold(`<img src="${clean}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer">`) : alt;
+  });
+  // Links [label](url)
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+    const clean = safeHref(url);
+    return clean ? hold(`<a href="${clean}" rel="noopener noreferrer" target="_blank">${label}</a>`) : label;
+  });
+  // Bold, italic, strikethrough
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  s = s.replace(/(^|[^\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>');
+  s = s.replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g, '$1<em>$2</em>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, idx) => tokens[Number(idx)]);
+}
+
+export function renderMarkdown(md) {
+  const text = String(md ?? '');
+  if (text.length > MAX_MD_CHARS) throw new Error(`Markdown input exceeds the ${MAX_MD_CHARS.toLocaleString('en-US')}-character limit.`);
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+
+    // Fenced code block
+    const fence = /^```([a-zA-Z0-9_-]*)\s*$/.exec(line.trim());
+    if (fence) {
+      const lang = fence[1];
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) { buf.push(lines[i]); i++; }
+      if (i < lines.length) i++;
+      out.push(`<pre><code${lang ? ` class="language-${escHtmlMd(lang)}"` : ''}>${escHtmlMd(buf.join('\n'))}</code></pre>`);
+      continue;
+    }
+
+    // ATX Headings
+    const heading = /^(#{1,6})\s+(.+?)\s*#*$/.exec(line);
+    if (heading) {
+      const lvl = heading[1].length;
+      out.push(`<h${lvl}>${renderInlineMd(heading[2])}</h${lvl}>`);
+      i++; continue;
+    }
+
+    // Horizontal rule
+    if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+      out.push('<hr>');
+      i++; continue;
+    }
+
+    // Blockquote
+    if (/^\s*>\s?/.test(line)) {
+      const qLines = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+        qLines.push(lines[i].replace(/^\s*>\s?/, ''));
+        i++;
+      }
+      out.push(`<blockquote><p>${qLines.map(renderInlineMd).join('<br>')}</p></blockquote>`);
+      continue;
+    }
+
+    // GFM Table
+    if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])) {
+      const splitRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+      const headers = splitRow(line);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+        bodyRows.push(splitRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${headers.map((c) => `<th>${renderInlineMd(c)}</th>`).join('')}</tr></thead>`;
+      const tbody = bodyRows.length ? `<tbody>${bodyRows.map((r) => `<tr>${headers.map((_, ci) => `<td>${renderInlineMd(r[ci] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody>` : '';
+      out.push(`<div class="table-wrap"><table class="data-table">${thead}${tbody}</table></div>`);
+      continue;
+    }
+
+    // Unordered list (including task list)
+    if (/^\s*[-*+]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+        const rawItem = lines[i].replace(/^\s*[-*+]\s+/, '');
+        const task = /^\[([ xX])\]\s+(.+)$/.exec(rawItem);
+        if (task) {
+          const checked = task[1].toLowerCase() === 'x';
+          items.push(`<li class="md-task"><input type="checkbox" disabled${checked ? ' checked' : ''}> ${renderInlineMd(task[2])}</li>`);
+        } else {
+          items.push(`<li>${renderInlineMd(rawItem)}</li>`);
+        }
+        i++;
+      }
+      out.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+
+    // Ordered list
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${renderInlineMd(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+        i++;
+      }
+      out.push(`<ol>${items.join('')}</ol>`);
+      continue;
+    }
+
+    // Paragraph
+    const pLines = [];
+    while (
+      i < lines.length && lines[i].trim() &&
+      !/^```/.test(lines[i].trim()) &&
+      !/^#{1,6}\s+/.test(lines[i]) &&
+      !/^\s*>\s?/.test(lines[i]) &&
+      !/^\s*[-*+]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i]) &&
+      !/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(lines[i])
+    ) {
+      pLines.push(lines[i]);
+      i++;
+    }
+    out.push(`<p>${pLines.map(renderInlineMd).join('<br>')}</p>`);
+  }
+  return out.join('\n');
+}
+
+export function markdownStats(md) {
+  const text = String(md ?? '');
+  const trimmed = text.trim();
+  const words = trimmed ? trimmed.split(/\s+/).length : 0;
+  const lines = text ? text.replace(/\r\n?/g, '\n').split('\n').length : 0;
+  const headings = (text.match(/^#{1,6}\s+/gm) || []).length;
+  const links = (text.match(/\[[^\]]+\]\([^)]+\)/g) || []).length;
+  return { words, chars: text.length, lines, headings, links, readingMinutes: Math.max(1, Math.ceil(words / 220)) };
+}
+
+/* ═══════════════════════════ Cron Expression Parser (5-field) ═══════════════════════════ */
+const CRON_ALIASES = {
+  '@yearly': '0 0 1 1 *', '@annually': '0 0 1 1 *', '@monthly': '0 0 1 * *',
+  '@weekly': '0 0 * * 0', '@daily': '0 0 * * *', '@midnight': '0 0 * * *', '@hourly': '0 * * * *',
+};
+const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const DOW_NAMES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+function parseCronField(raw, min, max, nameMap = null, allowSeven = false) {
+  if (!raw || raw.length > 100) throw new Error(`Invalid cron field "${raw}".`);
+  const token = raw.toUpperCase();
+  const values = new Set();
+  const mapVal = (s) => {
+    if (nameMap && nameMap.includes(s)) return nameMap.indexOf(s) + (min === 1 ? 1 : 0);
+    if (!/^\d+$/.test(s)) throw new Error(`Invalid value "${s}" in field "${raw}".`);
+    let v = Number(s);
+    if (allowSeven && v === 7) v = 0;
+    if (v < min || v > max) throw new Error(`Value ${v} out of range (${min}–${max}) in field "${raw}".`);
+    return v;
+  };
+  for (const part of token.split(',')) {
+    if (!part) throw new Error(`Empty list item in field "${raw}".`);
+    const [base, stepStr, extra] = part.split('/');
+    if (extra !== undefined) throw new Error(`Too many "/" separators in "${part}".`);
+    const step = stepStr === undefined ? 1 : Number(stepStr);
+    if (!Number.isInteger(step) || step < 1 || step > max - min + 1) throw new Error(`Invalid step "${stepStr}" in "${part}".`);
+    let start, end;
+    if (base === '*') { start = min; end = max; }
+    else if (base.includes('-')) {
+      const [a, b, more] = base.split('-');
+      if (more !== undefined || !a || !b) throw new Error(`Invalid range "${base}".`);
+      start = mapVal(a);
+      end = allowSeven && b === '7' ? 7 : mapVal(b);
+      if (end < start) throw new Error(`Range start exceeds end in "${base}".`);
+    } else {
+      start = mapVal(base);
+      end = stepStr !== undefined ? max : start;
+    }
+    for (let v = start; v <= end; v += step) values.add(allowSeven && v === 7 ? 0 : v);
+  }
+  return { raw, wildcard: token === '*', values: [...values].sort((a, b) => a - b) };
+}
+
+export function parseCron(expr) {
+  const trimmed = String(expr ?? '').trim();
+  if (!trimmed) throw new Error('Enter a 5-field cron expression (e.g. */15 9-17 * * 1-5).');
+  const normalized = CRON_ALIASES[trimmed.toLowerCase()] || trimmed;
+  const parts = normalized.split(/\s+/);
+  if (parts.length !== 5) throw new Error(`Expected 5 space-separated fields (minute hour day-of-month month day-of-week), got ${parts.length}.`);
+  return {
+    expression: normalized,
+    minute: parseCronField(parts[0], 0, 59),
+    hour: parseCronField(parts[1], 0, 23),
+    dom: parseCronField(parts[2], 1, 31),
+    month: parseCronField(parts[3], 1, 12, MONTH_NAMES),
+    dow: parseCronField(parts[4], 0, 6, DOW_NAMES, true),
+  };
+}
+
+export function describeCron(expr) {
+  const p = typeof expr === 'string' ? parseCron(expr) : expr;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const monthLabel = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const dowLabel = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const parts = [];
+  if (p.minute.wildcard && p.hour.wildcard) parts.push('Every minute');
+  else if (p.minute.raw.startsWith('*/') && p.hour.wildcard) parts.push(`Every ${p.minute.raw.slice(2)} minutes`);
+  else if (p.hour.wildcard) parts.push(`At minute ${p.minute.values.join(', ')} of every hour`);
+  else if (p.minute.values.length === 1 && p.hour.values.length === 1) parts.push(`At ${pad2(p.hour.values[0])}:${pad2(p.minute.values[0])}`);
+  else {
+    const minText = p.minute.wildcard ? 'every minute' : p.minute.raw.startsWith('*/') ? `every ${p.minute.raw.slice(2)} minutes` : `at minute ${p.minute.values.join(', ')}`;
+    const hrText = p.hour.raw.includes('-') ? `hours ${p.hour.raw}` : `hour ${p.hour.values.map(pad2).join(', ')}`;
+    parts.push(`${minText[0].toUpperCase()}${minText.slice(1)} during ${hrText}`);
+  }
+  if (!p.dom.wildcard && !p.dow.wildcard) {
+    parts.push(`on day ${p.dom.values.join(', ')} of the month OR on ${p.dow.values.map((d) => dowLabel[d]).join(', ')}`);
+  } else if (!p.dom.wildcard) {
+    parts.push(`on day ${p.dom.values.join(', ')} of the month`);
+  } else if (!p.dow.wildcard) {
+    parts.push(`on ${p.dow.values.map((d) => dowLabel[d]).join(', ')}`);
+  }
+  if (!p.month.wildcard) parts.push(`in ${p.month.values.map((m) => monthLabel[m - 1]).join(', ')}`);
+  return `${parts.join(' ')}.`;
+}
+
+export function nextCronRuns(expr, count = 10, fromDate = new Date(), tz = 'local') {
+  const p = typeof expr === 'string' ? parseCron(expr) : expr;
+  const maxRuns = Math.min(Math.max(1, count), 50);
+  const utc = tz === 'utc';
+  const d = new Date(fromDate.getTime());
+  if (utc) { d.setUTCSeconds(0, 0); d.setUTCMinutes(d.getUTCMinutes() + 1); }
+  else { d.setSeconds(0, 0); d.setMinutes(d.getMinutes() + 1); }
+  const endYear = (utc ? d.getUTCFullYear() : d.getFullYear()) + 4;
+  const monSet = new Set(p.month.values);
+  const domSet = new Set(p.dom.values);
+  const dowSet = new Set(p.dow.values);
+  const hrSet = new Set(p.hour.values);
+  const minSet = new Set(p.minute.values);
+  const out = [];
+  let steps = 0;
+
+  while (out.length < maxRuns && steps < 250000) {
+    steps++;
+    const y = utc ? d.getUTCFullYear() : d.getFullYear();
+    if (y > endYear) break;
+    const m = (utc ? d.getUTCMonth() : d.getMonth()) + 1;
+    if (!monSet.has(m)) {
+      if (utc) { d.setUTCMonth(d.getUTCMonth() + 1, 1); d.setUTCHours(0, 0, 0, 0); }
+      else { d.setMonth(d.getMonth() + 1, 1); d.setHours(0, 0, 0, 0); }
+      continue;
+    }
+    const dom = utc ? d.getUTCDate() : d.getDate();
+    const dow = utc ? d.getUTCDay() : d.getDay();
+    const dayMatch = (!p.dom.wildcard && !p.dow.wildcard)
+      ? (domSet.has(dom) || dowSet.has(dow))
+      : ((p.dom.wildcard || domSet.has(dom)) && (p.dow.wildcard || dowSet.has(dow)));
+    if (!dayMatch) {
+      if (utc) { d.setUTCDate(dom + 1); d.setUTCHours(0, 0, 0, 0); }
+      else { d.setDate(dom + 1); d.setHours(0, 0, 0, 0); }
+      continue;
+    }
+    const hr = utc ? d.getUTCHours() : d.getHours();
+    if (!hrSet.has(hr)) {
+      if (utc) { d.setUTCHours(hr + 1, 0, 0, 0); }
+      else { d.setHours(hr + 1, 0, 0, 0); }
+      continue;
+    }
+    const min = utc ? d.getUTCMinutes() : d.getMinutes();
+    if (!minSet.has(min)) {
+      if (utc) d.setUTCMinutes(min + 1, 0, 0);
+      else d.setMinutes(min + 1, 0, 0);
+      continue;
+    }
+    out.push(new Date(d.getTime()));
+    if (utc) d.setUTCMinutes(min + 1, 0, 0);
+    else d.setMinutes(min + 1, 0, 0);
+  }
+  return out;
+}
+
+export const PYTHON_TEMPLATES = [
+  {
+    id: 'hello',
+    label: 'Hello World & Python Info',
+    code: `import sys\nfrom datetime import datetime\n\nprint("Hello from Python 3 in your browser!")\nprint("Python version:", sys.version.split()[0])\nprint("Timestamp:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))\n\nsquares = [n ** 2 for n in range(1, 8)]\nprint("Squares 1..7:", squares)\n`,
+  },
+  {
+    id: 'stats',
+    label: 'Data & Statistics Summary',
+    code: `import statistics\n\nscores = [78, 85, 92, 88, 95, 73, 91, 84, 89, 96]\nprint("Count:", len(scores))\nprint("Mean:", round(statistics.mean(scores), 2))\nprint("Median:", statistics.median(scores))\nprint("Std Dev:", round(statistics.stdev(scores), 2))\nprint("Min / Max:", min(scores), "/", max(scores))\n`,
+  },
+  {
+    id: 'json',
+    label: 'JSON Transform & Grouping',
+    code: `import json\nfrom collections import Counter\n\nraw = '''\n[\n  {"name": "PDF Merge", "category": "PDF"},\n  {"name": "JSON Formatter", "category": "Developer"},\n  {"name": "Python Playground", "category": "Developer"},\n  {"name": "Invoice Generator", "category": "Business"}\n]\n'''\nitems = json.loads(raw)\ncounts = Counter(item["category"] for item in items)\nprint(json.dumps(counts, indent=2))\n`,
+  },
+  {
+    id: 'algorithms',
+    label: 'Fibonacci & Prime Sieve',
+    code: `def primes_up_to(limit):\n    sieve = [True] * (limit + 1)\n    sieve[0:2] = [False, False]\n    for p in range(2, int(limit ** 0.5) + 1):\n        if sieve[p]:\n            sieve[p*p:limit+1:p] = [False] * len(range(p*p, limit + 1, p))\n    return [i for i, ok in enumerate(sieve) if ok]\n\nprint("Primes up to 60:", primes_up_to(60))\n\na, b = 0, 1\nfib = []\nfor _ in range(12):\n    fib.append(a)\n    a, b = b, a + b\nprint("First 12 Fibonacci:", fib)\n`,
+  },
+  {
+    id: 'regex',
+    label: 'Regex & Text Extraction',
+    code: `import re\n\ntext = "Invoices #INV-1042 ($450.00) and #INV-1043 ($1,280.50) due 2026-12-15."\nids = re.findall(r"#(INV-\\d+)", text)\namounts = re.findall(r"\\$([\\d,]+\\.\\d{2})", text)\nprint("Found invoices:", ids)\nprint("Amounts:", amounts)\ntotal = sum(float(a.replace(",", "")) for a in amounts)\nprint(f"Total: \${total:,.2f}")\n`,
+  },
+  {
+    id: 'finance',
+    label: 'Compound Growth Table',
+    code: `principal = 10_000\nannual_rate = 0.08\nprint(f"{'Year':<6} {'Balance':>12} {'Interest':>12}")\nprint("-" * 32)\nfor year in range(1, 11):\n    balance = principal * ((1 + annual_rate) ** year)\n    interest = balance - principal\n    print(f"{year:<6} \${balance:>11,.2f} \${interest:>11,.2f}")\n`,
+  },
+];
+
+export const JS_TEMPLATES = [
+  {
+    id: 'hello',
+    label: 'Modern ES2024 Basics',
+    code: `const tools = ['Python Playground', 'PDF Compressor', 'Invoice Generator'];\nconsole.log('Running in isolated JS Worker!');\nconsole.log('Tools count:', tools.length);\ntools.forEach((name, idx) => console.log(\`\${idx + 1}. \${name}\`));\nreturn { ready: true, timestamp: new Date().toISOString() };\n`,
+  },
+  {
+    id: 'array',
+    label: 'Array & Object Aggregation',
+    code: `const orders = [\n  { item: 'Design', amount: 1200, paid: true },\n  { item: 'Hosting', amount: 180, paid: true },\n  { item: 'Audit', amount: 650, paid: false },\n];\nconst paidTotal = orders.filter((o) => o.paid).reduce((s, o) => s + o.amount, 0);\nconst unpaid = orders.filter((o) => !o.paid).map((o) => o.item);\nconsole.log('Paid total:', \`$\${paidTotal}\`);\nconsole.warn('Pending invoices:', unpaid);\n`,
+  },
+  {
+    id: 'async',
+    label: 'Async / Await & Timers',
+    code: `const delay = (ms) => new Promise((r) => setTimeout(r, ms));\nconsole.log('Step 1: starting async task…');\nawait delay(80);\nconsole.log('Step 2: finished after 80 ms!');\nreturn 'Async complete';\n`,
+  },
+  {
+    id: 'regex',
+    label: 'Regex & Slug Generator',
+    code: `const toSlug = (str) =>\n  str.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');\n\nconst titles = ['Python 3 Online Compiler!', 'PDF Compressor & Optimizer', 'Salary / Hourly Converter'];\nfor (const t of titles) console.log(t, '->', toSlug(t));\n`,
+  },
+  {
+    id: 'crypto',
+    label: 'Web Crypto SHA-256 Hash',
+    code: `const data = new TextEncoder().encode('iHaveTools');\nconst buf = await crypto.subtle.digest('SHA-256', data);\nconst hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');\nconsole.log('SHA-256:', hex);\nreturn hex;\n`,
+  },
+];
+
+export function formatRunTime(ms) {
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n < 0) return '0 ms';
+  if (n < 1000) return `${Math.round(n)} ms`;
+  return `${(n / 1000).toFixed(2)} s`;
+}
+
+/* ═══════════════════════════ SQL Formatter & Validator ═══════════════════════════ */
+const MAX_SQL_CHARS = 500_000;
+const SQL_KEYWORDS = new Set([
+  'SELECT','FROM','WHERE','JOIN','INNER','LEFT','RIGHT','FULL','OUTER','CROSS','ON','USING',
+  'GROUP','BY','HAVING','ORDER','ASC','DESC','NULLS','FIRST','LAST','LIMIT','OFFSET','FETCH',
+  'UNION','ALL','INTERSECT','EXCEPT','DISTINCT','AS','AND','OR','NOT','IN','IS','NULL','TRUE','FALSE',
+  'LIKE','ILIKE','BETWEEN','EXISTS','CASE','WHEN','THEN','ELSE','END','CAST','COALESCE','OVER','PARTITION',
+  'WITH','RECURSIVE','INSERT','INTO','VALUES','UPDATE','SET','DELETE','RETURNING','CONFLICT','DO','NOTHING',
+  'CREATE','ALTER','DROP','TABLE','VIEW','INDEX','IF','PRIMARY','KEY','FOREIGN','REFERENCES','UNIQUE',
+  'DEFAULT','CHECK','CONSTRAINT','SERIAL','INTEGER','INT','BIGINT','NUMERIC','DECIMAL','VARCHAR','TEXT',
+  'BOOLEAN','DATE','TIMESTAMP','CURRENT_TIMESTAMP','JSON','JSONB','UUID',
+]);
+const SQL_MAJOR_CLAUSES = new Set([
+  'SELECT','FROM','WHERE','GROUP BY','HAVING','ORDER BY','LIMIT','OFFSET','UNION','UNION ALL',
+  'INTERSECT','EXCEPT','INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','WITH','RETURNING',
+  'INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL JOIN','FULL OUTER JOIN','LEFT OUTER JOIN','RIGHT OUTER JOIN','CROSS JOIN','JOIN',
+]);
+
+function tokenizeSql(src) {
+  if (typeof src !== 'string') throw new Error('SQL input must be text.');
+  if (src.length > MAX_SQL_CHARS) throw new Error('SQL input exceeds the 500,000-character limit.');
+  const tokens = [];
+  let i = 0;
+  let parenDepth = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (/\s/.test(ch)) {
+      while (i < src.length && /\s/.test(src[i])) i++;
+      continue;
+    }
+    if (ch === '-' && src[i + 1] === '-') {
+      let j = i + 2;
+      while (j < src.length && src[j] !== '\n') j++;
+      tokens.push({ type: 'comment', value: src.slice(i, j).trimEnd() });
+      i = j;
+      continue;
+    }
+    if (ch === '/' && src[i + 1] === '*') {
+      const end = src.indexOf('*/', i + 2);
+      if (end === -1) throw new Error('Unclosed block comment (missing */).');
+      tokens.push({ type: 'block_comment', value: src.slice(i, end + 2) });
+      i = end + 2;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      let j = i + 1;
+      let closed = false;
+      while (j < src.length) {
+        if (src[j] === ch) {
+          if (src[j + 1] === ch) { j += 2; continue; }
+          closed = true;
+          j++;
+          break;
+        }
+        if (src[j] === '\\' && j + 1 < src.length) { j += 2; continue; }
+        j++;
+      }
+      if (!closed) throw new Error(`Unclosed ${ch === "'" ? 'string literal' : 'quoted identifier'} starting near position ${i + 1}.`);
+      tokens.push({ type: ch === "'" ? 'string' : 'ident', value: src.slice(i, j) });
+      i = j;
+      continue;
+    }
+    if (ch === '(') { parenDepth++; tokens.push({ type: 'lparen', value: '(' }); i++; continue; }
+    if (ch === ')') {
+      parenDepth--;
+      if (parenDepth < 0) throw new Error(`Unexpected closing parenthesis “)” near position ${i + 1}.`);
+      tokens.push({ type: 'rparen', value: ')' });
+      i++;
+      continue;
+    }
+    if (ch === ',' || ch === ';') { tokens.push({ type: ch, value: ch }); i++; continue; }
+    const two = src.slice(i, i + 2);
+    if (['<>', '!=', '<=', '>=', '||', '::', '->>', '->'].includes(two)) {
+      tokens.push({ type: 'op', value: two });
+      i += 2;
+      continue;
+    }
+    if (/[=<>+\-*/%.]/.test(ch)) {
+      tokens.push({ type: 'op', value: ch });
+      i++;
+      continue;
+    }
+    if (/[A-Za-z_@$]/.test(ch)) {
+      let j = i + 1;
+      while (j < src.length && /[A-Za-z0-9_$]/.test(src[j])) j++;
+      const word = src.slice(i, j);
+      const up = word.toUpperCase();
+      tokens.push({ type: SQL_KEYWORDS.has(up) ? 'kw' : 'word', value: word, upper: up });
+      i = j;
+      continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      let j = i + 1;
+      while (j < src.length && /[0-9._eE+-]/.test(src[j])) {
+        if ((src[j] === '+' || src[j] === '-') && !/[eE]/.test(src[j - 1])) break;
+        j++;
+      }
+      tokens.push({ type: 'number', value: src.slice(i, j) });
+      i = j;
+      continue;
+    }
+    tokens.push({ type: 'other', value: ch });
+    i++;
+  }
+  if (parenDepth > 0) throw new Error(`Unclosed parenthesis: ${parenDepth} opening “(” missing a matching “)”.`);
+  return tokens;
+}
+
+export function validateSqlSyntax(sql) {
+  try {
+    const tokens = tokenizeSql(sql);
+    let statements = 0;
+    let hasContent = false;
+    for (const t of tokens) {
+      if (t.type === ';') {
+        if (hasContent) { statements++; hasContent = false; }
+      } else if (t.type !== 'comment' && t.type !== 'block_comment') {
+        hasContent = true;
+      }
+    }
+    if (hasContent) statements++;
+    return { valid: true, statements: Math.max(1, statements), tokenCount: tokens.length };
+  } catch (e) {
+    return { valid: false, error: e.message, statements: 0, tokenCount: 0 };
+  }
+}
+
+export function formatSql(sql, { indent = 2, keywordCase = 'upper' } = {}) {
+  const tokens = tokenizeSql(sql);
+  const padUnit = ' '.repeat(Math.min(8, Math.max(1, Number(indent) || 2)));
+  const kwText = (tok) => keywordCase === 'lower' ? tok.value.toLowerCase() : keywordCase === 'preserve' ? tok.value : tok.upper;
+
+  // Combine multi-word SQL clauses
+  const merged = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const a = tokens[i];
+    const b = tokens[i + 1];
+    const c = tokens[i + 2];
+    if (a.type === 'kw' && b?.type === 'kw' && c?.type === 'kw') {
+      const tri = `${a.upper} ${b.upper} ${c.upper}`;
+      if (SQL_MAJOR_CLAUSES.has(tri)) {
+        merged.push({ type: 'clause', upper: tri, value: `${kwText(a)} ${kwText(b)} ${kwText(c)}` });
+        i += 2;
+        continue;
+      }
+    }
+    if (a.type === 'kw' && b?.type === 'kw') {
+      const bi = `${a.upper} ${b.upper}`;
+      if (SQL_MAJOR_CLAUSES.has(bi)) {
+        merged.push({ type: 'clause', upper: bi, value: `${kwText(a)} ${kwText(b)}` });
+        i += 1;
+        continue;
+      }
+    }
+    if (a.type === 'kw' && SQL_MAJOR_CLAUSES.has(a.upper)) {
+      merged.push({ type: 'clause', upper: a.upper, value: kwText(a) });
+      continue;
+    }
+    merged.push(a.type === 'kw' ? { ...a, value: kwText(a) } : a);
+  }
+
+  const lines = [];
+  let line = '';
+  let depth = 0;
+  let inSelectList = false;
+
+  const flush = () => {
+    const trimmed = line.trimEnd();
+    if (trimmed) lines.push(trimmed);
+    line = '';
+  };
+  const startLine = (extra = 0) => {
+    flush();
+    line = padUnit.repeat(Math.max(0, depth + extra));
+  };
+  const appendTok = (text, noSpaceBefore = false) => {
+    if (!line || /^\s+$/.test(line)) { line += text; return; }
+    const last = line[line.length - 1];
+    if (noSpaceBefore || last === '(' || last === '.' || text === '.' || text === '::') {
+      line += text;
+    } else {
+      line += ` ${text}`;
+    }
+  };
+
+  for (let i = 0; i < merged.length; i++) {
+    const t = merged[i];
+    const prev = merged[i - 1];
+    const next = merged[i + 1];
+
+    if (t.type === ';') {
+      appendTok(';', true);
+      flush();
+      inSelectList = false;
+      if (next) lines.push('');
+      continue;
+    }
+    if (t.type === 'comment' || t.type === 'block_comment') {
+      if (line.trim()) startLine();
+      appendTok(t.value);
+      flush();
+      continue;
+    }
+    if (t.type === 'clause') {
+      if (line.trim()) startLine();
+      else line = padUnit.repeat(depth);
+      appendTok(t.value);
+      inSelectList = t.upper === 'SELECT';
+      if (t.upper === 'SELECT' || t.upper === 'SET') {
+        startLine(1);
+      }
+      continue;
+    }
+    if (t.type === 'kw' && (t.upper === 'AND' || t.upper === 'OR') && depth === 0) {
+      startLine(1);
+      appendTok(t.value);
+      continue;
+    }
+    if (t.type === 'kw' && t.upper === 'ON' && depth === 0) {
+      startLine(1);
+      appendTok(t.value);
+      continue;
+    }
+    if (t.type === ',') {
+      appendTok(',', true);
+      if (inSelectList && depth === 0) startLine(1);
+      else if (depth > 0 && next?.type !== 'rparen' && (prev?.type !== 'number')) startLine();
+      continue;
+    }
+    if (t.type === 'lparen') {
+      const isFunc = prev && (prev.type === 'word' || prev.type === 'kw') && !['IN', 'VALUES', 'AS', 'AND', 'OR', 'ON', 'WHERE'].includes(prev.upper || '');
+      appendTok('(', isFunc);
+      depth++;
+      if (next && next.type === 'clause') startLine();
+      continue;
+    }
+    if (t.type === 'rparen') {
+      depth = Math.max(0, depth - 1);
+      if (!line.trim()) line = padUnit.repeat(depth);
+      appendTok(')', true);
+      continue;
+    }
+    if (t.type === 'op' && (t.value === '.' || t.value === '::')) {
+      appendTok(t.value, true);
+      continue;
+    }
+    appendTok(t.value);
+  }
+  flush();
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+export function minifySql(sql) {
+  const tokens = tokenizeSql(sql);
+  let out = '';
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t.type === 'comment' || t.type === 'block_comment') continue;
+    const prev = tokens[i - 1];
+    const noSpace = !out
+      || t.type === ',' || t.type === ';' || t.type === 'rparen'
+      || t.value === '.' || t.value === '::'
+      || prev?.type === 'lparen' || prev?.value === '.' || prev?.value === '::'
+      || (t.type === 'lparen' && prev && (prev.type === 'word' || (prev.type === 'kw' && !['IN', 'VALUES', 'AS', 'AND', 'OR', 'ON', 'WHERE'].includes(prev.upper))));
+    out += (noSpace ? '' : ' ') + t.value;
+  }
+  return out.trim();
+}
 
 export function mount(id) { mountTool(id, defs); }
 
@@ -1499,4 +2733,7 @@ export const __test = {
   validateJson, jsonFormat, jsonMinify, compareJson, b64encode, b64decode, urlEncode, urlDecode, uuidv4,
   parseTimestamp, dateToParts, digest, toHex, toB64, findMatches, decodeJwt,
   formatHtml, minifyHtml, formatCss, minifyCss, formatJs, convertBase, groupDigits,
+  renderMarkdown, markdownStats, parseCron, describeCron, nextCronRuns,
+  PYTHON_TEMPLATES, JS_TEMPLATES, formatRunTime,
+  validateSqlSyntax, formatSql, minifySql,
 };

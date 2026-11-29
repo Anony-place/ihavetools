@@ -219,16 +219,245 @@ function setupSearch() {
   });
   box.addEventListener('focusout', () => setTimeout(() => { if (!box.contains(document.activeElement) && document.activeElement !== launch) close(); }, 0));
 
-  // "/" or Ctrl/⌘+K focuses search; prefill from ?q=
+  // "/" focuses inline search when present; prefill from ?q=
   document.addEventListener('keydown', (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
-      if (document.activeElement !== input) { e.preventDefault(); if (launch && matchMedia('(max-width: 900px)').matches) { box.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true'); } input.focus(); input.select(); }
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+    if (e.key === '/' && !typing && !document.querySelector('.cmdk-backdrop:not([hidden])')) {
+      if (document.activeElement !== input) {
+        e.preventDefault();
+        if (launch && matchMedia('(max-width: 900px)').matches) { box.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true'); }
+        input.focus();
+        input.select();
+      }
     }
   });
   const q = new URLSearchParams(location.search).get('q');
   if (q) { input.value = q; runSearch(); }
   else if ('requestIdleCallback' in window) requestIdleCallback(() => loadSearchIndex().catch(() => {}), { timeout: 2500 });
+}
+
+/* ---------- Global Ctrl+K / ⌘+K Command Palette ---------- */
+export function initCommandPalette() {
+  if (typeof document === 'undefined' || $('#cmdk-backdrop')) return;
+  let open = false;
+  let active = 0;
+  let flatItems = [];
+  let lastFocus = null;
+  let revision = 0;
+
+  const titleEl = h('span', { id: 'cmdk-title', class: 'sr-only', text: 'Quick tool launcher and command palette' });
+  const inputEl = h('input', {
+    id: 'cmdk-input',
+    class: 'cmdk-input',
+    type: 'search',
+    placeholder: 'Jump to any tool, recent item, or action…',
+    autocomplete: 'off',
+    'aria-label': 'Search all tools and actions',
+    role: 'combobox',
+    'aria-autocomplete': 'list',
+    'aria-expanded': 'true',
+    'aria-controls': 'cmdk-listbox',
+  });
+  const closeBtn = h('button', {
+    type: 'button',
+    class: 'cmdk-close',
+    'aria-label': 'Close command palette',
+    text: 'Esc',
+    onclick: () => closePalette(),
+  });
+  const bodyEl = h('div', { id: 'cmdk-listbox', class: 'cmdk-body', role: 'listbox', 'aria-label': 'Command palette results' });
+  const footEl = h('div', { class: 'cmdk-foot' },
+    h('span', {}, h('kbd', { class: 'cmdk-kbd', text: '↑↓' }), ' Navigate'),
+    h('span', {}, h('kbd', { class: 'cmdk-kbd', text: '↵' }), ' Open'),
+    h('span', {}, h('kbd', { class: 'cmdk-kbd', text: 'Esc' }), ' Close'));
+
+  const dialogEl = h('div', {
+    class: 'cmdk-dialog',
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-labelledby': 'cmdk-title',
+  },
+    titleEl,
+    h('div', { class: 'cmdk-head' },
+      h('span', { class: 'cmdk-item-icon', html: icon('search'), 'aria-hidden': 'true' }),
+      inputEl,
+      closeBtn),
+    bodyEl,
+    footEl);
+
+  const backdrop = h('div', { id: 'cmdk-backdrop', class: 'cmdk-backdrop', hidden: true }, dialogEl);
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closePalette(); });
+  document.body.append(backdrop);
+
+  const quickActions = () => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    return [
+      {
+        id: 'action-theme',
+        title: isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme',
+        cat: 'Action',
+        iconName: isDark ? 'sun' : 'moon',
+        run: () => {
+          applyTheme(isDark ? 'light' : 'dark');
+          closePalette();
+        },
+      },
+      { id: 'jump-python', title: 'Python 3 Playground', cat: 'Flagship', iconName: 'terminal', href: '/tools/python-playground/' },
+      { id: 'jump-pdf-compress', title: 'PDF Compressor', cat: 'Flagship', iconName: 'minimize', href: '/tools/pdf-compress/' },
+      { id: 'jump-invoice', title: 'Invoice Generator', cat: 'Flagship', iconName: 'file-text', href: '/tools/invoice-generator/' },
+      { id: 'jump-all', title: 'Browse All Tools A–Z', cat: 'Navigation', iconName: 'grid', href: '/#all-tools' },
+    ];
+  };
+
+  const setActive = (idx) => {
+    if (!flatItems.length) { active = -1; inputEl.removeAttribute('aria-activedescendant'); return; }
+    active = Math.max(0, Math.min(idx, flatItems.length - 1));
+    const els = $$('.cmdk-item', bodyEl);
+    els.forEach((el, i) => {
+      const sel = i === active;
+      el.classList.toggle('is-active', sel);
+      el.setAttribute('aria-selected', String(sel));
+      if (sel) {
+        inputEl.setAttribute('aria-activedescendant', el.id);
+        el.scrollIntoView?.({ block: 'nearest' });
+      }
+    });
+  };
+
+  const executeItem = (item) => {
+    if (!item) return;
+    if (typeof item.run === 'function') {
+      item.run();
+      return;
+    }
+    if (item.href) {
+      closePalette();
+      location.href = item.href;
+    }
+  };
+
+  const renderGroups = (groups) => {
+    flatItems = [];
+    const nodes = [];
+    for (const group of groups) {
+      if (!group.items.length) continue;
+      const gWrap = h('div', { class: 'cmdk-group' },
+        h('div', { class: 'cmdk-group-title', text: group.title }));
+      for (const item of group.items) {
+        const idx = flatItems.length;
+        flatItems.push(item);
+        const row = h('button', {
+          type: 'button',
+          id: `cmdk-opt-${idx}`,
+          class: 'cmdk-item',
+          role: 'option',
+          'aria-selected': 'false',
+          onmouseenter: () => setActive(idx),
+          onclick: () => executeItem(item),
+        },
+          h('span', { class: 'cmdk-item-icon', html: icon(item.iconName || 'grid'), 'aria-hidden': 'true' }),
+          h('span', { class: 'cmdk-item-main' },
+            h('span', { class: 'cmdk-item-title', text: item.title })),
+          h('span', { class: 'cmdk-item-cat', text: item.cat || '' }));
+        gWrap.append(row);
+      }
+      nodes.push(gWrap);
+    }
+    if (!nodes.length) {
+      nodes.push(h('div', { class: 'cmdk-empty', text: `No tools match “${inputEl.value.trim()}”. Try “python”, “pdf”, “invoice”, or “salary”.` }));
+    }
+    bodyEl.replaceChildren(...nodes);
+    setActive(0);
+  };
+
+  const renderState = async () => {
+    const token = ++revision;
+    const q = inputEl.value.trim();
+    let index = [];
+    try { index = await loadSearchIndex(); } catch { index = []; }
+    if (token !== revision || !open) return;
+
+    if (!q) {
+      const byId = new Map(index.map((e) => [e.id, e]));
+      const recents = readStoredList(RECENT_KEY).slice(0, 4).map((id) => byId.get(id)).filter(Boolean)
+        .map((t) => ({ id: t.id, title: t.name, cat: t.c, iconName: t.icon, href: `/tools/${t.id}/` }));
+      const favs = readStoredList(FAV_KEY).slice(0, 4).map((id) => byId.get(id)).filter(Boolean)
+        .map((t) => ({ id: t.id, title: t.name, cat: t.c, iconName: t.icon, href: `/tools/${t.id}/` }));
+      renderGroups([
+        { title: 'Recently used', items: recents },
+        { title: 'Favourites', items: favs },
+        { title: 'Quick actions & flagship tools', items: quickActions() },
+      ]);
+      return;
+    }
+
+    const hits = searchIndex(index, q, 10).map((t) => ({
+      id: t.id,
+      title: t.name,
+      cat: t.c,
+      iconName: t.icon,
+      href: `/tools/${t.id}/`,
+    }));
+    const hitHrefs = new Set(hits.map((h) => h.href));
+    const actionHits = quickActions().filter((a) => (!a.href || !hitHrefs.has(a.href)) && a.title.toLowerCase().includes(q.toLowerCase()));
+    renderGroups([
+      { title: `Tools (${hits.length})`, items: hits },
+      { title: 'Quick actions', items: actionHits },
+    ]);
+  };
+
+  const openPalette = () => {
+    if (open) return;
+    lastFocus = document.activeElement;
+    open = true;
+    backdrop.hidden = false;
+    inputEl.value = '';
+    inputEl.focus();
+    renderState();
+  };
+
+  const closePalette = () => {
+    if (!open) return;
+    open = false;
+    revision++;
+    backdrop.hidden = true;
+    if (lastFocus && typeof lastFocus.focus === 'function') {
+      try { lastFocus.focus(); } catch { /* ignore */ }
+    }
+    lastFocus = null;
+  };
+
+  const debouncedRender = debounce(renderState, 60);
+  inputEl.addEventListener('input', debouncedRender);
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === 'Enter') {
+      if (flatItems[active]) { e.preventDefault(); executeItem(flatItems[active]); }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closePalette();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (open) closePalette();
+      else openPalette();
+    } else if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      closePalette();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target && e.target.closest ? e.target.closest('[data-open-cmdk]') : null;
+    if (trigger) {
+      e.preventDefault();
+      openPalette();
+    }
+  });
 }
 
 /* ---------- Favourites & recently used (localStorage, this device only) ----------
@@ -402,6 +631,58 @@ function h(tag, attrs = {}, ...children) {
   return node;
 }
 
+function initDirectoryFilter() {
+  const list = document.getElementById('atoz-list');
+  if (!list) return;
+  const items = [...list.querySelectorAll('li[data-cats]')];
+  const buttons = [...document.querySelectorAll('.atoz-filter-btn')];
+  const input = document.getElementById('atoz-filter-input');
+  const countEl = document.getElementById('atoz-count');
+  const emptyEl = document.getElementById('atoz-empty');
+  const resetBtn = document.getElementById('atoz-reset');
+  let activeCat = 'all';
+
+  const apply = () => {
+    const q = (input?.value || '').trim().toLowerCase();
+    let visible = 0;
+    for (const li of items) {
+      const cats = (li.dataset.cats || '').split(/\s+/);
+      const name = li.dataset.name || '';
+      const catOk = activeCat === 'all' || cats.includes(activeCat);
+      const textOk = !q || name.includes(q);
+      const show = catOk && textOk;
+      li.hidden = !show;
+      if (show) visible++;
+    }
+    if (countEl) countEl.textContent = visible === items.length ? `${items.length} tools` : `${visible} of ${items.length} tools`;
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  };
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.catFilter || 'all';
+      for (const b of buttons) {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+      apply();
+    });
+  }
+  input?.addEventListener('input', apply);
+  resetBtn?.addEventListener('click', () => {
+    activeCat = 'all';
+    if (input) input.value = '';
+    for (const b of buttons) {
+      const on = b.dataset.catFilter === 'all';
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    apply();
+    input?.focus();
+  });
+}
+
 // Guarded so the module's pure helpers can be imported and unit-tested in
 // Node (where there is no document). In the browser this always runs.
 if (typeof document !== 'undefined') {
@@ -414,8 +695,10 @@ if (typeof document !== 'undefined') {
     initSW();
     initInstall();
     setupSearch();
+    initCommandPalette();
     initFavourites();
     initRecents();
     initShare();
+    initDirectoryFilter();
   });
 }

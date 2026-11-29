@@ -3,7 +3,7 @@
 // image-cropper, image-metadata-viewer. All processing uses the browser's
 // canvas engine locally; files never leave the device.
 // =============================================================================
-import { h, field, input, select, switchChip, segControl, btn, actionsRow, resultPanel, statusLine, statsGrid, table, toast, readFile, downloadBlob, fmtBytes, dropzone, filePill, privacyNote, mountTool } from '../ui.js';
+import { h, field, input, textarea, select, switchChip, segControl, btn, actionsRow, resultPanel, statusLine, statsGrid, table, toast, readFile, downloadBlob, fmtBytes, dropzone, filePill, privacyNote, mountTool, copyButton, downloadButton } from '../ui.js';
 
 /* ═══════════════════════════ Pure helpers (unit-tested) ═══════════════════════════ */
 export const MIME_BY_FMT = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
@@ -313,12 +313,9 @@ const defs = {
     quality.addEventListener('input', () => { qualityOut.textContent = `${quality.value}%`; });
     const fmtSel = select({ options: [{ v: 'jpeg', t: 'JPEG' }, { v: 'webp', t: 'WebP' }, { v: 'png', t: 'PNG' }], value: 'jpeg' });
     const target = input({ type: 'number', min: 1, max: 51200, step: 1, placeholder: 'optional' });
-    const minimum = input({ type: 'number', min: 1, max: 51200, step: 1, placeholder: 'optional' });
-    const sizeUnit = select({ options: [{v:'kib',t:'KiB (1,024 bytes)'},{v:'kb',t:'KB (1,000 bytes)'}], value:'kib' });
     const refreshQuality = () => { quality.disabled = fmtSel.value === 'png' || target.value !== ''; };
     fmtSel.addEventListener('change', refreshQuality); target.addEventListener('input', refreshQuality); target.addEventListener('change', refreshQuality);
     const maxW = input({ type: 'number', min: 1, placeholder: 'original' });
-    const maxH = input({ type: 'number', min: 1, placeholder: 'original' });
     const status = statusLine('Choose an image to begin.');
     const grid = statsGrid();
     const preview = h('div', {}), previews = previewManager(preview);
@@ -334,7 +331,7 @@ const defs = {
     zone.addEventListener('iht-files', (e) => { if (e.detail[0]) origHook(e.detail[0]); });
     zone.addEventListener('iht-rejected', () => { revision++; file = null; lastBlob = null; grid.replaceChildren(); previews.clear(); zone.resetSelectionUI(); status.set('Selection rejected. Choose an image no larger than 100 MiB.', 'error'); });
     window.addEventListener('pagehide', () => { revision++; previews.clear(); }, { once: true });
-    [quality, fmtSel, maxW, maxH, target, minimum, sizeUnit].forEach((el) => { for (const type of ['input', 'change']) el.addEventListener(type, () => { revision++; grid.replaceChildren(); previews.clear(); status.set('Settings changed. Run the tool again for a new output.', 'info'); }); });
+    [quality, fmtSel, maxW, target].forEach((el) => { for (const type of ['input', 'change']) el.addEventListener(type, () => { revision++; grid.replaceChildren(); previews.clear(); status.set('Settings changed. Run the tool again for a new output.', 'info'); }); });
     const run = async () => {
       if (!file) { status.set('Choose an image first.', 'warning'); return; }
       previews.clear(); grid.replaceChildren();
@@ -345,18 +342,14 @@ const defs = {
         const img = await loadImage(selected);
         if (file !== selected || revision !== token) return;
         let w = img.naturalWidth, h0 = img.naturalHeight;
-        const fmt = fmtSel.value, targetSize = target.value === '' ? null : Number(target.value), minSize = minimum.value === '' ? null : Number(minimum.value);
-        const unitBytes = sizeUnit.value === 'kb' ? 1000 : 1024;
-        if (targetSize !== null && (!Number.isSafeInteger(targetSize) || targetSize < 1 || targetSize > 51200)) throw new Error('Target size must be a whole number from 1 to 51,200.');
-        if (minSize !== null && (!Number.isSafeInteger(minSize) || minSize < 1 || minSize > 51200)) throw new Error('Minimum size must be a whole number from 1 to 51,200.');
-        if (minSize !== null && targetSize === null) throw new Error('Enter a maximum target when using a minimum size.');
-        if (minSize !== null && minSize > targetSize) throw new Error('Minimum size cannot exceed the maximum target.');
-        if (targetSize !== null && fmt === 'png') throw new Error('Target size is available for JPEG and WebP only. Clear the target to use PNG.');
-        for (const [value, name] of [[maxW.value, 'Max width'], [maxH.value, 'Max height']]) {
-          if (value !== '' && (!Number.isSafeInteger(Number(value)) || Number(value) < 1)) throw new Error(`${name} must be a positive whole number.`);
+        const fmt = fmtSel.value, targetKiB = target.value === '' ? null : Number(target.value);
+        if (targetKiB !== null && (!Number.isSafeInteger(targetKiB) || targetKiB < 1 || targetKiB > 51200)) throw new Error('Target size must be a whole number from 1 to 51,200 KiB.');
+        if (targetKiB !== null && fmt === 'png') throw new Error('Target size is available for JPEG and WebP only. Clear the target to use PNG.');
+        if (maxW.value !== '' && (!Number.isSafeInteger(Number(maxW.value)) || Number(maxW.value) < 1)) throw new Error('Max width must be a positive whole number.');
+        if (Number(maxW.value) > 0 && Number(maxW.value) < w) {
+          const t = computeTargetDims(w, h0, { width: Math.floor(Number(maxW.value)) });
+          w = t.width; h0 = t.height;
         }
-        const fitted = fitInside(w, h0, maxW.value === '' ? null : Number(maxW.value), maxH.value === '' ? null : Number(maxH.value));
-        w = fitted.width; h0 = fitted.height;
         validateCanvasSize(w, h0);
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h0;
@@ -366,15 +359,14 @@ const defs = {
         if (fmt === 'jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h0); }
         ctx.drawImage(img, 0, 0, w, h0);
         const isCurrent = () => file === selected && revision === token;
-        const targetResult = targetSize === null ? null : await encodeToTarget(q => canvasToBlob(canvas, MIME_BY_FMT[fmt], q), targetSize * unitBytes, isCurrent);
-        if (targetResult && minSize !== null && targetResult.blob.size < minSize * unitBytes) throw new Error('No tested quality met the minimum and maximum at these dimensions. Try a wider range or different dimensions.');
+        const targetResult = targetKiB === null ? null : await encodeToTarget(q => canvasToBlob(canvas, MIME_BY_FMT[fmt], q), targetKiB * 1024, isCurrent);
         const blob = targetResult ? targetResult.blob : await canvasToBlob(canvas, MIME_BY_FMT[fmt], fmt === 'png' ? undefined : clampQuality(quality.value));
         if (file !== selected || revision !== token) return;
         lastBlob = blob;
         const change = sizeChange(file.size, blob.size);
         grid.set([
           { label: 'Original', value: fmtBytes(file.size) },
-          { label: 'Compressed', value: `${fmtBytes(blob.size)} (${blob.size.toLocaleString('en-US')} bytes)`, kind: blob.size < file.size ? 'good' : 'warn' },
+          { label: 'Compressed', value: fmtBytes(blob.size), kind: blob.size < file.size ? 'good' : 'warn' },
           { label: 'Size change', value: change, kind: blob.size < file.size ? 'good' : 'warn' },
           ...(targetResult ? [{label:'Tested quality', value:`${targetResult.quality}%`}] : []),
           { label: 'Dimensions', value: `${w} × ${h0}` },
@@ -387,18 +379,15 @@ const defs = {
             } }, 'Download compressed image'))));
         const outcome = `${fmtBytes(file.size)} → ${fmtBytes(blob.size)} (${change}).`;
         if (blob.size >= file.size) status.set(`Done — ${outcome} Try different dimensions, quality or format if you need a smaller file.`, 'warning');
-        else status.set(`Compressed ✓ ${outcome}${targetResult ? (minSize !== null ? ' Size range met using a tested quality.' : ' Target met using a tested quality.') : ''}`, 'success');
+        else status.set(`Compressed ✓ ${outcome}${targetResult ? ' Target met using a tested quality.' : ''}`, 'success');
       } catch (e) { if (file === selected && revision === token) { grid.replaceChildren(); previews.clear(); status.set(e.message, 'error'); } }
     };
     root.append(zone,
       h('div', { class: 'field-row', style: 'margin-top:14px;align-items:end' },
         field({ label: 'Quality (%)', control: quality, hint: 'JPEG/WebP only; ignored when a target is set.' }), qualityOut,
         field({ label: 'Output format', control: fmtSel }),
-        field({ label: 'Max width (px)', control: maxW, hint: 'Optional; preserves aspect ratio, no enlargement.' }),
-        field({ label: 'Max height (px)', control: maxH, hint: 'Optional; both dimensions are upper bounds, not an exact crop.' }),
-        field({ label: 'Maximum target size', control: target, hint: 'Maximum in selected unit; JPEG/WebP only. Bounded quality search may fail.' }),
-        field({ label: 'Minimum size (optional)', control: minimum, hint: 'Optional lower bound in the same unit. A maximum is required.' }),
-        field({ label: 'Size unit', control: sizeUnit, hint: 'KiB = 1,024 bytes; KB = 1,000 bytes.' })),
+        field({ label: 'Max width (px)', control: maxW, hint: 'Blank keeps original size' }),
+        field({ label: 'Target size (KiB)', control: target, hint: 'Optional JPEG/WebP quality search. 1 KiB = 1,024 bytes; may fail at these dimensions.' })),
       actionsRow(btn({ label: 'Compress', icon: 'minimize', onClick: run })),
       status, grid, preview,
       privacyNote('Processed locally, never uploaded. Canvas output may discard metadata and animation. JPEG flattens transparency onto white. Output is limited to 16,384 px per side and 40 million pixels; input is limited to 100 MiB.'));
@@ -827,10 +816,6 @@ const defs = {
     const coords = [xIn, yIn, widthIn, heightIn];
     const format = select({options:[{v:'png',t:'PNG (transparent)'}, {v:'jpeg',t:'JPEG (white background)'}, {v:'webp',t:'WebP (transparent)'}], value:'png'});
     const quality = input({type:'number', min:5, max:100, step:1, value:'90'});
-    const outputWidth = input({type:'number', min:1, step:1, placeholder:'crop width'});
-    const outputHeight = input({type:'number', min:1, step:1, placeholder:'crop height'});
-    const target = input({type:'number', min:1, max:51200, step:1, placeholder:'optional'});
-    const unit = select({options:[{v:'kb',t:'KB (1,000 bytes)'},{v:'kib',t:'KiB (1,024 bytes)'}],value:'kb'});
     const stage = h('div', { class: 'cropper-stage' });
     const canvas = document.createElement('canvas');
     stage.append(canvas);
@@ -937,8 +922,8 @@ const defs = {
       if (sel && img) { sel = applyAspect(sel); sel.x = Math.min(sel.x, canvas.width - sel.w); sel.y = Math.min(sel.y, canvas.height - sel.h); showFields(); draw(); }
       status.set('Aspect applied to the current selection. Crop to create a new output.', 'info');
     });
-    const settingsChanged = () => { revision++; previews.clear(); quality.disabled = format.value === 'png' || target.value !== ''; status.set('Output settings changed. Crop again.', 'info'); };
-    [format, quality, outputWidth, outputHeight, target, unit].forEach(el => { for (const type of ['input','change']) el.addEventListener(type, settingsChanged); }); quality.disabled = true;
+    const settingsChanged = () => { revision++; previews.clear(); quality.disabled = format.value === 'png'; status.set('Output settings changed. Crop again.', 'info'); };
+    format.addEventListener('change', settingsChanged); quality.addEventListener('input', settingsChanged); quality.disabled = true;
     const resetSelection = () => {
       if (!img) { status.set('Choose an image first.', 'warning'); return; }
       revision++; previews.clear(); sel = {x:0, y:0, w:canvas.width, h:canvas.height}; showFields(); draw();
@@ -959,39 +944,33 @@ const defs = {
       if (!crop) { status.set('Enter whole-number coordinates within the image, with positive width and height.', 'warning'); return; }
       const fmt = format.value, q = Number(quality.value);
       if (!Object.hasOwn(MIME_BY_FMT, fmt)) { status.set('Choose a supported output format.', 'error'); return; }
-      if (fmt !== 'png' && !target.value && (!quality.value || !Number.isInteger(q) || q < 5 || q > 100)) { status.set('Quality must be a whole number from 5 to 100.', 'warning'); return; }
+      if (fmt !== 'png' && (!quality.value || !Number.isInteger(q) || q < 5 || q > 100)) { status.set('Quality must be a whole number from 5 to 100.', 'warning'); return; }
       status.set('Cropping…', 'info');
       const selected = file, token = ++revision;
       try {
         const { x:sx, y:sy, w:sw, h:sh } = crop;
         const out = document.createElement('canvas');
-        if ((outputWidth.value === '') !== (outputHeight.value === '')) throw new Error('Enter both output dimensions or leave both blank.');
-        const width = outputWidth.value === '' ? sw : Number(outputWidth.value), height = outputHeight.value === '' ? sh : Number(outputHeight.value);
-        if (![width,height].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('Output dimensions must be positive whole numbers.');
-        const targetSize = target.value === '' ? null : Number(target.value);
-        if (targetSize !== null && (!Number.isSafeInteger(targetSize) || targetSize < 1 || targetSize > 51200)) throw new Error('Maximum size must be a whole number from 1 to 51,200.');
-        if (targetSize !== null && fmt === 'png') throw new Error('Maximum size search is available for JPEG and WebP only.');
+        const width = Math.max(1, Math.round(sw)), height = Math.max(1, Math.round(sh));
         validateCanvasSize(width, height);
         out.width = width; out.height = height;
         const ctx = out.getContext('2d');
         if (fmt === 'jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height); }
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, out.width, out.height);
-        const result = targetSize === null ? null : await encodeToTarget(q => canvasToBlob(out, MIME_BY_FMT[fmt], q), targetSize * (unit.value === 'kb' ? 1000 : 1024), () => file === selected && revision === token);
-        const blob = result ? result.blob : await canvasToBlob(out, MIME_BY_FMT[fmt], fmt === 'png' ? undefined : q / 100);
+        const blob = await canvasToBlob(out, MIME_BY_FMT[fmt], fmt === 'png' ? undefined : q / 100);
         if (file !== selected || revision !== token) return;
         previews.show(blob, (url) => h('div', {},
           h('img', { class: 'img-preview', src: url, alt: 'Cropped preview', style: 'margin-top:12px' }),
           h('div', { style: 'margin-top:10px' }, h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { downloadImage(blob, `cropped-${baseName(selected.name)}.${EXT_BY_FMT[fmt]}`); } }, `Download ${out.width} × ${out.height} ${fmt === 'jpeg' ? 'JPEG' : fmt.toUpperCase()}`))));
-        status.set(`Cropped to ${out.width} × ${out.height} px · ${blob.size.toLocaleString('en-US')} bytes${result ? ` · tested quality ${result.quality}%` : ''} ✓`, 'success');
+        status.set(`Cropped to ${out.width} × ${out.height} px ✓`, 'success');
       } catch (e) { if (file === selected && revision === token) status.set(e.message, 'error'); }
     };
     root.append(zone, h('div', { class: 'field-row', style: 'margin-top:14px;align-items:end' }, field({ label: 'Aspect ratio', control: aspect })),
       h('p', { class: 'hint', text: 'Drag the preview or enter pixel coordinates from the top-left corner. Aspect buttons adjust the current selection; Center selection uses the whole image and active ratio. Manual coordinates can use any ratio.' }),
       h('div', { class: 'field-row' }, field({ label: 'Left (px)', control: xIn }), field({ label: 'Top (px)', control: yIn }), field({ label: 'Crop width (px)', control: widthIn }), field({ label: 'Crop height (px)', control: heightIn })),
-      h('div', {class:'field-row'}, field({label:'Output width (px)', control:outputWidth, hint:'Enter both dimensions to resize; leave both blank to keep the crop size.'}), field({label:'Output height (px)', control:outputHeight, hint:'A different ratio stretches the selection; inspect the preview.'}), field({label:'Output format', control:format}), field({label:'Quality (5–100)', control:quality, hint:'JPEG/WebP; ignored for PNG or maximum size search.'}), field({label:'Maximum file size', control:target, hint:'Optional JPEG/WebP quality search; may not find a match.'}), field({label:'File size unit', control:unit})),
+      h('div', {class:'field-row'}, field({label:'Output format', control:format}), field({label:'Quality (5–100)', control:quality, hint:'For JPEG and WebP; PNG ignores quality.'})),
       actionsRow(btn({ label: 'Crop', icon: 'crop', onClick: run }), btn({label:'Select full image', variant:'secondary', onClick:resetSelection}), btn({label:'Center selection', variant:'secondary', onClick:centerSelection})),
       status, h('br'), stage, preview,
-      privacyNote('Processed locally, never uploaded. PNG and WebP can preserve transparency; JPEG uses a white background. JPEG and WebP use lossy quality settings. Canvas output may discard metadata and animation. Unsupported encoders are rejected; output size may be larger than the original. Browser decoding can consume substantial memory. Resizing may stretch if ratios differ. A target is best effort and does not guarantee portal acceptance. Output is limited to 16,384 px per side and 40 million pixels; input is limited to 100 MiB.'));
+      privacyNote('Processed locally, never uploaded. PNG and WebP can preserve transparency; JPEG uses a white background. JPEG and WebP use lossy quality settings. Canvas output may discard metadata and animation. Unsupported encoders are rejected; output size may be larger than the original. Browser decoding can consume substantial memory. Output is limited to 16,384 px per side and 40 million pixels; input is limited to 100 MiB.'));
   },
 
   'image-metadata-viewer'(root) {
@@ -1048,7 +1027,689 @@ const defs = {
     root.append(zone, status, out,
       privacyNote('Read locally, without uploading. This partial viewer reads selected tags from the first JPEG EXIF block and lists PNG chunks; it does not decode PNG EXIF, XMP, IPTC, all tags or other formats. A missing result does not mean metadata or location is absent. It does not remove metadata.'));
   },
+
+  'svg-optimizer'(root) {
+    const sampleSvg = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generator: Vector Studio 2.4 — sample SVG with editor bloat -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 120 120" width="120" height="120">
+  <metadata>Created for iHaveTools SVG Optimizer demo</metadata>
+  <defs></defs>
+  <g inkscape:label="Layer 1">
+    <rect x="10.0000" y="10.0000" width="100.0000" height="100.0000" rx="22.5000" fill="#4f46e5" />
+    <path d="M 38.0000 62.5000 L 54.2500 78.7500 L 84.5000 44.2500" fill="none" stroke="#ffffff" stroke-width="10.0000" stroke-linecap="round" stroke-linejoin="round" />
+    <g></g>
+  </g>
+</svg>`;
+
+    let fileName = 'optimized.svg';
+    let lastOutput = '';
+    let lastDataUri = '';
+
+    const svgIn = textarea({
+      rows: 10,
+      mono: true,
+      value: sampleSvg,
+      placeholder: 'Paste raw <svg>…</svg> markup here or drop an .svg file above…',
+      'aria-label': 'SVG source code',
+    });
+    const stripMeta = switchChip({ label: 'Strip comments, XML header & editor metadata', checked: true });
+    const removeEmpty = switchChip({ label: 'Remove empty groups & defs', checked: true });
+    const precisionSel = select({
+      ariaLabel: 'Numeric precision',
+      options: [
+        { v: 'keep', t: 'Keep original precision' },
+        { v: '2', t: 'Round numbers to 2 decimals' },
+        { v: '1', t: 'Round numbers to 1 decimal' },
+      ],
+      value: '2',
+    });
+
+    const previewImg = h('img', { class: 'svg-preview-img', alt: 'Optimized SVG preview' });
+    const previewBox = h('div', { class: 'svg-preview-stage' }, previewImg);
+    const outPanel = resultPanel({
+      label: 'Optimized SVG markup',
+      download: 'optimized.svg',
+      downloadName: 'optimized.svg',
+      downloadMime: 'image/svg+xml;charset=utf-8',
+      placeholder: 'Optimized SVG output will appear here.',
+    });
+    const grid = statsGrid();
+    const status = statusLine('Paste SVG markup or drop an .svg file to minify locally in your browser.');
+
+    const zone = dropzone({
+      accept: 'image/svg+xml,.svg',
+      multiple: false,
+      title: 'Drop an .svg file here or paste code below',
+      sub: 'Processed 100% locally — SVG never leaves your device (max 10 MB)',
+      onReject: () => status.set('Please choose a valid .svg file up to 10 MB.', 'error'),
+      onFiles: async ([file]) => {
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) { status.set('SVG file must be 10 MB or smaller.', 'error'); return; }
+        fileName = `${String(file.name).replace(/\.svg$/i, '')}.min.svg`;
+        svgIn.value = await readFile(file, 'text');
+        run();
+      },
+    });
+
+    const run = () => {
+      try {
+        const res = optimizeSvg(svgIn.value, {
+          stripMeta: stripMeta.querySelector('input').checked,
+          removeEmpty: removeEmpty.querySelector('input').checked,
+          precision: precisionSel.value === 'keep' ? null : Number(precisionSel.value),
+        });
+        lastOutput = res.output;
+        lastDataUri = svgToDataUri(res.output);
+        outPanel.set(res.output);
+        previewImg.src = lastDataUri;
+        grid.set([
+          { label: 'Original size', value: fmtBytes(res.originalBytes) },
+          { label: 'Optimized size', value: fmtBytes(res.outputBytes), kind: 'good' },
+          { label: 'Saved', value: `${res.savedPercent.toFixed(1)}% (${fmtBytes(Math.max(0, res.savedBytes))})`, kind: res.savedBytes > 0 ? 'good' : '' },
+        ]);
+        status.set(`Optimized SVG cleanly — saved ${res.savedPercent.toFixed(1)}% ✓`, 'success');
+      } catch (e) {
+        lastOutput = '';
+        lastDataUri = '';
+        outPanel.placeholder();
+        previewImg.removeAttribute('src');
+        grid.replaceChildren();
+        status.set(e.message, 'error');
+      }
+    };
+
+    [stripMeta.querySelector('input'), removeEmpty.querySelector('input'), precisionSel].forEach((el) => el.addEventListener('change', run));
+    svgIn.addEventListener('input', run);
+
+    root.append(
+      zone,
+      h('div', { class: 'field-row', style: 'margin-top:14px;align-items:end' },
+        field({ label: 'Coordinate rounding', control: precisionSel }),
+        h('div', { class: 'switch-row' }, stripMeta, removeEmpty)),
+      h('div', { class: 'svg-workspace' },
+        field({ label: 'Input SVG markup', control: svgIn }),
+        h('div', { class: 'svg-preview-col' },
+          h('span', { class: 'field-legend', text: 'Sandboxed live preview' }),
+          previewBox)),
+      actionsRow(
+        btn({ label: 'Optimize SVG', icon: 'zap', onClick: run }),
+        copyButton(() => (lastDataUri ? `url("${lastDataUri}")` : ''), { label: 'Copy CSS Data URI', small: false }),
+        downloadButton(() => lastOutput, fileName, { label: 'Download .svg', mime: 'image/svg+xml;charset=utf-8', small: false })
+      ),
+      grid,
+      outPanel.panel,
+      status,
+      privacyNote('Optimized locally in your browser. Previews render inside an isolated <img> tag so embedded scripts in untrusted SVGs cannot execute.')
+    );
+    run();
+  },
+
+  'favicon-generator'(root) {
+    let sourceImg = null;
+    let sourceName = 'favicon';
+    let lastPack = null;
+
+    const modeSeg = segControl({
+      ariaLabel: 'Icon source mode',
+      options: [
+        { v: 'badge', t: 'Design badge icon' },
+        { v: 'upload', t: 'Upload image' },
+      ],
+      value: 'badge',
+      onChange: () => { syncMode(); renderAll(); },
+    });
+
+    const badgeText = input({ type: 'text', value: 'iH', maxlength: '3', placeholder: 'AB', 'aria-label': 'Badge letters' });
+    const bgColor = input({ type: 'color', value: '#4f46e5', 'aria-label': 'Badge background color' });
+    const fgColor = input({ type: 'color', value: '#ffffff', 'aria-label': 'Badge text color' });
+    const radiusRange = input({ type: 'range', min: '0', max: '50', step: '2', value: '22', 'aria-label': 'Corner radius percent' });
+    const radiusLabel = h('span', { class: 'hint', text: '22% rounded' });
+    const siteName = input({ type: 'text', value: 'My Website', placeholder: 'My Website', 'aria-label': 'Site name for manifest' });
+
+    const badgeFields = h('div', { class: 'field-row', style: 'align-items:end' },
+      field({ label: 'Initials / emoji', control: badgeText }),
+      field({ label: 'Background', control: bgColor }),
+      field({ label: 'Text color', control: fgColor }),
+      field({ label: 'Corner radius', control: h('div', { style: 'display:flex;align-items:center;gap:8px' }, radiusRange, radiusLabel) }));
+
+    const uploadWrap = h('div', {});
+    const uploadInfo = h('div', { style: 'margin-top:10px' });
+    const zone = dropzone({
+      accept: 'image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg',
+      multiple: false,
+      title: 'Drop a square logo or photo (PNG, JPG, WebP, SVG)',
+      sub: 'Converted locally into .ico + PNG favicons — never uploaded',
+      onReject: () => status.set('Choose an image up to 200 MB.', 'error'),
+      onFiles: async ([file]) => {
+        if (!file) return;
+        try {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('Could not decode this image file.')); img.src = url; });
+          URL.revokeObjectURL(url);
+          sourceImg = img;
+          sourceName = baseName(file.name);
+          uploadInfo.replaceChildren(filePill(file, () => { sourceImg = null; uploadInfo.replaceChildren(); renderAll(); }));
+          renderAll();
+        } catch (e) { status.set(e.message, 'error'); }
+      },
+    });
+    uploadWrap.append(zone, uploadInfo);
+
+    const tabIconImg = h('img', { width: '16', height: '16', alt: 'Browser tab icon preview' });
+    const tabTitle = h('span', { text: 'My Website' });
+    const tabMock = h('div', { class: 'fav-tab-mock', role: 'img', 'aria-label': 'Browser tab preview' }, tabIconImg, tabTitle);
+    const previewGrid = h('div', { class: 'fav-preview-grid' });
+    const htmlPanel = resultPanel({
+      label: 'HTML <head> tags',
+      download: true,
+      downloadName: 'favicon-tags.html',
+      downloadMime: 'text/html;charset=utf-8',
+    });
+    const status = statusLine('Design a monogram icon or upload your logo to build a complete favicon pack.');
+
+    const drawToCanvas = (size) => {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      if (!ctx) return c;
+      const r = (Number(radiusRange.value) / 100) * size;
+      ctx.clearRect(0, 0, size, size);
+      if (r > 0) {
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.arcTo(size, 0, size, size, r);
+        ctx.arcTo(size, size, 0, size, r);
+        ctx.arcTo(0, size, 0, 0, r);
+        ctx.arcTo(0, 0, size, 0, r);
+        ctx.closePath();
+        ctx.clip();
+      }
+      if (modeSeg.getValue() === 'upload' && sourceImg) {
+        const iw = sourceImg.naturalWidth || sourceImg.width || 1;
+        const ih = sourceImg.naturalHeight || sourceImg.height || 1;
+        const side = Math.min(iw, ih);
+        const sx = (iw - side) / 2;
+        const sy = (ih - side) / 2;
+        ctx.drawImage(sourceImg, sx, sy, side, side, 0, 0, size, size);
+      } else {
+        ctx.fillStyle = bgColor.value || '#4f46e5';
+        ctx.fillRect(0, 0, size, size);
+        const txt = (badgeText.value || 'iH').trim().slice(0, 3);
+        const fontSize = Math.round(size * (txt.length <= 1 ? 0.62 : txt.length === 2 ? 0.50 : 0.38));
+        ctx.fillStyle = fgColor.value || '#ffffff';
+        ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, size / 2, size / 2 + size * 0.03);
+      }
+      return c;
+    };
+
+    const canvasToPngBytes = (canvas) => new Promise((res, rej) => {
+      if (typeof canvas.toBlob !== 'function') { rej(new Error('Canvas PNG export unavailable.')); return; }
+      canvas.toBlob(async (blob) => {
+        if (!blob) { rej(new Error('Could not encode PNG icon.')); return; }
+        res(new Uint8Array(await blob.arrayBuffer()));
+      }, 'image/png');
+    });
+
+    const syncMode = () => {
+      const isUpload = modeSeg.getValue() === 'upload';
+      badgeFields.hidden = isUpload;
+      uploadWrap.hidden = !isUpload;
+    };
+
+    const renderAll = () => {
+      lastPack = null;
+      tabTitle.textContent = siteName.value.trim() || 'My Website';
+      const sizes = [
+        { sz: 16, label: '16×16 Tab' },
+        { sz: 32, label: '32×32 Standard' },
+        { sz: 48, label: '48×48 ICO' },
+        { sz: 180, label: '180×180 Apple' },
+        { sz: 192, label: '192×192 Android' },
+      ];
+      previewGrid.replaceChildren(...sizes.map(({ sz, label }) => {
+        const c = drawToCanvas(sz);
+        const displayPx = Math.min(72, Math.max(24, sz));
+        const img = h('img', { width: String(displayPx), height: String(displayPx), alt: label, style: `width:${displayPx}px;height:${displayPx}px;image-rendering:${sz <= 32 ? 'pixelated' : 'auto'}` });
+        try {
+          const uri = c.toDataURL?.('image/png');
+          if (uri) {
+            img.src = uri;
+            if (sz === 16) tabIconImg.src = uri;
+          }
+        } catch { /* JSDOM fallback */ }
+        return h('div', { class: 'fav-tile' },
+          h('div', { class: 'fav-stage' }, img),
+          h('span', { class: 'hint', text: label }));
+      }));
+      htmlPanel.set(buildFaviconHtml({ themeColor: bgColor.value || '#4f46e5', siteName: siteName.value.trim() || 'My Website' }));
+      status.set(modeSeg.getValue() === 'upload' && !sourceImg
+        ? 'Drop an image above (or switch to Design badge icon) to generate your favicon pack.'
+        : 'Live favicon previews ready — download favicon.ico or the full ZIP pack ✓', 'success');
+    };
+
+    const buildPack = async () => {
+      if (modeSeg.getValue() === 'upload' && !sourceImg) throw new Error('Drop an image first or switch to Design badge icon.');
+      const sizes = [16, 32, 48, 180, 192, 512];
+      const pngs = {};
+      for (const sz of sizes) pngs[sz] = await canvasToPngBytes(drawToCanvas(sz));
+      const icoBytes = buildIcoFromPngs([
+        { size: 16, png: pngs[16] },
+        { size: 32, png: pngs[32] },
+        { size: 48, png: pngs[48] },
+      ]);
+      const manifest = JSON.stringify({
+        name: siteName.value.trim() || 'My Website',
+        short_name: siteName.value.trim() || 'My Website',
+        icons: [
+          { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+        ],
+        theme_color: bgColor.value || '#4f46e5',
+        background_color: '#ffffff',
+        display: 'standalone',
+      }, null, 2);
+      lastPack = { pngs, icoBytes, manifest };
+      return lastPack;
+    };
+
+    const downloadIco = async () => {
+      try {
+        status.set('Building multi-size favicon.ico locally…', 'info');
+        const pack = lastPack || await buildPack();
+        downloadBlob(new Blob([pack.icoBytes], { type: 'image/x-icon' }), 'favicon.ico');
+        status.set(`Downloaded favicon.ico (${fmtBytes(pack.icoBytes.byteLength)}, 16/32/48px) ✓`, 'success');
+      } catch (e) { status.set(e.message, 'error'); }
+    };
+
+    const downloadZipPack = async () => {
+      try {
+        status.set('Packaging all favicon PNGs, favicon.ico and site.webmanifest…', 'info');
+        const pack = lastPack || await buildPack();
+        const { zipSync } = await import('../../vendor/fflate.js');
+        const enc = new TextEncoder();
+        const zipped = zipSync({
+          'favicon.ico': pack.icoBytes,
+          'favicon-16x16.png': pack.pngs[16],
+          'favicon-32x32.png': pack.pngs[32],
+          'favicon-48x48.png': pack.pngs[48],
+          'apple-touch-icon.png': pack.pngs[180],
+          'android-chrome-192x192.png': pack.pngs[192],
+          'android-chrome-512x512.png': pack.pngs[512],
+          'site.webmanifest': enc.encode(pack.manifest),
+          'favicon-tags.html': enc.encode(buildFaviconHtml({ themeColor: bgColor.value || '#4f46e5', siteName: siteName.value.trim() || 'My Website' })),
+        });
+        downloadBlob(new Blob([zipped], { type: 'application/zip' }), `${sourceName}-favicons.zip`);
+        status.set(`Downloaded ${sourceName}-favicons.zip (${fmtBytes(zipped.byteLength)} — 9 files ready to deploy) ✓`, 'success');
+      } catch (e) { status.set(e.message, 'error'); }
+    };
+
+    [badgeText, bgColor, fgColor, siteName].forEach((el) => el.addEventListener('input', renderAll));
+    radiusRange.addEventListener('input', () => { radiusLabel.textContent = `${radiusRange.value}% rounded`; renderAll(); });
+
+    root.append(
+      field({ label: 'Icon source', control: modeSeg }),
+      badgeFields,
+      uploadWrap,
+      field({ label: 'Site name (for manifest & tab preview)', control: siteName }),
+      tabMock,
+      previewGrid,
+      actionsRow(
+        btn({ label: 'Download full ZIP pack', icon: 'download', onClick: downloadZipPack }),
+        btn({ label: 'Download favicon.ico only', variant: 'secondary', icon: 'download', onClick: downloadIco })
+      ),
+      htmlPanel.panel,
+      status,
+      privacyNote('All favicon PNGs, binary .ico container and manifest are generated locally in your browser.')
+    );
+    syncMode();
+    renderAll();
+  },
+
+  'image-exif-remover'(root) {
+    let items = [];
+    let revision = 0;
+
+    const listWrap = h('div', { class: 'exif-list' });
+    const grid = statsGrid();
+    const status = statusLine('Drop JPG, PNG or WebP photos to strip GPS location, camera EXIF, XMP and IPTC metadata locally.');
+    const zipBtn = btn({
+      label: 'Download all clean photos (.zip)',
+      variant: 'secondary',
+      icon: 'download',
+      disabled: true,
+      onClick: async () => {
+        if (!items.length) return;
+        try {
+          const { zipSync } = await import('../../vendor/fflate.js');
+          const files = {};
+          const used = new Set();
+          for (const it of items) {
+            let name = it.cleanName;
+            let n = 2;
+            while (used.has(name)) {
+              const dot = it.cleanName.lastIndexOf('.');
+              name = dot > 0 ? `${it.cleanName.slice(0, dot)}-${n++}${it.cleanName.slice(dot)}` : `${it.cleanName}-${n++}`;
+            }
+            used.add(name);
+            files[name] = new Uint8Array(await it.blob.arrayBuffer());
+          }
+          const zipped = zipSync(files, { level: 0 });
+          downloadBlob(new Blob([zipped], { type: 'application/zip' }), 'clean-photos.zip');
+          toast(`Downloaded clean-photos.zip (${items.length} files)`, 'success');
+        } catch (e) { status.set(e.message, 'error'); }
+      },
+    });
+    const clearBtn = btn({
+      label: 'Clear all',
+      variant: 'ghost',
+      icon: 'x',
+      onClick: () => {
+        revision++;
+        items = [];
+        listWrap.replaceChildren();
+        grid.replaceChildren();
+        zipBtn.disabled = true;
+        zone.clear();
+        status.set('Cleared.', 'info');
+      },
+    });
+
+    const cleanViaCanvas = async (file, mime) => {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error(`Could not decode ${file.name}.`)); img.src = url; });
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        const ctx = c.getContext('2d');
+        if (!ctx) throw new Error('Canvas 2D unavailable.');
+        ctx.drawImage(img, 0, 0);
+        const blob = await new Promise((res) => c.toBlob(res, mime, 0.94));
+        if (!blob) throw new Error(`Could not re-encode ${file.name}.`);
+        return blob;
+      } finally { URL.revokeObjectURL(url); }
+    };
+
+    const processFiles = async (files) => {
+      const batch = files.slice(0, 25);
+      const token = ++revision;
+      items = [];
+      listWrap.replaceChildren();
+      grid.replaceChildren();
+      zipBtn.disabled = true;
+      status.set(`Cleaning metadata from ${batch.length} image${batch.length === 1 ? '' : 's'} locally…`, 'info');
+
+      let totalOrig = 0;
+      let totalClean = 0;
+      let totalTags = 0;
+      const processed = [];
+
+      for (const file of batch) {
+        if (token !== revision) return;
+        try {
+          const ab = await readFile(file, 'buffer');
+          if (token !== revision) return;
+          const bytes = new Uint8Array(ab);
+          const kind = sniffImageType(bytes);
+          let foundTags = 0;
+          try {
+            const meta = parseImageMetadata(bytes);
+            foundTags = Array.isArray(meta?.entries) ? meta.entries.length : 0;
+          } catch { foundTags = 0; }
+
+          let cleanBlob;
+          let method;
+          let ext = 'jpg';
+          if (kind === 'jpeg') {
+            const stripped = stripJpegMetadata(bytes);
+            cleanBlob = new Blob([stripped.bytes], { type: 'image/jpeg' });
+            method = `Lossless binary strip (${stripped.removedSegments} metadata segment${stripped.removedSegments === 1 ? '' : 's'} removed)`;
+            ext = 'jpg';
+          } else if (kind === 'png') {
+            cleanBlob = await cleanViaCanvas(file, 'image/png');
+            method = 'Clean PNG canvas re-encode (tEXt/iTXt/eXIf removed)';
+            ext = 'png';
+          } else if (kind === 'webp') {
+            cleanBlob = await cleanViaCanvas(file, 'image/webp');
+            method = 'Clean WebP canvas re-encode (EXIF/XMP removed)';
+            ext = 'webp';
+          } else {
+            throw new Error(`Unsupported format for ${file.name}. Use JPG, PNG or WebP.`);
+          }
+
+          const cleanName = `${baseName(file.name)}-clean.${ext}`;
+          totalOrig += bytes.byteLength;
+          totalClean += cleanBlob.size;
+          totalTags += foundTags;
+          processed.push({ name: file.name, cleanName, origSize: bytes.byteLength, cleanSize: cleanBlob.size, foundTags, method, blob: cleanBlob });
+        } catch (e) {
+          processed.push({ name: file.name, error: e.message });
+        }
+      }
+
+      if (token !== revision) return;
+      items = processed.filter((p) => !p.error);
+      listWrap.replaceChildren(...processed.map((it) => {
+        if (it.error) {
+          return h('div', { class: 'exif-item' },
+            h('div', { class: 'exif-item-main' }, h('strong', { text: it.name }), h('span', { class: 'exif-item-meta', text: it.error })));
+        }
+        return h('div', { class: 'exif-item' },
+          h('div', { class: 'exif-item-main' },
+            h('strong', { text: it.cleanName }),
+            h('span', { class: 'exif-item-meta', text: `${fmtBytes(it.origSize)} → ${fmtBytes(it.cleanSize)} · ${it.foundTags} tag${it.foundTags === 1 ? '' : 's'} detected · ${it.method}` })),
+          h('div', { class: 'exif-item-actions' },
+            btn({ label: 'Download', variant: 'secondary', icon: 'download', onClick: () => downloadBlob(it.blob, it.cleanName) })));
+      }));
+
+      if (items.length) {
+        zipBtn.disabled = false;
+        const saved = Math.max(0, totalOrig - totalClean);
+        grid.set([
+          { label: 'Photos cleaned', value: String(items.length), kind: 'good' },
+          { label: 'Metadata tags found', value: String(totalTags) },
+          { label: 'Bytes stripped', value: fmtBytes(saved), kind: saved > 0 ? 'good' : '' },
+          { label: 'Clean total size', value: fmtBytes(totalClean) },
+        ]);
+        status.set(`Cleaned ${items.length} photo${items.length === 1 ? '' : 's'} locally — GPS, EXIF and camera metadata stripped ✓`, 'success');
+      } else {
+        status.set('No supported images could be processed.', 'error');
+      }
+    };
+
+    const zone = dropzone({
+      accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+      multiple: true,
+      title: 'Drop JPG, PNG or WebP photos to strip EXIF metadata',
+      sub: 'Up to 25 photos at once · Lossless JPEG stripping · 100% browser-local',
+      onReject: () => status.set('Choose valid image files up to 200 MB each.', 'error'),
+      onFiles: (files) => processFiles(files),
+    });
+
+    root.append(
+      zone,
+      actionsRow(zipBtn, clearBtn),
+      grid,
+      listWrap,
+      status,
+      privacyNote('JPEGs are stripped losslessly at the binary marker level without re-compressing pixels; PNG/WebP are re-encoded cleanly via Canvas. Nothing is ever uploaded.')
+    );
+  },
 };
 
+export function optimizeSvg(svgText, { stripMeta = true, removeEmpty = true, precision = 2 } = {}) {
+  const raw = String(svgText || '');
+  if (!raw.trim()) throw new Error('Paste SVG markup or drop an .svg file first.');
+  if (raw.length > 10_000_000) throw new Error('SVG exceeds the 10 MB text limit.');
+  if (!/<svg[\s>]/i.test(raw)) throw new Error('Input does not contain a valid <svg> root element.');
+
+  let out = raw;
+  if (stripMeta) {
+    out = out
+      .replace(/<\?xml[\s\S]*?\?>/gi, '')
+      .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<metadata[\s\S]*?<\/metadata>/gi, '')
+      .replace(/\s+xmlns:(?:inkscape|sodipodi|dc|cc|rdf|xlink-old|sketch|serif)="[^"]*"/gi, '')
+      .replace(/\s+(?:inkscape|sodipodi|sketch):[a-zA-Z0-9_-]+="[^"]*"/gi, '');
+  }
+  if (removeEmpty) {
+    let prev;
+    let guard = 0;
+    do {
+      prev = out;
+      out = out
+        .replace(/<defs\s*>\s*<\/defs>/gi, '')
+        .replace(/<g\s*>\s*<\/g>/gi, '');
+      guard++;
+    } while (out !== prev && guard < 8);
+  }
+  if (Number.isInteger(precision) && precision >= 0 && precision <= 4) {
+    const roundNum = (m) => {
+      const n = Number(m);
+      if (!Number.isFinite(n)) return m;
+      return String(Number(n.toFixed(precision)));
+    };
+    out = out.replace(/(\b(?:d|points|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|stroke-width)=")([^"]+)(")/g, (_, pre, val, post) => {
+      const compact = val.replace(/-?\d+\.\d+/g, roundNum).replace(/\s+/g, ' ').trim();
+      return `${pre}${compact}${post}`;
+    });
+  }
+  out = out
+    .replace(/>\s+</g, '><')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+\/>/g, '/>')
+    .trim();
+
+  const originalBytes = new TextEncoder().encode(raw).length;
+  const outputBytes = new TextEncoder().encode(out).length;
+  const savedBytes = originalBytes - outputBytes;
+  const savedPercent = originalBytes > 0 ? (savedBytes / originalBytes) * 100 : 0;
+  return { output: out, originalBytes, outputBytes, savedBytes, savedPercent };
+}
+
+export function svgToDataUri(svgText) {
+  const clean = String(svgText || '').trim();
+  if (!clean) return '';
+  const encoded = encodeURIComponent(clean)
+    .replace(/'/g, '%27')
+    .replace(/"/g, '%22');
+  return `data:image/svg+xml;charset=utf-8,${encoded}`;
+}
+
+/** Build a valid multi-size binary Windows/Web .ico file from PNG byte buffers. */
+export function buildIcoFromPngs(entries = []) {
+  if (!Array.isArray(entries) || !entries.length) throw new Error('Provide at least one PNG icon entry.');
+  const count = entries.length;
+  const headerSize = 6 + count * 16;
+  let totalSize = headerSize;
+  for (const e of entries) {
+    if (!(e.png instanceof Uint8Array) || !e.png.byteLength) throw new Error('Each ICO entry must include PNG bytes.');
+    totalSize += e.png.byteLength;
+  }
+  const out = new Uint8Array(totalSize);
+  const dv = new DataView(out.buffer);
+  dv.setUint16(0, 0, true);      // reserved
+  dv.setUint16(2, 1, true);      // type 1 = ICO
+  dv.setUint16(4, count, true);  // image count
+  let offset = headerSize;
+  for (let i = 0; i < count; i++) {
+    const { size, png } = entries[i];
+    const base = 6 + i * 16;
+    const dim = size >= 256 ? 0 : Math.max(1, Math.round(size));
+    dv.setUint8(base + 0, dim);  // width
+    dv.setUint8(base + 1, dim);  // height
+    dv.setUint8(base + 2, 0);    // color palette
+    dv.setUint8(base + 3, 0);    // reserved
+    dv.setUint16(base + 4, 1, true);  // color planes
+    dv.setUint16(base + 6, 32, true); // bits per pixel
+    dv.setUint32(base + 8, png.byteLength, true);
+    dv.setUint32(base + 12, offset, true);
+    out.set(png, offset);
+    offset += png.byteLength;
+  }
+  return out;
+}
+
+export function buildFaviconHtml({ themeColor = '#4f46e5', siteName = 'My Website' } = {}) {
+  const safeTheme = /^#[0-9a-fA-F]{6}$/.test(String(themeColor)) ? themeColor : '#4f46e5';
+  const safeTitle = String(siteName || 'My Website').replace(/["<>]/g, '');
+  return [
+    `<link rel="icon" href="/favicon.ico" sizes="any">`,
+    `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">`,
+    `<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">`,
+    `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">`,
+    `<link rel="manifest" href="/site.webmanifest">`,
+    `<meta name="apple-mobile-web-app-title" content="${safeTitle}">`,
+    `<meta name="theme-color" content="${safeTheme}">`,
+  ].join('\n');
+}
+
+/** Losslessly strip EXIF (APP1), Photoshop/IPTC (APP13), Adobe (APP14) and COM segments from a JPEG byte stream. */
+export function stripJpegMetadata(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) {
+    throw new Error('Input is not a valid JPEG file.');
+  }
+  const chunks = [bytes.subarray(0, 2)];
+  let pos = 2;
+  let removedSegments = 0;
+  let removedBytes = 0;
+  const STRIP_MARKERS = new Set([0xE1, 0xE2, 0xED, 0xEE, 0xFE]);
+
+  while (pos < bytes.byteLength) {
+    if (bytes[pos] !== 0xFF) {
+      chunks.push(bytes.subarray(pos));
+      break;
+    }
+    let markerPos = pos;
+    while (markerPos < bytes.byteLength && bytes[markerPos] === 0xFF) markerPos++;
+    if (markerPos >= bytes.byteLength) {
+      chunks.push(bytes.subarray(pos));
+      break;
+    }
+    const marker = bytes[markerPos];
+    // SOS (0xDA) or EOI (0xD9): copy remainder of entropy-coded scan verbatim
+    if (marker === 0xDA || marker === 0xD9) {
+      chunks.push(bytes.subarray(pos));
+      break;
+    }
+    // Standalone markers without length (RST0-RST7, TEM)
+    if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+      chunks.push(bytes.subarray(pos, markerPos + 1));
+      pos = markerPos + 1;
+      continue;
+    }
+    if (markerPos + 2 >= bytes.byteLength) {
+      chunks.push(bytes.subarray(pos));
+      break;
+    }
+    const segLen = (bytes[markerPos + 1] << 8) | bytes[markerPos + 2];
+    const segEnd = markerPos + 1 + segLen;
+    if (segLen < 2 || segEnd > bytes.byteLength) {
+      throw new Error('JPEG contains a malformed or truncated marker segment.');
+    }
+    if (STRIP_MARKERS.has(marker)) {
+      removedSegments++;
+      removedBytes += segEnd - pos;
+    } else {
+      chunks.push(bytes.subarray(pos, segEnd));
+    }
+    pos = segEnd;
+  }
+
+  let total = 0;
+  for (const c of chunks) total += c.byteLength;
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.byteLength; }
+  return { bytes: out, removedSegments, removedBytes };
+}
+
 export function mount(id) { mountTool(id, defs); }
-export const __test = { computeTargetDims, clampQuality, sniffImageType, baseName, parseImageMetadata, MIME_BY_FMT };
+export const __test = { computeTargetDims, clampQuality, sniffImageType, baseName, parseImageMetadata, MIME_BY_FMT, optimizeSvg, svgToDataUri, buildIcoFromPngs, buildFaviconHtml, stripJpegMetadata };

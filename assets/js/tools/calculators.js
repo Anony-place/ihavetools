@@ -1681,7 +1681,359 @@ const defs = {
       actionsRow(btn({ label: 'Calculate HRA exemption', icon: 'receipt', onClick: run })), grid, breakdown, status);
     shareState(root, [['basic', basic], ['hra', hra], ['rent', rent], ['city', city]], run);
   },
+
+  'mortgage-calculator'(root) {
+    const currency = select({
+      options: [
+        { v: '$', t: 'USD ($)' }, { v: '€', t: 'EUR (€)' }, { v: '£', t: 'GBP (£)' },
+        { v: 'C$', t: 'CAD (C$)' }, { v: 'A$', t: 'AUD (A$)' }, { v: '₹', t: 'INR (₹)' },
+      ],
+      value: '$',
+    });
+    const price = input({ type: 'number', value: '420000', min: '1', step: 'any' });
+    const down = input({ type: 'number', value: '20', min: '0', step: 'any' });
+    const downMode = segControl({
+      ariaLabel: 'Down payment unit',
+      options: [{ v: 'percent', t: '% of price' }, { v: 'amount', t: 'Fixed amount' }],
+      value: 'percent',
+      onChange: () => run(),
+    });
+    const rate = input({ type: 'number', value: '6.5', min: '0', max: '40', step: 'any' });
+    const years = input({ type: 'number', value: '30', min: '1', max: '50', step: '1' });
+    const taxAnnual = input({ type: 'number', value: '4800', min: '0', step: 'any' });
+    const insAnnual = input({ type: 'number', value: '1500', min: '0', step: 'any' });
+    const hoaMonthly = input({ type: 'number', value: '0', min: '0', step: 'any' });
+
+    const grid = statsGrid();
+    const breakdownBar = h('div', { class: 'mortgage-bar-wrap' });
+    const scheduleWrap = h('div');
+    const status = statusLine('Enter home price, down payment, interest rate and loan term to see monthly PITI costs and amortization.');
+    let lastCsv = '';
+    let lastSummary = '';
+
+    const fmtCurr = (n) => `${currency.value}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtWhole = (n) => `${currency.value}${Math.round(n).toLocaleString('en-US')}`;
+
+    const run = () => {
+      try {
+        const res = mortgageCalc({
+          homePrice: num(price),
+          downPayment: num(down),
+          downPaymentMode: downMode.getValue(),
+          annualRate: num(rate),
+          years: Math.round(num(years)),
+          propertyTaxAnnual: num(taxAnnual) || 0,
+          insuranceAnnual: num(insAnnual) || 0,
+          hoaMonthly: num(hoaMonthly) || 0,
+        });
+        grid.set([
+          { label: 'Est. monthly total', value: fmtCurr(res.monthlyTotal), kind: 'good' },
+          { label: 'Principal & interest', value: fmtCurr(res.monthlyPI) },
+          { label: 'Loan amount', value: fmtWhole(res.loanAmount) },
+          { label: 'Total interest', value: fmtWhole(res.totalInterest), kind: 'warn' },
+          { label: 'Total loan payments', value: fmtWhole(res.totalLoanPayments) },
+        ]);
+
+        const totalM = res.monthlyTotal || 1;
+        const segments = [
+          { label: 'Principal & interest', value: res.monthlyPI, cls: 'seg-pi' },
+          { label: 'Property tax', value: res.monthlyTax, cls: 'seg-tax' },
+          { label: 'Home insurance', value: res.monthlyInsurance, cls: 'seg-ins' },
+          { label: 'HOA fees', value: res.monthlyHoa, cls: 'seg-hoa' },
+        ].filter((s) => s.value > 0);
+
+        breakdownBar.replaceChildren(
+          h('div', { class: 'mortgage-bar', role: 'img', 'aria-label': 'Monthly payment composition' },
+            ...segments.map((s) => h('span', { class: `mortgage-seg ${s.cls}`, style: `width:${((s.value / totalM) * 100).toFixed(2)}%`, title: `${s.label}: ${fmtCurr(s.value)}` }))),
+          h('div', { class: 'mortgage-legend' },
+            ...segments.map((s) => h('span', { class: 'mortgage-legend-item' },
+              h('span', { class: `mortgage-swatch ${s.cls}`, 'aria-hidden': 'true' }),
+              `${s.label}: `,
+              h('strong', { text: fmtCurr(s.value) }),
+              ` (${((s.value / totalM) * 100).toFixed(1)}%)`)))
+        );
+
+        const rows = res.yearlySchedule.map((r) => [
+          `Year ${r.year}`,
+          fmtWhole(r.principalPaid),
+          fmtWhole(r.interestPaid),
+          fmtWhole(r.endingBalance),
+        ]);
+        scheduleWrap.replaceChildren(
+          h('h3', { text: 'Year-by-year amortization schedule', style: 'margin:20px 0 10px' }),
+          table({ headers: ['Year', 'Principal paid', 'Interest paid', 'Remaining balance'], rows })
+        );
+
+        lastCsv = [
+          'Year,Principal Paid,Interest Paid,Remaining Balance',
+          ...res.yearlySchedule.map((r) => `${r.year},${r.principalPaid.toFixed(2)},${r.interestPaid.toFixed(2)},${r.endingBalance.toFixed(2)}`),
+        ].join('\n');
+        lastSummary = [
+          `Home Price: ${fmtWhole(res.homePrice)}`,
+          `Down Payment: ${fmtWhole(res.downPaymentAmount)} (${res.downPaymentPercent.toFixed(1)}%)`,
+          `Loan Amount: ${fmtWhole(res.loanAmount)} (LTV ${res.ltvPercent.toFixed(1)}%)`,
+          `Interest Rate: ${res.annualRate}% for ${res.years} years`,
+          `Monthly P&I: ${fmtCurr(res.monthlyPI)}`,
+          `Monthly Tax + Insurance + HOA: ${fmtCurr(res.monthlyTax + res.monthlyInsurance + res.monthlyHoa)}`,
+          `Estimated Monthly Total: ${fmtCurr(res.monthlyTotal)}`,
+          `Total Interest Paid: ${fmtWhole(res.totalInterest)}`,
+        ].join('\n');
+
+        const pmiHint = res.ltvPercent > 80 ? ' Note: Down payment is under 20% (LTV > 80%), so many lenders add private mortgage insurance (PMI).' : '';
+        status.set(`Down payment: ${fmtWhole(res.downPaymentAmount)} (${res.downPaymentPercent.toFixed(1)}%) · LTV: ${res.ltvPercent.toFixed(1)}%.${pmiHint}`, 'success');
+      } catch (e) {
+        lastCsv = ''; lastSummary = '';
+        grid.replaceChildren(); breakdownBar.replaceChildren(); scheduleWrap.replaceChildren();
+        status.set(e.message, 'error');
+      }
+    };
+
+    const quickTerms = h('div', { class: 'action-row' },
+      h('span', { class: 'hint', text: 'Common terms:' }),
+      ...[15, 20, 30].map((yr) => btn({ label: `${yr} yr`, variant: 'secondary', onClick: () => { years.value = String(yr); run(); } }))
+    );
+
+    [currency, price, down, rate, years, taxAnnual, insAnnual, hoaMonthly].forEach((el) => {
+      el.addEventListener('input', run);
+      el.addEventListener('change', run);
+    });
+
+    root.append(
+      h('div', { class: 'field-row' },
+        field({ label: 'Currency', control: currency }),
+        field({ label: 'Home price', control: price }),
+        field({ label: 'Down payment', control: down }),
+        field({ label: 'Down payment mode', control: downMode })),
+      h('div', { class: 'field-row' },
+        field({ label: 'Interest rate (% / year)', control: rate }),
+        field({ label: 'Loan term (years)', control: years }),
+        field({ label: 'Property tax / year', control: taxAnnual }),
+        field({ label: 'Home insurance / year', control: insAnnual }),
+        field({ label: 'HOA fees / month', control: hoaMonthly })),
+      quickTerms,
+      actionsRow(
+        btn({ label: 'Calculate mortgage', icon: 'bank', onClick: run }),
+        downloadButton(() => lastCsv, 'mortgage-amortization.csv', { label: 'Download CSV schedule', mime: 'text/csv;charset=utf-8', small: false }),
+        downloadButton(() => lastSummary, 'mortgage-summary.txt', { label: 'Download summary', mime: 'text/plain;charset=utf-8', small: false })
+      ),
+      grid, breakdownBar, status, scheduleWrap
+    );
+    shareState(root, [
+      ['currency', currency], ['price', price], ['down', down],
+      ['rate', rate], ['years', years], ['tax', taxAnnual], ['ins', insAnnual], ['hoa', hoaMonthly],
+    ], run);
+  },
+
+  'salary-calculator'(root) {
+    const currency = select({
+      ariaLabel: 'Currency',
+      options: [
+        { v: '$', t: 'USD ($)' },
+        { v: '€', t: 'EUR (€)' },
+        { v: '£', t: 'GBP (£)' },
+        { v: 'C$', t: 'CAD (C$)' },
+        { v: 'A$', t: 'AUD (A$)' },
+        { v: '₹', t: 'INR (₹)' },
+      ],
+      value: '$',
+    });
+    const amount = input({ type: 'number', min: '0', step: 'any', value: '45', placeholder: 'e.g. 45 or 85000' });
+    const period = select({
+      ariaLabel: 'Pay period',
+      options: [
+        { v: 'hourly', t: 'Hourly' },
+        { v: 'daily', t: 'Daily' },
+        { v: 'weekly', t: 'Weekly' },
+        { v: 'biweekly', t: 'Bi-weekly (2 weeks)' },
+        { v: 'monthly', t: 'Monthly' },
+        { v: 'annual', t: 'Annual' },
+      ],
+      value: 'hourly',
+    });
+    const hoursPerWeek = input({ type: 'number', min: '1', max: '168', step: 'any', value: '40' });
+    const daysPerWeek = input({ type: 'number', min: '1', max: '7', step: 'any', value: '5' });
+    const holidaysPerYear = input({ type: 'number', min: '0', max: '120', step: 'any', value: '10' });
+    const vacationDays = input({ type: 'number', min: '0', max: '120', step: 'any', value: '15' });
+
+    const grid = statsGrid();
+    const tableWrap = h('div');
+    const status = statusLine('Enter any pay amount and period to convert between hourly, daily, weekly, bi-weekly, monthly and annual gross compensation.');
+    let lastCsv = '';
+
+    const fmtCur = (n) => `${currency.value}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    const run = () => {
+      try {
+        const res = salaryConvert({
+          amount: num(amount),
+          period: period.value,
+          hoursPerWeek: num(hoursPerWeek),
+          daysPerWeek: num(daysPerWeek),
+          holidaysPerYear: num(holidaysPerYear) || 0,
+          vacationDays: num(vacationDays) || 0,
+        });
+        grid.set([
+          { label: 'Annual (unadjusted)', value: fmtCur(res.unadjusted.annual), kind: 'good' },
+          { label: 'Monthly', value: fmtCur(res.unadjusted.monthly) },
+          { label: 'Bi-weekly', value: fmtCur(res.unadjusted.biweekly) },
+          { label: 'Hourly rate', value: fmtCur(res.unadjusted.hourly) },
+        ]);
+        const rows = [
+          ['Hourly', fmtCur(res.unadjusted.hourly), fmtCur(res.adjusted.hourly)],
+          ['Daily', fmtCur(res.unadjusted.daily), fmtCur(res.adjusted.daily)],
+          ['Weekly', fmtCur(res.unadjusted.weekly), fmtCur(res.adjusted.weekly)],
+          ['Bi-weekly', fmtCur(res.unadjusted.biweekly), fmtCur(res.adjusted.biweekly)],
+          ['Monthly', fmtCur(res.unadjusted.monthly), fmtCur(res.adjusted.monthly)],
+          ['Annual', fmtCur(res.unadjusted.annual), fmtCur(res.adjusted.annual)],
+        ];
+        tableWrap.replaceChildren(
+          h('h3', { text: 'Full compensation breakdown (gross)', style: 'margin:18px 0 10px' }),
+          table({ headers: ['Pay period', 'Unadjusted (52 wks)', 'Adjusted (after unpaid days off)'], rows })
+        );
+        lastCsv = [
+          'Period,Unadjusted,Adjusted',
+          ...rows.map((r) => `${r[0]},"${r[1]}","${r[2]}"`),
+        ].join('\n');
+        status.set(`Based on ${fmtNumber(res.hoursPerWeek)} hrs/week (${fmtNumber(res.daysPerWeek)} days/week) and ${fmtNumber(res.unpaidDaysOff)} unpaid holidays/vacation days (${fmtNumber(res.workingDaysAdjusted)} working days/year). Gross pay before taxes.`, 'success');
+      } catch (e) {
+        lastCsv = '';
+        grid.replaceChildren();
+        tableWrap.replaceChildren();
+        status.set(e.message, 'error');
+      }
+    };
+
+    [currency, amount, period, hoursPerWeek, daysPerWeek, holidaysPerYear, vacationDays].forEach((el) => {
+      el.addEventListener('input', run);
+      el.addEventListener('change', run);
+    });
+
+    root.append(
+      h('div', { class: 'field-row' },
+        field({ label: 'Currency', control: currency }),
+        field({ label: 'Pay amount', control: amount }),
+        field({ label: 'Pay period', control: period })),
+      h('div', { class: 'field-row' },
+        field({ label: 'Hours per week', control: hoursPerWeek }),
+        field({ label: 'Days per week', control: daysPerWeek }),
+        field({ label: 'Unpaid holidays / year', control: holidaysPerYear }),
+        field({ label: 'Unpaid vacation days / year', control: vacationDays })),
+      actionsRow(
+        btn({ label: 'Calculate salary', icon: 'coins', onClick: run }),
+        downloadButton(() => lastCsv, 'salary-breakdown.csv', { label: 'Download CSV', mime: 'text/csv;charset=utf-8', small: false })
+      ),
+      grid,
+      tableWrap,
+      status
+    );
+    shareState(root, [
+      ['currency', currency], ['amount', amount], ['period', period],
+      ['hpw', hoursPerWeek], ['dpw', daysPerWeek], ['hol', holidaysPerYear], ['vac', vacationDays],
+    ], run);
+    run();
+  },
 };
 
+export function salaryConvert({ amount, period = 'hourly', hoursPerWeek = 40, daysPerWeek = 5, holidaysPerYear = 0, vacationDays = 0 }) {
+  if (!isFin(amount) || amount <= 0 || amount > 1e10) throw new Error('Enter a pay amount greater than 0.');
+  if (!isFin(hoursPerWeek) || hoursPerWeek <= 0 || hoursPerWeek > 168) throw new Error('Hours per week must be between 0 and 168.');
+  if (!isFin(daysPerWeek) || daysPerWeek <= 0 || daysPerWeek > 7) throw new Error('Days per week must be between 1 and 7.');
+  if (!isFin(holidaysPerYear) || holidaysPerYear < 0 || !isFin(vacationDays) || vacationDays < 0) {
+    throw new Error('Holidays and vacation days cannot be negative.');
+  }
+  const totalWorkingDays = daysPerWeek * 52;
+  const unpaidDaysOff = holidaysPerYear + vacationDays;
+  if (unpaidDaysOff >= totalWorkingDays) throw new Error('Unpaid days off must be fewer than total working days in a year.');
+
+  const hoursPerDay = hoursPerWeek / daysPerWeek;
+  const annualHours = hoursPerWeek * 52;
+  let hourly;
+  switch (period) {
+    case 'hourly': hourly = amount; break;
+    case 'daily': hourly = amount / hoursPerDay; break;
+    case 'weekly': hourly = amount / hoursPerWeek; break;
+    case 'biweekly': hourly = amount / (hoursPerWeek * 2); break;
+    case 'monthly': hourly = (amount * 12) / annualHours; break;
+    case 'annual': hourly = amount / annualHours; break;
+    default: throw new Error('Select a valid pay period.');
+  }
+
+  const unadjustedAnnual = hourly * annualHours;
+  const workingDaysAdjusted = totalWorkingDays - unpaidDaysOff;
+  const ratio = workingDaysAdjusted / totalWorkingDays;
+  const adjustedAnnual = unadjustedAnnual * ratio;
+
+  const pack = (ann) => ({
+    hourly: ann / annualHours,
+    daily: ann / totalWorkingDays,
+    weekly: ann / 52,
+    biweekly: ann / 26,
+    monthly: ann / 12,
+    annual: ann,
+  });
+
+  return {
+    hoursPerWeek,
+    daysPerWeek,
+    unpaidDaysOff,
+    workingDaysAdjusted,
+    unadjusted: pack(unadjustedAnnual),
+    adjusted: {
+      hourly,
+      daily: hourly * hoursPerDay,
+      weekly: adjustedAnnual / 52,
+      biweekly: adjustedAnnual / 26,
+      monthly: adjustedAnnual / 12,
+      annual: adjustedAnnual,
+    },
+  };
+}
+
+export function mortgageCalc({ homePrice, downPayment = 0, downPaymentMode = 'percent', annualRate = 0, years = 30, propertyTaxAnnual = 0, insuranceAnnual = 0, hoaMonthly = 0 }) {
+  if (!isFin(homePrice) || homePrice <= 0 || homePrice > 1e10) throw new Error('Home price must be greater than 0 and up to 10 billion.');
+  if (!isFin(downPayment) || downPayment < 0) throw new Error('Down payment cannot be negative.');
+  if (!isFin(annualRate) || annualRate < 0 || annualRate > 40) throw new Error('Annual interest rate must be between 0% and 40%.');
+  if (!Number.isInteger(years) || years < 1 || years > 50) throw new Error('Loan term must be a whole number of years between 1 and 50.');
+  if (!isFin(propertyTaxAnnual) || propertyTaxAnnual < 0 || !isFin(insuranceAnnual) || insuranceAnnual < 0 || !isFin(hoaMonthly) || hoaMonthly < 0) {
+    throw new Error('Property tax, home insurance and HOA fees cannot be negative.');
+  }
+  const downPaymentAmount = downPaymentMode === 'percent' ? (homePrice * downPayment) / 100 : downPayment;
+  if (downPaymentAmount >= homePrice) throw new Error('Down payment must be less than the home price.');
+  const loanAmount = homePrice - downPaymentAmount;
+  const downPaymentPercent = (downPaymentAmount / homePrice) * 100;
+  const ltvPercent = (loanAmount / homePrice) * 100;
+  const months = years * 12;
+  const r = annualRate / 100 / 12;
+  const monthlyPI = r === 0 ? loanAmount / months : (loanAmount * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+  const monthlyTax = propertyTaxAnnual / 12;
+  const monthlyInsurance = insuranceAnnual / 12;
+  const monthlyHoa = hoaMonthly;
+  const monthlyTotal = monthlyPI + monthlyTax + monthlyInsurance + monthlyHoa;
+
+  let balance = loanAmount;
+  let totalInterest = 0;
+  const yearlySchedule = [];
+  for (let y = 1; y <= years; y++) {
+    let yearPrincipal = 0;
+    let yearInterest = 0;
+    for (let m = 1; m <= 12; m++) {
+      const interest = balance * r;
+      let principal = monthlyPI - interest;
+      if (principal > balance) principal = balance;
+      balance = Math.max(0, balance - principal);
+      yearPrincipal += principal;
+      yearInterest += interest;
+      totalInterest += interest;
+    }
+    yearlySchedule.push({ year: y, principalPaid: yearPrincipal, interestPaid: yearInterest, endingBalance: balance });
+  }
+  const totalLoanPayments = loanAmount + totalInterest;
+  return {
+    homePrice, downPaymentAmount, downPaymentPercent, loanAmount, ltvPercent,
+    annualRate, years, monthlyPI, monthlyTax, monthlyInsurance, monthlyHoa,
+    monthlyTotal, totalInterest, totalLoanPayments, yearlySchedule,
+  };
+}
+
 export function mount(id) { mountTool(id, defs); }
-export const __test = { pctOf, pctWhat, pctChange, discountCalc, ageCalc, bmiCalc, gstCalc, emiCalc, tipCalc, compoundInterest, simpleInterest, sipCalc, ppfCalc, fdCalc, incomeTaxIndia, rdCalc, cagrCalc, gratuityCalc, npsCalc, epfCalc, hraCalc, finalGradeCalc, savingsGoalCalc, swpCalc, electricityCostCalc, fuelCostCalc, loanPrepaymentCalc, inflationCalc, workHoursCalc, profitMarginCalc, budget503020, emergencyFund, debtToIncome, breakEven };
+export const __test = { pctOf, pctWhat, pctChange, discountCalc, ageCalc, bmiCalc, gstCalc, emiCalc, tipCalc, compoundInterest, simpleInterest, sipCalc, ppfCalc, fdCalc, incomeTaxIndia, rdCalc, cagrCalc, gratuityCalc, npsCalc, epfCalc, hraCalc, finalGradeCalc, savingsGoalCalc, swpCalc, electricityCostCalc, fuelCostCalc, loanPrepaymentCalc, inflationCalc, workHoursCalc, profitMarginCalc, budget503020, emergencyFund, debtToIncome, breakEven, mortgageCalc, salaryConvert };

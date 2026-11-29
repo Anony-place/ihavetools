@@ -246,6 +246,29 @@ export function slowMotionPlan(seconds, captureFps, playbackFps) {
   return {frames,seconds:frames/playbackFps,sourceSeconds:frames/captureFps,speedPercent:playbackFps/captureFps*100,rounded:Math.abs(exactFrames-frames)>1e-8};
 }
 
+export function formatRecDuration(ms) {
+  const safe = Math.max(0, Number.isFinite(ms) ? ms : 0);
+  const totalTenths = Math.floor(safe / 100);
+  const tenths = totalTenths % 10;
+  const totalSec = Math.floor(totalTenths / 10);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+}
+
+export function mergeFloat32Chunks(chunks = []) {
+  if (!Array.isArray(chunks) || !chunks.length) return new Float32Array(0);
+  let total = 0;
+  for (const c of chunks) total += c.length;
+  const out = new Float32Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.length;
+  }
+  return out;
+}
+
 /* ═══════════════════════════ Tool definitions ═══════════════════════════ */
 const defs = {
   'slow-motion-calculator'(root) {
@@ -572,7 +595,249 @@ const defs = {
     root.append(zone, info, boxes, status,
       privacyNote('The file is inspected in your browser memory only — nothing is uploaded or stored.'));
   },
+
+  'voice-recorder'(root) {
+    let stream = null;
+    let audioCtx = null;
+    let analyser = null;
+    let mediaRecorder = null;
+    let rawChunks = [];
+    let rafId = null;
+    let timerId = null;
+    let recording = false;
+    let paused = false;
+    let elapsedMs = 0;
+    let lastTick = 0;
+    let wavBlob = null;
+    let rawBlob = null;
+    let objectUrl = null;
+    let sampleRate = 44100;
+
+    const dot = h('span', { class: 'rec-dot', 'aria-hidden': 'true' });
+    const stateLabel = h('span', { text: 'Ready to record' });
+    const clock = h('div', { class: 'rec-clock', text: '00:00.0', 'aria-live': 'off' });
+    const waveCanvas = h('canvas', { class: 'rec-wave', width: '640', height: '120', 'aria-label': 'Live microphone waveform' });
+    const waveCtx = waveCanvas.getContext?.('2d');
+    const playbackWrap = h('div', { class: 'rec-playback' });
+    const grid = statsGrid();
+    const status = statusLine('Click Start recording to capture audio from your microphone locally. Nothing is ever uploaded.');
+
+    const startBtn = btn({ label: 'Start recording', icon: 'play', onClick: () => startRecording() });
+    const pauseBtn = btn({ label: 'Pause', variant: 'secondary', onClick: () => togglePause(), disabled: true });
+    const stopBtn = btn({ label: 'Stop & prepare WAV', variant: 'danger', onClick: () => stopRecording(), disabled: true });
+    const dlWavBtn = btn({
+      label: 'Download WAV',
+      variant: 'secondary',
+      icon: 'download',
+      disabled: true,
+      onClick: () => {
+        if (!wavBlob) { status.set('Record and stop first to export WAV.', 'warning'); return; }
+        downloadBlob(wavBlob, `voice-recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.wav`);
+      },
+    });
+    const clearBtn = btn({ label: 'Clear', variant: 'ghost', icon: 'x', onClick: () => resetAll() });
+
+    const drawIdleWave = () => {
+      if (!waveCtx) return;
+      waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+      waveCtx.strokeStyle = 'rgba(128, 128, 150, 0.35)';
+      waveCtx.lineWidth = 2;
+      waveCtx.beginPath();
+      waveCtx.moveTo(0, waveCanvas.height / 2);
+      waveCtx.lineTo(waveCanvas.width, waveCanvas.height / 2);
+      waveCtx.stroke();
+    };
+    drawIdleWave();
+
+    const drawLiveWave = () => {
+      if (!recording || !analyser || !waveCtx) return;
+      const data = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(data);
+      waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+      waveCtx.strokeStyle = paused ? '#94a3b8' : '#4f46e5';
+      waveCtx.lineWidth = 2.5;
+      waveCtx.beginPath();
+      const sliceW = waveCanvas.width / data.length;
+      for (let i = 0; i < data.length; i++) {
+        const y = ((data[i] - 128) / 128) * (waveCanvas.height * 0.42) + waveCanvas.height / 2;
+        if (i === 0) waveCtx.moveTo(0, y);
+        else waveCtx.lineTo(i * sliceW, y);
+      }
+      waveCtx.stroke();
+      rafId = requestAnimationFrame(drawLiveWave);
+    };
+
+    const cleanupHardware = () => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      analyser = null;
+    };
+
+    const resetAll = () => {
+      if (recording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+        try { mediaRecorder.stop(); } catch { /* ignore */ }
+      }
+      cleanupHardware();
+      recording = false;
+      paused = false;
+      elapsedMs = 0;
+      wavBlob = null;
+      rawBlob = null;
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+      dot.classList.remove('is-live');
+      stateLabel.textContent = 'Ready to record';
+      clock.textContent = '00:00.0';
+      playbackWrap.replaceChildren();
+      grid.replaceChildren();
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Pause';
+      stopBtn.disabled = true;
+      dlWavBtn.disabled = true;
+      drawIdleWave();
+      status.set('Cleared. Click Start recording whenever you are ready.', 'info');
+    };
+
+    const startRecording = async () => {
+      if (recording) return;
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        status.set('This browser does not support microphone recording (requires HTTPS and MediaRecorder).', 'error');
+        return;
+      }
+      resetAll();
+      status.set('Requesting microphone permission…', 'info');
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          audioCtx = new Ctx();
+          sampleRate = audioCtx.sampleRate || 44100;
+          const src = audioCtx.createMediaStreamSource(stream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          src.connect(analyser);
+        }
+        rawChunks = [];
+        const mime = MediaRecorder.isTypeSupported?.('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : MediaRecorder.isTypeSupported?.('audio/mp4') ? 'audio/mp4' : '';
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) rawChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          const captured = rawChunks.slice();
+          const finalElapsed = elapsedMs;
+          cleanupHardware();
+          recording = false;
+          paused = false;
+          dot.classList.remove('is-live');
+          startBtn.disabled = false;
+          pauseBtn.disabled = true;
+          stopBtn.disabled = true;
+          if (!captured.length) { status.set('No audio captured.', 'warning'); return; }
+          rawBlob = new Blob(captured, { type: mediaRecorder.mimeType || 'audio/webm' });
+          status.set('Encoding 16-bit PCM WAV locally…', 'info');
+          try {
+            const Ctx2 = window.AudioContext || window.webkitAudioContext;
+            const decCtx = new Ctx2();
+            try {
+              const ab = await rawBlob.arrayBuffer();
+              const decoded = await new Promise((res, rej) => decCtx.decodeAudioData(ab, res, rej));
+              const chans = [];
+              for (let c = 0; c < decoded.numberOfChannels; c++) chans.push(decoded.getChannelData(c));
+              const wavBuf = encodeWav(chans, decoded.sampleRate);
+              wavBlob = new Blob([wavBuf], { type: 'audio/wav' });
+              objectUrl = URL.createObjectURL(wavBlob);
+              const player = h('audio', { controls: true, src: objectUrl, style: 'width:100%' });
+              playbackWrap.replaceChildren(player);
+              dlWavBtn.disabled = false;
+              grid.set([
+                { label: 'Duration', value: formatRecDuration(decoded.duration * 1000), kind: 'good' },
+                { label: 'Sample rate', value: `${decoded.sampleRate.toLocaleString('en-US')} Hz` },
+                { label: 'Channels', value: decoded.numberOfChannels === 1 ? 'Mono' : `${decoded.numberOfChannels} ch` },
+                { label: 'WAV size', value: fmtBytes(wavBlob.size) },
+              ]);
+              stateLabel.textContent = 'Recording ready';
+              status.set(`Recorded ${formatRecDuration(finalElapsed)} and encoded uncompressed WAV locally ✓`, 'success');
+            } finally { decCtx.close().catch(() => {}); }
+          } catch {
+            // Fallback to original MediaRecorder container if browser cannot decode its own blob
+            wavBlob = rawBlob;
+            objectUrl = URL.createObjectURL(rawBlob);
+            playbackWrap.replaceChildren(h('audio', { controls: true, src: objectUrl, style: 'width:100%' }));
+            dlWavBtn.disabled = false;
+            stateLabel.textContent = 'Recording ready';
+            status.set(`Recording saved (${fmtBytes(rawBlob.size)}). Your browser returned native container audio.`, 'success');
+          }
+        };
+        mediaRecorder.start(250);
+        recording = true;
+        paused = false;
+        elapsedMs = 0;
+        lastTick = Date.now();
+        dot.classList.add('is-live');
+        stateLabel.textContent = 'Recording live…';
+        startBtn.disabled = true;
+        pauseBtn.disabled = false;
+        stopBtn.disabled = false;
+        status.set('Recording in progress locally — click Stop when finished.', 'success');
+        timerId = setInterval(() => {
+          if (!recording || paused) return;
+          const now = Date.now();
+          elapsedMs += now - lastTick;
+          lastTick = now;
+          clock.textContent = formatRecDuration(elapsedMs);
+        }, 100);
+        drawLiveWave();
+      } catch (e) {
+        cleanupHardware();
+        status.set(e.name === 'NotAllowedError'
+          ? 'Microphone access was blocked. Allow microphone permission in your browser bar and try again.'
+          : (e.message || 'Could not access microphone.'), 'error');
+      }
+    };
+
+    const togglePause = () => {
+      if (!recording || !mediaRecorder) return;
+      if (!paused) {
+        if (mediaRecorder.state === 'recording') mediaRecorder.pause();
+        paused = true;
+        dot.classList.remove('is-live');
+        stateLabel.textContent = 'Paused';
+        pauseBtn.textContent = 'Resume';
+        status.set('Recording paused.', 'info');
+      } else {
+        if (mediaRecorder.state === 'paused') mediaRecorder.resume();
+        paused = false;
+        lastTick = Date.now();
+        dot.classList.add('is-live');
+        stateLabel.textContent = 'Recording live…';
+        pauseBtn.textContent = 'Pause';
+        status.set('Recording resumed.', 'success');
+      }
+    };
+
+    const stopRecording = () => {
+      if (!recording || !mediaRecorder) return;
+      if (mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    };
+
+    window.addEventListener('pagehide', cleanupHardware);
+
+    root.append(
+      h('div', { class: 'rec-stage' },
+        h('div', { class: 'rec-status-row' }, dot, stateLabel),
+        clock,
+        waveCanvas,
+        actionsRow(startBtn, pauseBtn, stopBtn, dlWavBtn, clearBtn)),
+      playbackWrap,
+      grid,
+      status,
+      privacyNote('Audio is captured and encoded to WAV directly in your browser memory — nothing is uploaded or stored on any server.')
+    );
+  },
 };
 
 export function mount(id) { mountTool(id, defs); }
-export const __test = { synthesizeSamples, resampleLinear, applyGain, encodeWav, sliceBuffer, parseMp4, secFmt };
+export const __test = { synthesizeSamples, resampleLinear, applyGain, encodeWav, sliceBuffer, parseMp4, secFmt, formatRecDuration, mergeFloat32Chunks };

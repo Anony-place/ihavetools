@@ -100,6 +100,27 @@ await chromeTest('theme toggle: button switches data-theme and persists', async 
   btn.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'light', 'click 2 → light');
 });
+await chromeTest('homepage A-Z directory filter: filters by category, text and resets cleanly', async () => {
+  const dom = await loadPage('/');
+  const doc = dom.window.document;
+  const total = doc.querySelectorAll('#atoz-list li').length;
+  assert.ok(total >= 185, `expected >= 185 directory items, got ${total}`);
+  const devBtn = doc.querySelector('.atoz-filter-btn[data-cat-filter="developer"]');
+  assert.ok(devBtn, 'missing developer filter button');
+  devBtn.click();
+  const visibleAfterCat = [...doc.querySelectorAll('#atoz-list li')].filter((li) => !li.hidden).length;
+  assert.ok(visibleAfterCat > 5 && visibleAfterCat < total, `filtered count ${visibleAfterCat}`);
+  const input = doc.querySelector('#atoz-filter-input');
+  input.value = 'markdown';
+  fire(input, 'input');
+  const visibleAfterText = [...doc.querySelectorAll('#atoz-list li')].filter((li) => !li.hidden);
+  assert.ok(visibleAfterText.some((li) => li.textContent.includes('Markdown Live Preview')));
+  input.value = 'zqxjkwv999';
+  fire(input, 'input');
+  assert.equal(doc.querySelector('#atoz-empty').hidden, false);
+  doc.querySelector('#atoz-reset').click();
+  assert.equal([...doc.querySelectorAll('#atoz-list li')].filter((li) => !li.hidden).length, total);
+});
 
 await chromeTest('install action appears only on native prompt and is one-shot', async () => {
   const dom = await loadPage('/');
@@ -147,6 +168,30 @@ await chromeTest('every page has header nav, footer, skip link, and mobile menu'
     assert.ok(doc.querySelector('.nav-toggle'), `${p} no mobile nav toggle`);
     assert.ok(doc.querySelector('.theme-toggle'), `${p} no theme toggle`);
     assert.ok(doc.querySelector('.mobile-nav a'), `${p} mobile nav not populated`);
+  }
+});
+await chromeTest('global Ctrl+K command palette opens, searches, toggles theme and closes', async () => {
+  const dom = await loadPage('/');
+  const doc = dom.window.document;
+  const backdrop = doc.querySelector('#cmdk-backdrop');
+  assert.ok(backdrop && backdrop.hidden === true, 'command palette starts hidden');
+  doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(backdrop.hidden, false, 'Ctrl+K opens palette');
+  const input = doc.querySelector('#cmdk-input');
+  input.value = 'python';
+  fire(input, 'input');
+  await new Promise((r) => setTimeout(r, 150));
+  const items = [...doc.querySelectorAll('.cmdk-item')];
+  assert.ok(items.some((el) => el.textContent.includes('Python 3 Playground')), 'finds Python 3 Playground');
+  doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(backdrop.hidden, true, 'Escape closes palette');
+});
+await chromeTest('tool pages render Connected Next-Step Workflow strip', async () => {
+  for (const slug of ['python-playground', 'pdf-compress', 'invoice-generator', 'salary-calculator']) {
+    const dom = await loadPage(`/tools/${slug}/`);
+    const links = dom.window.document.querySelectorAll('.workflow-strip .workflow-link');
+    assert.ok(links.length === 3, `${slug} expected 3 workflow links, got ${links.length}`);
   }
 });
 

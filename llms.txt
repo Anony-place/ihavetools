@@ -1,27 +1,26 @@
 # iHaveTools
 
-> Free online tools for everyday work — calculators, text utilities, image tools, converters and developer helpers. Most processing happens in your browser. 168 tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, and user code in the HTML preview may contact external services. See the Privacy Policy.
+> Free online tools for everyday work — PDF utilities, image compressors, calculators, text tools, unit converters and developer helpers. Runs locally in your browser with no sign-up. 185 tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, and user code in the HTML preview may contact external services. See the Privacy Policy.
 
 ## Categories
 - [PDF & Documents tools](https://i-have-tools.vercel.app/categories/pdf/): Merge, split and work with PDF files directly in your browser. Files never leave your device.
 - [Image tools](https://i-have-tools.vercel.app/categories/image/): Compress, resize, convert and crop images locally in your browser. Output quality and processing time depend on your settings and device.
 - [Video tools](https://i-have-tools.vercel.app/categories/video/): Inspect video files and pull out their audio track — processed locally in your browser.
 - [Audio tools](https://i-have-tools.vercel.app/categories/audio/): Generate, trim and re-speed audio without uploading a thing. Decoded and rendered in your browser.
-- [Text tools](https://i-have-tools.vercel.app/categories/text/): Counters, case converters, sorters and diff tools for working with text quickly.
-- [Calculators tools](https://i-have-tools.vercel.app/categories/calculators/): Everyday calculators for percentages, loans, discounts, health and money decisions.
-- [Converters tools](https://i-have-tools.vercel.app/categories/converters/): Convert between units of length, weight, temperature, data and more with exact factors.
-- [Developer tools](https://i-have-tools.vercel.app/categories/developer/): Formatters, encoders, decoders and generators for daily development work.
+- [Text tools](https://i-have-tools.vercel.app/categories/text/): Counters, case converters, sorters, diff tools and Markdown preview for working with text quickly.
+- [Calculators tools](https://i-have-tools.vercel.app/categories/calculators/): Everyday calculators for mortgages, percentages, loans, compound growth, discounts, health and money decisions.
+- [Converters tools](https://i-have-tools.vercel.app/categories/converters/): Convert between units of length, weight, area, temperature, data and more with exact factors.
+- [Developer tools](https://i-have-tools.vercel.app/categories/developer/): Formatters, Markdown preview, cron parser, encoders, decoders and generators for daily development work.
 - [Security tools](https://i-have-tools.vercel.app/categories/security/): Password, hash and randomness tools built on your browser’s cryptographic APIs.
-- [Web & SEO tools](https://i-have-tools.vercel.app/categories/web-seo/): Meta tags, robots.txt, sitemaps and URL utilities for site owners and marketers.
+- [Web & SEO tools](https://i-have-tools.vercel.app/categories/web-seo/): Meta tags, Open Graph previews, robots.txt, sitemaps, QR codes and URL utilities for site owners and marketers.
 - [Color tools](https://i-have-tools.vercel.app/categories/color/): Pick, convert and compare colors — HEX, RGB, HSL, contrast ratios and palettes.
-- [Data tools](https://i-have-tools.vercel.app/categories/data/): Convert between CSV, JSON and JSON Lines with correct quoting and escaping.
-- [Math tools](https://i-have-tools.vercel.app/categories/math/): Averages, ratios, GCD/LCM and other small math utilities with clear results.
-- [Date & Time tools](https://i-have-tools.vercel.app/categories/datetime/): Date differences, date arithmetic and time zone conversion without the mental math.
-- [Student tools](https://i-have-tools.vercel.app/categories/student/): Scientific, fraction and duration calculators for homework and study.
-- [Miscellaneous tools](https://i-have-tools.vercel.app/categories/misc/): Useful tools that do not fit a neat box — starting with cryptographically random numbers.
+- [Data tools](https://i-have-tools.vercel.app/categories/data/): Convert between CSV, JSON, YAML and JSON Lines with strict validation and clean formatting.
+- [Math tools](https://i-have-tools.vercel.app/categories/math/): Averages, ratios, quadratics, probability, GCD/LCM and other math utilities with clear results.
+- [Date & Time tools](https://i-have-tools.vercel.app/categories/datetime/): Date differences, business days, cron schedules, ISO weeks and time zone utilities without the mental math.
+- [Student tools](https://i-have-tools.vercel.app/categories/student/): CGPA, GPA, attendance, scientific, fraction and study calculators for homework and exams.
+- [Miscellaneous tools](https://i-have-tools.vercel.app/categories/misc/): Handy everyday tools that do not fit a neat box — spin wheels, dice rollers, Morse code and cryptographic random numbers.
 
 ## Tools
-- [Python Playground](https://i-have-tools.vercel.app/tools/python-playground/): Run small Python 3 programs in your browser with standard input.
 - [Live HTML Editor & Preview](https://i-have-tools.vercel.app/tools/html-live-preview/): Edit HTML, CSS and JavaScript with a live sandboxed preview.
 - [JSON Formatter](https://i-have-tools.vercel.app/tools/json-formatter/): Format, validate and minify JSON with precise error messages.
 - [JSON Validator](https://i-have-tools.vercel.app/tools/json-validator/): Check JSON syntax and get the exact line and column of errors.
@@ -189,6 +188,24 @@
 - [Break-Even Calculator](https://i-have-tools.vercel.app/tools/break-even-calculator/): Find whole-unit sales needed to cover fixed and variable costs.
 - [Weighted Average Calculator](https://i-have-tools.vercel.app/tools/weighted-average-calculator/): Calculate a weighted mean from values and their weights.
 - [ISO Week Number Calculator](https://i-have-tools.vercel.app/tools/iso-week-calculator/): Find an ISO week number, week-year and Monday-to-Sunday dates.
+- [Mortgage Calculator](https://i-have-tools.vercel.app/tools/mortgage-calculator/): Estimate monthly home mortgage payments with PITI breakdown and yearly amortization.
+- [Markdown Live Preview](https://i-have-tools.vercel.app/tools/markdown-preview/): Write GitHub-flavored Markdown with live split-pane HTML preview, toolbar and safe export.
+- [YAML to JSON Converter](https://i-have-tools.vercel.app/tools/yaml-to-json/): Convert YAML to formatted JSON and JSON back to clean YAML locally in your browser.
+- [Cron Expression Parser](https://i-have-tools.vercel.app/tools/cron-expression-parser/): Translate 5-field cron schedules into plain English and preview the next 10 run dates.
+- [Python 3 Playground](https://i-have-tools.vercel.app/tools/python-playground/): Write and execute real Python 3 code in your browser via Pyodide WebAssembly.
+- [JavaScript Sandbox](https://i-have-tools.vercel.app/tools/javascript-playground/): Run ES2024 JavaScript in an isolated Web Worker with captured console output.
+- [PDF Compressor](https://i-have-tools.vercel.app/tools/pdf-compress/): Shrink PDF file sizes locally with lossless structure optimization or scan raster mode.
+- [Invoice Generator](https://i-have-tools.vercel.app/tools/invoice-generator/): Create clean, watermark-free PDF invoices with live preview, tax and discounts.
+- [Salary & Hourly Converter](https://i-have-tools.vercel.app/tools/salary-calculator/): Convert between hourly, daily, weekly, bi-weekly, monthly and annual pay rates.
+- [SQL Formatter & Validator](https://i-have-tools.vercel.app/tools/sql-formatter/): Format, minify and syntax-check SQL queries cleanly in your browser.
+- [Sign PDF Online](https://i-have-tools.vercel.app/tools/pdf-sign/): Draw or type a signature and embed it onto any PDF page locally — zero uploads.
+- [SVG Optimizer](https://i-have-tools.vercel.app/tools/svg-optimizer/): Minify SVG files, strip editor bloat, preview safely and copy as CSS Data URI.
+- [Pomodoro Focus Timer](https://i-have-tools.vercel.app/tools/pomodoro-timer/): Distraction-free Pomodoro focus timer with live tab countdown, gentle chime and session log.
+- [CSS Gradient Generator](https://i-have-tools.vercel.app/tools/css-gradient-generator/): Design linear, radial & conic CSS gradients with presets, live preview and PNG wallpaper export.
+- [Favicon & App Icon Generator](https://i-have-tools.vercel.app/tools/favicon-generator/): Create favicon.ico, Apple Touch & Android PNG icons plus HTML tags — all locally.
+- [Image EXIF & Metadata Remover](https://i-have-tools.vercel.app/tools/image-exif-remover/): Strip GPS location, camera EXIF, XMP and IPTC metadata from photos locally.
+- [Online Voice Recorder (WAV)](https://i-have-tools.vercel.app/tools/voice-recorder/): Record microphone audio with live waveform and download uncompressed WAV locally.
+- [Markdown & Text to PDF](https://i-have-tools.vercel.app/tools/markdown-to-pdf/): Convert Markdown or plain text into clean, watermark-free multi-page PDFs locally.
 
 ## About this site
 - [About](https://i-have-tools.vercel.app/about/)

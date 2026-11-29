@@ -474,7 +474,385 @@ const defs = {
         btn({ label: 'JSONL → Array', variant: 'secondary', icon: 'braces', onClick: () => runTo('to-json') }), download),
       status, h('p', { class: 'hint', text: 'Duplicate object keys and unsafe integers are rejected. Decimal numbers use binary floating-point and may round; use strings for exact values. Limit: 1,000,000 input characters, 10,000 lines or records and 10,000,000 formatted output characters; file import up to 4 MiB.' }), h('br'), out.panel);
   },
+
+  'yaml-to-json'(root) {
+    const sampleYaml = `# Application config\nname: iHaveTools\nversion: 2\nprivacy:\n  uploads: false\n  offlineReady: true\ncategories:\n  - PDF & Documents\n  - Image\n  - Developer\nendpoints:\n  - path: /tools/yaml-to-json/\n    public: true\n`;
+    const inp = textarea({ rows: 12, value: sampleYaml, placeholder: 'Paste YAML or JSON here…' });
+    const indent = select({ options: [{ v: '2', t: '2 spaces' }, { v: '4', t: '4 spaces' }], value: '2' });
+    const status = statusLine('Convert YAML to formatted JSON or JSON to clean YAML — 100% locally in your browser.');
+    const out = resultPanel({ label: 'Converted output' });
+    const revision = { value: 0 };
+    let resultKind = null;
+    window.addEventListener('pagehide', () => { revision.value++; }, { once: true });
+
+    const download = btn({
+      label: 'Download result', icon: 'download', variant: 'secondary',
+      onClick: () => {
+        if (!resultKind || !out.text) return;
+        const ok = downloadBlob(
+          new Blob([out.text], { type: resultKind === 'json' ? 'application/json;charset=utf-8' : 'application/yaml;charset=utf-8' }),
+          resultKind === 'json' ? 'converted.json' : 'converted.yaml'
+        );
+        status.set(ok ? 'Download requested; check your browser downloads.' : 'Could not start the download.', ok ? 'success' : 'error');
+      },
+    });
+    download.disabled = true;
+
+    const resetResult = () => { resultKind = null; download.disabled = true; out.placeholder(); };
+    inp.addEventListener('input', () => { revision.value++; resetResult(); status.set('Input changed. Choose a conversion direction.', 'info'); });
+    indent.addEventListener('change', () => { revision.value++; resetResult(); });
+
+    const zone = localDataImport({
+      inp, out: { placeholder: resetResult }, status, revision,
+      accept: '.yaml,.yml,.json,.txt,application/json,text/plain',
+      title: 'Choose a YAML or JSON file or drop it here',
+      extensions: /\.(yaml|yml|json|txt)$/i,
+    });
+
+    const runDir = (dir) => {
+      revision.value++; resetResult();
+      try {
+        const sp = Number(indent.value) || 2;
+        if (dir === 'to-json') {
+          out.set(yamlToJson(inp.value, sp));
+          resultKind = 'json'; download.disabled = false;
+          status.set('YAML → JSON converted ✓', 'success');
+        } else {
+          out.set(jsonToYaml(inp.value, sp));
+          resultKind = 'yaml'; download.disabled = false;
+          status.set('JSON → YAML converted ✓', 'success');
+        }
+      } catch (e) {
+        resetResult();
+        status.set(e.message, 'error');
+      }
+    };
+
+    const swap = btn({
+      label: 'Swap into input', variant: 'ghost', icon: 'swap',
+      onClick: () => {
+        if (!out.text) return;
+        inp.value = out.text;
+        resetResult();
+        status.set('Moved output into input. Click convert to go the other way.', 'info');
+      },
+    });
+
+    root.append(
+      field({ label: 'YAML or JSON input', control: inp }),
+      zone,
+      h('div', { class: 'field-row', style: 'align-items:end' },
+        field({ label: 'Indentation', control: indent })),
+      actionsRow(
+        btn({ label: 'YAML → JSON', icon: 'braces', onClick: () => runDir('to-json') }),
+        btn({ label: 'JSON → YAML', variant: 'secondary', icon: 'code', onClick: () => runDir('to-yaml') }),
+        swap,
+        download
+      ),
+      status,
+      h('p', { class: 'hint', text: 'Supports standard YAML 1.2 mappings, nested lists, quoted strings, numbers, booleans, nulls, inline arrays/objects, comments, and | / > block scalars. Anchors/aliases and custom tags are not supported. Limit: 500,000 characters.' }),
+      h('br'),
+      out.panel
+    );
+  },
 };
 
+/* ═══════════════════════════ YAML ⇄ JSON engine (bounded, safe) ═══════════════════════════ */
+const MAX_YAML_TEXT = 500_000;
+
+function stripYamlComment(line) {
+  let inSingle = false, inDouble = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === "'" && !inDouble) {
+      if (inSingle && line[i + 1] === "'") { i++; continue; }
+      inSingle = !inSingle;
+    } else if (c === '"' && !inSingle) {
+      if (inDouble && line[i - 1] === '\\') continue;
+      inDouble = !inDouble;
+    } else if (c === '#' && !inSingle && !inDouble && (i === 0 || /\s/.test(line[i - 1]))) {
+      return line.slice(0, i).trimEnd();
+    }
+  }
+  return line.trimEnd();
+}
+
+function splitYamlKeyVal(str) {
+  let inSingle = false, inDouble = false, brace = 0, bracket = 0;
+  for (let i = 0; i < str.length; i++) {
+    const c = str[i];
+    if (c === "'" && !inDouble) { if (inSingle && str[i + 1] === "'") { i++; continue; } inSingle = !inSingle; }
+    else if (c === '"' && !inSingle) { if (inDouble && str[i - 1] === '\\') continue; inDouble = !inDouble; }
+    else if (!inSingle && !inDouble) {
+      if (c === '{') brace++;
+      else if (c === '}') brace--;
+      else if (c === '[') bracket++;
+      else if (c === ']') bracket--;
+      else if (c === ':' && brace === 0 && bracket === 0 && (i + 1 === str.length || str[i + 1] === ' ' || str[i + 1] === '\t')) {
+        return [str.slice(0, i).trim(), str.slice(i + 1).trim()];
+      }
+    }
+  }
+  return null;
+}
+
+function parseYamlScalar(raw, lineNo) {
+  const s = raw.trim();
+  if (s === '' || s === 'null' || s === 'Null' || s === 'NULL' || s === '~') return null;
+  if (s === 'true' || s === 'True' || s === 'TRUE') return true;
+  if (s === 'false' || s === 'False' || s === 'FALSE') return false;
+  if (s.startsWith('"')) {
+    try { return JSON.parse(s); } catch { throw new Error(`Invalid double-quoted string on line ${lineNo}.`); }
+  }
+  if (s.startsWith("'")) {
+    if (!s.endsWith("'") || s.length < 2) throw new Error(`Unterminated single-quoted string on line ${lineNo}.`);
+    return s.slice(1, -1).replace(/''/g, "'");
+  }
+  if ((s.startsWith('[') && s.endsWith(']')) || (s.startsWith('{') && s.endsWith('}'))) {
+    return parseFlowYaml(s, lineNo);
+  }
+  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(s)) {
+    const n = Number(s);
+    if (Number.isFinite(n)) return n;
+  }
+  return s;
+}
+
+function splitFlowItems(inner, lineNo) {
+  const parts = [];
+  let buf = '', inS = false, inD = false, depth = 0;
+  for (let i = 0; i < inner.length; i++) {
+    const c = inner[i];
+    if (c === "'" && !inD) { if (inS && inner[i + 1] === "'") { buf += "''"; i++; continue; } inS = !inS; buf += c; }
+    else if (c === '"' && !inS) { if (inD && inner[i - 1] === '\\') { buf += c; continue; } inD = !inD; buf += c; }
+    else if (!inS && !inD) {
+      if (c === '[' || c === '{') { depth++; buf += c; }
+      else if (c === ']' || c === '}') { depth--; if (depth < 0) throw new Error(`Unexpected "${c}" on line ${lineNo}.`); buf += c; }
+      else if (c === ',' && depth === 0) { parts.push(buf.trim()); buf = ''; }
+      else buf += c;
+    } else buf += c;
+  }
+  if (inS || inD || depth !== 0) throw new Error(`Unclosed flow collection on line ${lineNo}.`);
+  if (buf.trim()) parts.push(buf.trim());
+  return parts;
+}
+
+function parseFlowYaml(s, lineNo) {
+  if (s.startsWith('[')) {
+    const inner = s.slice(1, -1).trim();
+    if (!inner) return [];
+    return splitFlowItems(inner, lineNo).map((item) => parseYamlScalar(item, lineNo));
+  }
+  const inner = s.slice(1, -1).trim();
+  if (!inner) return {};
+  const obj = {};
+  for (const entry of splitFlowItems(inner, lineNo)) {
+    const kv = splitYamlKeyVal(entry);
+    if (!kv) throw new Error(`Expected key: value inside flow object on line ${lineNo}.`);
+    const key = String(parseYamlScalar(kv[0], lineNo));
+    if (Object.hasOwn(obj, key)) throw new Error(`Duplicate key "${key}" on line ${lineNo}.`);
+    obj[key] = parseYamlScalar(kv[1], lineNo);
+  }
+  return obj;
+}
+
+export function parseYaml(text) {
+  const src = String(text ?? '');
+  if (!src.trim()) throw new Error('Paste some YAML first.');
+  if (src.length > MAX_YAML_TEXT) throw new Error(`YAML input exceeds the ${MAX_YAML_TEXT.toLocaleString('en-US')}-character limit.`);
+  const rawLines = src.replace(/\r\n?/g, '\n').split('\n');
+  const lines = [];
+  for (let idx = 0; idx < rawLines.length; idx++) {
+    const raw = rawLines[idx];
+    if (/^\t/.test(raw)) throw new Error(`Tabs are not allowed for YAML indentation (line ${idx + 1}). Use spaces.`);
+    const clean = stripYamlComment(raw);
+    if (!clean.trim() || clean.trim() === '---' || clean.trim() === '...') continue;
+    const indent = clean.match(/^ */)[0].length;
+    lines.push({ indent, text: clean.slice(indent), raw, lineNo: idx + 1 });
+  }
+  if (!lines.length) throw new Error('YAML document contains no data.');
+
+  let pos = 0;
+  let nodes = 0;
+  const bump = (lineNo) => { if (++nodes > 50_000) throw new Error(`YAML exceeds the 50,000-node safety limit (line ${lineNo}).`); };
+
+  function readBlockScalar(parentIndent, style, startLineNo) {
+    const rawIdxStart = startLineNo; // 1-based next line index in rawLines
+    const blockLines = [];
+    let blockIndent = null;
+    for (let r = rawIdxStart; r < rawLines.length; r++) {
+      const l = rawLines[r];
+      if (!l.trim()) { blockLines.push(''); continue; }
+      const ind = l.match(/^ */)[0].length;
+      if (ind <= parentIndent) break;
+      if (blockIndent === null) blockIndent = ind;
+      blockLines.push(l.slice(Math.min(blockIndent, ind)));
+    }
+    // Advance pos past consumed lines
+    const endLineNo = rawIdxStart + blockLines.length;
+    while (pos < lines.length && lines[pos].lineNo <= endLineNo) pos++;
+    while (blockLines.length && blockLines.at(-1) === '' && style.endsWith('-')) blockLines.pop();
+    const joined = style.startsWith('>') ? blockLines.join(' ').replace(/  +/g, '\n') : blockLines.join('\n');
+    return style.endsWith('-') ? joined : `${joined}\n`;
+  }
+
+  function parseBlock(minIndent, depth = 0) {
+    if (depth > 64) throw new Error('YAML exceeds the 64-level nesting limit.');
+    if (pos >= lines.length) return null;
+    const first = lines[pos];
+    if (first.text === '-' || first.text.startsWith('- ')) return parseSeq(first.indent, depth);
+    if (splitYamlKeyVal(first.text)) return parseMap(first.indent, depth);
+    pos++;
+    return parseYamlScalar(first.text, first.lineNo);
+  }
+
+  function parseSeq(seqIndent, depth) {
+    const arr = [];
+    while (pos < lines.length) {
+      const cur = lines[pos];
+      if (cur.indent < seqIndent) break;
+      if (cur.indent > seqIndent) throw new Error(`Unexpected indentation on line ${cur.lineNo}.`);
+      if (!(cur.text === '-' || cur.text.startsWith('- '))) break;
+      bump(cur.lineNo);
+      const rest = cur.text.slice(1).trim();
+      pos++;
+      if (!rest) {
+        if (pos < lines.length && lines[pos].indent > seqIndent) arr.push(parseBlock(lines[pos].indent, depth + 1));
+        else arr.push(null);
+      } else if (rest === '|' || rest === '|-' || rest === '>' || rest === '>-') {
+        arr.push(readBlockScalar(seqIndent, rest, cur.lineNo));
+      } else {
+        const kv = splitYamlKeyVal(rest);
+        if (kv) {
+          const itemObj = {};
+          const key = String(parseYamlScalar(kv[0], cur.lineNo));
+          const valRaw = kv[1];
+          const itemIndent = seqIndent + 2;
+          if (!valRaw) {
+            if (pos < lines.length && lines[pos].indent > itemIndent) itemObj[key] = parseBlock(lines[pos].indent, depth + 1);
+            else itemObj[key] = null;
+          } else if (valRaw === '|' || valRaw === '|-' || valRaw === '>' || valRaw === '>-') {
+            itemObj[key] = readBlockScalar(itemIndent, valRaw, cur.lineNo);
+          } else {
+            itemObj[key] = parseYamlScalar(valRaw, cur.lineNo);
+          }
+          // Merge sibling keys aligned under itemIndent
+          while (pos < lines.length && lines[pos].indent === itemIndent && splitYamlKeyVal(lines[pos].text)) {
+            const sib = lines[pos];
+            const skv = splitYamlKeyVal(sib.text);
+            const sk = String(parseYamlScalar(skv[0], sib.lineNo));
+            if (Object.hasOwn(itemObj, sk)) throw new Error(`Duplicate key "${sk}" on line ${sib.lineNo}.`);
+            pos++;
+            if (!skv[1]) {
+              itemObj[sk] = pos < lines.length && lines[pos].indent > itemIndent ? parseBlock(lines[pos].indent, depth + 1) : null;
+            } else if (['|', '|-', '>', '>-'].includes(skv[1])) {
+              itemObj[sk] = readBlockScalar(itemIndent, skv[1], sib.lineNo);
+            } else {
+              itemObj[sk] = parseYamlScalar(skv[1], sib.lineNo);
+            }
+          }
+          arr.push(itemObj);
+        } else {
+          arr.push(parseYamlScalar(rest, cur.lineNo));
+        }
+      }
+    }
+    return arr;
+  }
+
+  function parseMap(mapIndent, depth) {
+    const obj = {};
+    while (pos < lines.length) {
+      const cur = lines[pos];
+      if (cur.indent < mapIndent) break;
+      if (cur.indent > mapIndent) throw new Error(`Unexpected indentation on line ${cur.lineNo}.`);
+      const kv = splitYamlKeyVal(cur.text);
+      if (!kv) throw new Error(`Expected "key: value" on line ${cur.lineNo}.`);
+      bump(cur.lineNo);
+      const key = String(parseYamlScalar(kv[0], cur.lineNo));
+      if (Object.hasOwn(obj, key)) throw new Error(`Duplicate key "${key}" on line ${cur.lineNo}.`);
+      const valRaw = kv[1];
+      pos++;
+      if (!valRaw) {
+        if (pos < lines.length && (lines[pos].indent > mapIndent || (lines[pos].indent === mapIndent && (lines[pos].text === '-' || lines[pos].text.startsWith('- '))))) {
+          obj[key] = parseBlock(lines[pos].indent, depth + 1);
+        } else {
+          obj[key] = null;
+        }
+      } else if (['|', '|-', '>', '>-'].includes(valRaw)) {
+        obj[key] = readBlockScalar(mapIndent, valRaw, cur.lineNo);
+      } else {
+        obj[key] = parseYamlScalar(valRaw, cur.lineNo);
+      }
+    }
+    return obj;
+  }
+
+  const rootVal = parseBlock(lines[0].indent, 0);
+  if (pos < lines.length) throw new Error(`Unexpected content on line ${lines[pos].lineNo}.`);
+  return rootVal;
+}
+
+export function yamlToJson(text, indent = 2) {
+  const parsed = parseYaml(text);
+  return JSON.stringify(parsed, null, indent);
+}
+
+function quoteYamlString(s) {
+  if (s === '' || /^(?:true|false|null|~|yes|no|on|off)$/i.test(s) || /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(s) || /^[\s\-?:,[\]{}#&*!|>'"%@`]|[\s:]$|: | #/.test(s)) {
+    return JSON.stringify(s);
+  }
+  return s;
+}
+
+function serializeYaml(val, indentStep, depth = 0) {
+  const pad = ' '.repeat(depth * indentStep);
+  if (val === null || val === undefined) return 'null';
+  if (typeof val === 'boolean' || typeof val === 'number') return String(val);
+  if (typeof val === 'string') {
+    if (val.includes('\n')) {
+      const bodyPad = ' '.repeat((depth + 1) * indentStep);
+      const chomp = val.endsWith('\n') ? '|' : '|-';
+      const cleaned = val.endsWith('\n') ? val.slice(0, -1) : val;
+      return `${chomp}\n${cleaned.split('\n').map((l) => (l ? bodyPad + l : '')).join('\n')}`;
+    }
+    return quoteYamlString(val);
+  }
+  if (Array.isArray(val)) {
+    if (!val.length) return '[]';
+    return val.map((item) => {
+      if (item !== null && typeof item === 'object') {
+        if (Array.isArray(item) && !item.length) return `${pad}- []`;
+        if (!Array.isArray(item) && !Object.keys(item).length) return `${pad}- {}`;
+        const nested = serializeYaml(item, indentStep, depth + 1);
+        const stripped = nested.startsWith(' '.repeat((depth + 1) * indentStep))
+          ? nested.slice((depth + 1) * indentStep)
+          : nested;
+        return `${pad}- ${stripped}`;
+      }
+      return `${pad}- ${serializeYaml(item, indentStep, depth + 1)}`;
+    }).join('\n');
+  }
+  const entries = Object.entries(val);
+  if (!entries.length) return '{}';
+  return entries.map(([k, v]) => {
+    const key = quoteYamlString(k);
+    if (v !== null && typeof v === 'object') {
+      if (Array.isArray(v) && !v.length) return `${pad}${key}: []`;
+      if (!Array.isArray(v) && !Object.keys(v).length) return `${pad}${key}: {}`;
+      return `${pad}${key}:\n${serializeYaml(v, indentStep, depth + 1)}`;
+    }
+    return `${pad}${key}: ${serializeYaml(v, indentStep, depth)}`;
+  }).join('\n');
+}
+
+export function jsonToYaml(text, indent = 2) {
+  const src = String(text ?? '');
+  if (!src.trim()) throw new Error('Paste some JSON first.');
+  if (src.length > MAX_YAML_TEXT) throw new Error(`JSON input exceeds the ${MAX_YAML_TEXT.toLocaleString('en-US')}-character limit.`);
+  const parsed = parseConversionJson(src);
+  return serializeYaml(parsed, indent, 0);
+}
+
 export function mount(id) { mountTool(id, defs); }
-export const __test = { parseCsv, csvToJson, jsonToCsv, jsonlToJsonArray, jsonArrayToJsonl };
+export const __test = { parseCsv, csvToJson, jsonToCsv, jsonlToJsonArray, jsonArrayToJsonl, parseYaml, yamlToJson, jsonToYaml };

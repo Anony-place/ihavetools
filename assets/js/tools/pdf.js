@@ -3,7 +3,7 @@
 // Uses pdf-lib (vendored locally at /assets/vendor/pdf-lib.min.js, lazy-loaded
 // only when a PDF action runs). All processing happens in the browser.
 // =============================================================================
-import { h, field, input, select, switchChip, segControl, btn, actionsRow, resultPanel, statusLine, statsGrid, toast, readFile, downloadBlob, fmtBytes, dropzone, filePill, privacyNote, mountTool } from '../ui.js';
+import { h, field, input, textarea, select, switchChip, segControl, btn, actionsRow, resultPanel, statusLine, statsGrid, toast, readFile, downloadBlob, fmtBytes, dropzone, filePill, privacyNote, mountTool } from '../ui.js';
 
 /* ── pdf-lib lazy loader ── */
 let libPromise = null;
@@ -1031,7 +1031,1186 @@ const defs = {
       grid, status,
       privacyNote('Images are converted locally in your browser with pdf-lib — they are never uploaded.'));
   },
+
+  'pdf-compress'(root) {
+    let chosen = null;
+    let revision = 0;
+    let operation = 0;
+    let outputBlob = null;
+    let outputName = 'compressed.pdf';
+    window.addEventListener('pagehide', () => { revision++; operation++; outputBlob = null; }, { once: true });
+
+    const info = h('div', { style: 'margin-top:12px' });
+    const mode = segControl({
+      ariaLabel: 'Compression mode',
+      options: [
+        { v: 'structure', t: 'Structure optimize (keeps text)' },
+        { v: 'raster', t: 'Visual raster (scanned PDFs)' },
+      ],
+      value: 'structure',
+      onChange: () => { syncControls(); invalidate('Mode changed. Click Compress PDF again.'); },
+    });
+    const dpiSel = select({
+      ariaLabel: 'Raster DPI',
+      options: [
+        { v: '100', t: '100 DPI (smallest file)' },
+        { v: '144', t: '144 DPI (balanced — recommended)' },
+        { v: '200', t: '200 DPI (sharper scans)' },
+      ],
+      value: '144',
+    });
+    const qualityRange = input({ type: 'range', min: '45', max: '90', step: '5', value: '72', 'aria-label': 'JPEG quality' });
+    const qualityLabel = h('span', { class: 'hint', text: '72%' });
+    const stripMeta = switchChip({ label: 'Clear PDF title/author metadata', checked: true });
+    const rasterFields = h('div', { class: 'field-row', style: 'margin-top:12px;align-items:end' },
+      field({ label: 'Render resolution', control: dpiSel, hint: 'Lower DPI produces smaller files for image-heavy scans.' }),
+      field({ label: 'JPEG quality', control: h('div', { style: 'display:flex;align-items:center;gap:10px' }, qualityRange, qualityLabel), hint: 'Applies only in Visual raster mode (up to 40 pages).' })
+    );
+    const grid = statsGrid();
+    const status = statusLine('Choose a PDF to optimize locally in your browser. Structure mode preserves crisp text; Visual raster mode shrinks large scanned PDFs.');
+    const dlBtn = btn({
+      label: 'Download compressed PDF',
+      variant: 'secondary',
+      icon: 'download',
+      onClick: () => {
+        if (!outputBlob) { status.set('Run Compress PDF first.', 'warning'); return; }
+        if (!downloadBlob(outputBlob, outputName)) status.set('Could not start download in this browser.', 'error');
+      },
+    });
+    dlBtn.disabled = true;
+
+    const invalidate = (msg) => {
+      operation++;
+      outputBlob = null;
+      dlBtn.disabled = true;
+      grid.replaceChildren();
+      if (msg) status.set(msg, 'info');
+    };
+
+    const syncControls = () => {
+      rasterFields.hidden = mode.getValue() !== 'raster';
+    };
+    syncControls();
+
+    qualityRange.addEventListener('input', () => {
+      qualityLabel.textContent = `${qualityRange.value}%`;
+      invalidate('Quality changed. Click Compress PDF again.');
+    });
+    dpiSel.addEventListener('change', () => invalidate('Resolution changed. Click Compress PDF again.'));
+    stripMeta.querySelector('input').addEventListener('change', () => invalidate('Metadata option changed. Click Compress PDF again.'));
+
+    const zone = dropzone({
+      accept: 'application/pdf,.pdf',
+      multiple: false,
+      title: 'Choose a PDF or drop it here',
+      sub: 'Processed locally — files stay on your device (max 100 MB)',
+      onReject: () => {
+        revision++;
+        chosen = null;
+        info.replaceChildren();
+        invalidate('Selection rejected: file must be a PDF up to 100 MB.');
+      },
+      onFiles: ([file]) => {
+        if (!file) return;
+        if (file.size > 100 * 1024 * 1024) {
+          status.set('Choose a PDF no larger than 100 MB.', 'error');
+          return;
+        }
+        revision++;
+        chosen = file;
+        outputName = `${String(file.name).replace(/\.pdf$/i, '')}-compressed.pdf`;
+        info.replaceChildren(filePill(file, () => {
+          revision++;
+          chosen = null;
+          info.replaceChildren();
+          invalidate('File removed.');
+        }));
+        invalidate(`Loaded ${file.name} (${fmtBytes(file.size)}). Choose a mode and click Compress PDF.`);
+      },
+    });
+
+    const run = async () => {
+      if (!chosen) { status.set('Choose a PDF file first.', 'warning'); return; }
+      const ver = revision, tok = ++operation;
+      const current = () => ver === revision && tok === operation;
+      outputBlob = null;
+      dlBtn.disabled = true;
+      grid.replaceChildren();
+      const selectedMode = mode.getValue();
+      const clearMeta = stripMeta.querySelector('input').checked;
+      status.set('Loading PDF engine locally…', 'info');
+
+      try {
+        const bytes = await readFile(chosen, 'buffer');
+        if (!current()) return;
+        const PDFLib = await loadPdfLib();
+        if (!current()) return;
+
+        let outBytes;
+        let pageCount = 0;
+
+        if (selectedMode === 'structure') {
+          status.set('Rebuilding PDF object streams locally…', 'info');
+          const src = await PDFLib.PDFDocument.load(bytes);
+          if (!current()) return;
+          pageCount = src.getPageCount();
+          if (pageCount < 1 || pageCount > 1000) throw new Error('PDF must contain between 1 and 1,000 pages.');
+          const out = await PDFLib.PDFDocument.create();
+          const copied = await out.copyPages(src, src.getPageIndices());
+          copied.forEach((p) => out.addPage(p));
+          if (clearMeta) {
+            out.setTitle(''); out.setAuthor(''); out.setSubject(''); out.setKeywords([]); out.setCreator(''); out.setProducer('');
+          }
+          outBytes = await out.save({ useObjectStreams: true, addDefaultPage: false });
+        } else {
+          status.set('Loading local PDF renderer for visual compression…', 'info');
+          const pdfjs = await import('/assets/vendor/pdfjs.min.mjs');
+          if (!current()) return;
+          pdfjs.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs.worker.min.mjs';
+          const loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes), disableFontFace: false, useSystemFonts: true });
+          const doc = await loadingTask.promise;
+          try {
+            if (!current()) return;
+            pageCount = doc.numPages;
+            if (pageCount < 1 || pageCount > 40) throw new Error('Visual raster compression supports up to 40 pages to keep browser memory safe. Use Structure optimize for longer PDFs.');
+            const dpi = Number(dpiSel.value) || 144;
+            const scale = dpi / 72;
+            const quality = Math.min(0.92, Math.max(0.4, Number(qualityRange.value) / 100));
+            const out = await PDFLib.PDFDocument.create();
+            for (let p = 1; p <= pageCount; p++) {
+              if (!current()) return;
+              status.set(`Compressing page ${p} of ${pageCount} at ${dpi} DPI…`, 'info');
+              const page = await doc.getPage(p);
+              try {
+                const baseVp = page.getViewport({ scale: 1 });
+                const renderVp = page.getViewport({ scale });
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(renderVp.width));
+                canvas.height = Math.max(1, Math.round(renderVp.height));
+                const ctx = canvas.getContext('2d');
+                if (!ctx) throw new Error('Could not initialize canvas context.');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+                const jpgBlob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', quality));
+                if (!jpgBlob) throw new Error(`Could not encode page ${p} as JPEG.`);
+                const jpgImg = await out.embedJpg(await jpgBlob.arrayBuffer());
+                const pdfPage = out.addPage([baseVp.width, baseVp.height]);
+                pdfPage.drawImage(jpgImg, { x: 0, y: 0, width: baseVp.width, height: baseVp.height });
+              } finally {
+                page.cleanup();
+              }
+            }
+            outBytes = await out.save({ useObjectStreams: true, addDefaultPage: false });
+          } finally {
+            await doc.destroy().catch(() => {});
+          }
+        }
+
+        if (!current()) return;
+        const stats = pdfCompressionStats(chosen.size, outBytes.byteLength);
+        outputBlob = new Blob([outBytes], { type: 'application/pdf' });
+        dlBtn.disabled = false;
+        grid.set([
+          { label: 'Original size', value: fmtBytes(stats.originalBytes) },
+          { label: 'Compressed size', value: fmtBytes(stats.outputBytes), kind: stats.savedBytes > 0 ? 'good' : 'warn' },
+          { label: stats.savedBytes >= 0 ? 'Size reduced' : 'Size delta', value: stats.savedBytes >= 0 ? `${stats.savedPercent.toFixed(1)}% (${fmtBytes(stats.savedBytes)})` : `+${fmtBytes(Math.abs(stats.savedBytes))}`, kind: stats.savedBytes > 0 ? 'good' : 'warn' },
+          { label: 'Pages', value: String(pageCount) },
+        ]);
+        if (stats.savedBytes > 0) {
+          status.set(`Reduced by ${stats.savedPercent.toFixed(1)}% (${fmtBytes(stats.savedBytes)} saved). Inspect the compressed PDF before replacing your original.`, 'success');
+        } else {
+          status.set('This PDF is already tightly compressed — the rebuilt file is not smaller. Try Visual raster mode for scanned PDFs, or keep your original file.', 'warning');
+        }
+      } catch (e) {
+        if (current()) {
+          outputBlob = null;
+          dlBtn.disabled = true;
+          grid.replaceChildren();
+          status.set(e.message || 'Could not compress this PDF. Encrypted PDFs are not supported.', 'error');
+        }
+      }
+    };
+
+    root.append(
+      zone,
+      info,
+      h('div', { style: 'margin-top:14px' }, field({ label: 'Compression mode', control: mode })),
+      rasterFields,
+      h('div', { class: 'switch-row', style: 'margin:10px 0 14px' }, stripMeta),
+      actionsRow(
+        btn({ label: 'Compress PDF', icon: 'minimize', onClick: run }),
+        dlBtn
+      ),
+      grid,
+      status,
+      h('p', { class: 'hint', text: 'Structure optimize preserves selectable text and vectors, though already-optimized PDFs may see little reduction. Visual raster mode shrinks large scanned PDFs but converts pages into JPEG images (text will no longer be selectable). Forms, bookmarks and digital signatures are not preserved.' }),
+      privacyNote('Compressed locally in your browser using pdf-lib and pdf.js — your document is never uploaded.')
+    );
+  },
+
+  'invoice-generator'(root) {
+    const today = new Date().toISOString().slice(0, 10);
+    const dueDefault = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+
+    const currency = select({
+      ariaLabel: 'Currency',
+      options: [
+        { v: '$', t: 'USD ($)' },
+        { v: '€', t: 'EUR (€)' },
+        { v: '£', t: 'GBP (£)' },
+        { v: '₹', t: 'INR (₹)' },
+        { v: 'C$', t: 'CAD (C$)' },
+        { v: 'A$', t: 'AUD (A$)' },
+      ],
+      value: '$',
+    });
+    const invNum = input({ type: 'text', value: 'INV-1001', placeholder: 'INV-1001' });
+    const issueDate = input({ type: 'date', value: today });
+    const dueDate = input({ type: 'date', value: dueDefault });
+    const fromName = input({ type: 'text', value: 'Studio North LLC', placeholder: 'Your business or name' });
+    const fromDetails = textarea({ rows: 3, mono: false, value: '120 Market Street, Suite 400\nSan Francisco, CA 94105\nbilling@studionorth.example', placeholder: 'Address, email, tax ID…' });
+    const toName = input({ type: 'text', value: 'Acme Corp', placeholder: 'Client business or name' });
+    const toDetails = textarea({ rows: 3, mono: false, value: '450 King St W\nToronto, ON M5V 1L7\naccounts@acme.example', placeholder: 'Client address & email…' });
+    const taxRate = input({ type: 'number', min: '0', max: '100', step: 'any', value: '10' });
+    const discountRate = input({ type: 'number', min: '0', max: '100', step: 'any', value: '0' });
+    const notes = textarea({ rows: 2, mono: false, value: 'Payment due within 14 days via bank transfer. Thank you for your business.', placeholder: 'Payment instructions or thank-you note…' });
+
+    const itemsWrap = h('div', { class: 'invoice-items-list' });
+    const previewSheet = h('div', { class: 'invoice-preview-sheet', role: 'region', 'aria-label': 'Live invoice preview' });
+    const status = statusLine('Edit fields or line items below — your invoice preview updates live. Download a watermark-free PDF anytime.');
+
+    const stateItems = [
+      { description: 'Website UI Design & Prototyping', qty: 12, unitPrice: 95 },
+      { description: 'Frontend Performance & SEO Audit', qty: 1, unitPrice: 450 },
+    ];
+
+    const fmtCur = (n) => `${currency.value}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    const collectData = () => ({
+      currency: currency.value,
+      invoiceNumber: invNum.value.trim() || 'INV-1001',
+      issueDate: issueDate.value || today,
+      dueDate: dueDate.value || dueDefault,
+      fromName: fromName.value.trim() || 'Your Business',
+      fromDetails: fromDetails.value.trim(),
+      toName: toName.value.trim() || 'Client Name',
+      toDetails: toDetails.value.trim(),
+      taxPercent: Number(taxRate.value) || 0,
+      discountPercent: Number(discountRate.value) || 0,
+      notes: notes.value.trim(),
+      items: stateItems.map((it) => ({
+        description: String(it.description || '').trim(),
+        qty: Number(it.qty) || 0,
+        unitPrice: Number(it.unitPrice) || 0,
+      })),
+    });
+
+    const renderPreview = () => {
+      try {
+        const data = collectData();
+        const calc = calculateInvoice(data);
+        previewSheet.replaceChildren(
+          h('div', { class: 'inv-header' },
+            h('div', {},
+              h('div', { class: 'inv-brand', text: data.fromName }),
+              h('pre', { class: 'inv-addr', text: data.fromDetails })),
+            h('div', { class: 'inv-meta' },
+              h('div', { class: 'inv-title', text: 'INVOICE' }),
+              h('div', { class: 'inv-meta-row', text: `# ${data.invoiceNumber}` }),
+              h('div', { class: 'inv-meta-row', text: `Issued: ${data.issueDate}` }),
+              h('div', { class: 'inv-meta-row', text: `Due: ${data.dueDate}` }))),
+          h('div', { class: 'inv-billto' },
+            h('div', { class: 'inv-label', text: 'Bill to' }),
+            h('strong', { text: data.toName }),
+            h('pre', { class: 'inv-addr', text: data.toDetails })),
+          h('table', { class: 'inv-table' },
+            h('thead', {},
+              h('tr', {},
+                h('th', { text: 'Description' }),
+                h('th', { class: 'num', text: 'Qty' }),
+                h('th', { class: 'num', text: 'Rate' }),
+                h('th', { class: 'num', text: 'Amount' }))),
+            h('tbody', {},
+              ...calc.lines.map((line) => h('tr', {},
+                h('td', { text: line.description || '—' }),
+                h('td', { class: 'num', text: String(line.qty) }),
+                h('td', { class: 'num', text: fmtCur(line.unitPrice) }),
+                h('td', { class: 'num', text: fmtCur(line.lineTotal) }))))),
+          h('div', { class: 'inv-totals' },
+            h('div', { class: 'inv-total-row' }, h('span', { text: 'Subtotal' }), h('span', { text: fmtCur(calc.subtotal) })),
+            ...(calc.discountAmount > 0 ? [h('div', { class: 'inv-total-row' }, h('span', { text: `Discount (${data.discountPercent}%)` }), h('span', { text: `-${fmtCur(calc.discountAmount)}` }))] : []),
+            ...(calc.taxAmount > 0 ? [h('div', { class: 'inv-total-row' }, h('span', { text: `Tax (${data.taxPercent}%)` }), h('span', { text: fmtCur(calc.taxAmount) }))] : []),
+            h('div', { class: 'inv-total-row inv-grand' }, h('span', { text: 'Total due' }), h('span', { text: fmtCur(calc.total) }))),
+          ...(data.notes ? [h('div', { class: 'inv-notes' }, h('div', { class: 'inv-label', text: 'Notes' }), h('p', { text: data.notes }))] : [])
+        );
+      } catch (e) {
+        status.set(e.message, 'error');
+      }
+    };
+
+    const renderItemsEditor = () => {
+      itemsWrap.replaceChildren(
+        ...stateItems.map((item, idx) => {
+          const descIn = input({ type: 'text', value: item.description, placeholder: 'Service or product description', 'aria-label': `Item ${idx + 1} description` });
+          const qtyIn = input({ type: 'number', min: '0', step: 'any', value: String(item.qty), 'aria-label': `Item ${idx + 1} quantity` });
+          const priceIn = input({ type: 'number', min: '0', step: 'any', value: String(item.unitPrice), 'aria-label': `Item ${idx + 1} unit price` });
+          descIn.addEventListener('input', () => { item.description = descIn.value; renderPreview(); });
+          qtyIn.addEventListener('input', () => { item.qty = Number(qtyIn.value) || 0; renderPreview(); });
+          priceIn.addEventListener('input', () => { item.unitPrice = Number(priceIn.value) || 0; renderPreview(); });
+          const remBtn = btn({
+            label: 'Remove',
+            variant: 'ghost',
+            small: true,
+            onClick: () => {
+              if (stateItems.length <= 1) { status.set('An invoice needs at least one line item.', 'warning'); return; }
+              stateItems.splice(idx, 1);
+              renderItemsEditor();
+              renderPreview();
+            },
+          });
+          return h('div', { class: 'invoice-item-row' }, descIn, qtyIn, priceIn, remBtn);
+        })
+      );
+    };
+
+    const buildPdf = async () => {
+      try {
+        const data = collectData();
+        const calc = calculateInvoice(data);
+        status.set('Generating clean PDF invoice locally…', 'info');
+        const PDFLib = await loadPdfLib();
+        const pdf = await PDFLib.PDFDocument.create();
+        const page = pdf.addPage([595.28, 841.89]); // A4
+        const font = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+        const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+        const { rgb } = PDFLib;
+        const safeText = (s) => String(s || '').replace(/[^\x20-\x7E\xA0-\xFF]/g, (ch) => (ch === '₹' ? 'INR ' : ch === '—' ? '-' : ' '));
+        const pdfCur = (n) => `${data.currency === '₹' ? 'INR ' : data.currency}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+        const margin = 48;
+        let y = 785;
+        page.drawText(safeText(data.fromName), { x: margin, y, size: 18, font: bold, color: rgb(0.09, 0.09, 0.11) });
+        page.drawText('INVOICE', { x: 430, y, size: 22, font: bold, color: rgb(0.31, 0.27, 0.9) });
+        y -= 18;
+        for (const line of data.fromDetails.split('\n').slice(0, 5)) {
+          page.drawText(safeText(line), { x: margin, y, size: 9.5, font, color: rgb(0.36, 0.38, 0.42) });
+          y -= 13;
+        }
+
+        let metaY = 763;
+        for (const row of [`Invoice #: ${data.invoiceNumber}`, `Issue date: ${data.issueDate}`, `Due date: ${data.dueDate}`]) {
+          page.drawText(safeText(row), { x: 410, y: metaY, size: 9.5, font, color: rgb(0.25, 0.27, 0.32) });
+          metaY -= 14;
+        }
+
+        y = Math.min(y, metaY) - 18;
+        page.drawText('BILL TO', { x: margin, y, size: 8.5, font: bold, color: rgb(0.42, 0.45, 0.5) });
+        y -= 14;
+        page.drawText(safeText(data.toName), { x: margin, y, size: 11.5, font: bold, color: rgb(0.09, 0.09, 0.11) });
+        y -= 14;
+        for (const line of data.toDetails.split('\n').slice(0, 5)) {
+          page.drawText(safeText(line), { x: margin, y, size: 9.5, font, color: rgb(0.36, 0.38, 0.42) });
+          y -= 13;
+        }
+
+        y -= 18;
+        page.drawRectangle({ x: margin, y: y - 6, width: 595.28 - margin * 2, height: 22, color: rgb(0.95, 0.95, 0.97) });
+        page.drawText('Description', { x: margin + 8, y, size: 9.5, font: bold, color: rgb(0.15, 0.16, 0.2) });
+        page.drawText('Qty', { x: 350, y, size: 9.5, font: bold, color: rgb(0.15, 0.16, 0.2) });
+        page.drawText('Rate', { x: 405, y, size: 9.5, font: bold, color: rgb(0.15, 0.16, 0.2) });
+        page.drawText('Amount', { x: 480, y, size: 9.5, font: bold, color: rgb(0.15, 0.16, 0.2) });
+        y -= 24;
+
+        for (const line of calc.lines.slice(0, 22)) {
+          const desc = safeText(line.description || '-').slice(0, 52);
+          page.drawText(desc, { x: margin + 8, y, size: 10, font, color: rgb(0.1, 0.1, 0.12) });
+          page.drawText(String(line.qty), { x: 350, y, size: 10, font, color: rgb(0.1, 0.1, 0.12) });
+          page.drawText(safeText(pdfCur(line.unitPrice)), { x: 405, y, size: 10, font, color: rgb(0.1, 0.1, 0.12) });
+          page.drawText(safeText(pdfCur(line.lineTotal)), { x: 480, y, size: 10, font: bold, color: rgb(0.1, 0.1, 0.12) });
+          page.drawLine({ start: { x: margin, y: y - 7 }, end: { x: 595.28 - margin, y: y - 7 }, thickness: 0.5, color: rgb(0.88, 0.89, 0.91) });
+          y -= 22;
+        }
+
+        y -= 10;
+        const drawTotalLine = (label, val, isGrand = false) => {
+          page.drawText(label, { x: 370, y, size: isGrand ? 11.5 : 10, font: isGrand ? bold : font, color: isGrand ? rgb(0.09, 0.09, 0.11) : rgb(0.36, 0.38, 0.42) });
+          page.drawText(safeText(val), { x: 475, y, size: isGrand ? 11.5 : 10, font: bold, color: isGrand ? rgb(0.31, 0.27, 0.9) : rgb(0.1, 0.1, 0.12) });
+          y -= isGrand ? 22 : 16;
+        };
+        drawTotalLine('Subtotal', pdfCur(calc.subtotal));
+        if (calc.discountAmount > 0) drawTotalLine(`Discount (${data.discountPercent}%)`, `-${pdfCur(calc.discountAmount)}`);
+        if (calc.taxAmount > 0) drawTotalLine(`Tax (${data.taxPercent}%)`, pdfCur(calc.taxAmount));
+        drawTotalLine('Total Due', pdfCur(calc.total), true);
+
+        if (data.notes && y > 70) {
+          y -= 12;
+          page.drawText('NOTES', { x: margin, y, size: 8.5, font: bold, color: rgb(0.42, 0.45, 0.5) });
+          y -= 14;
+          for (const nl of data.notes.split('\n').slice(0, 4)) {
+            page.drawText(safeText(nl).slice(0, 95), { x: margin, y, size: 9.5, font, color: rgb(0.36, 0.38, 0.42) });
+            y -= 13;
+          }
+        }
+
+        const outBytes = await pdf.save();
+        const safeName = data.invoiceNumber.replace(/[^a-zA-Z0-9_-]+/g, '-') || 'invoice';
+        if (!downloadBlob(new Blob([outBytes], { type: 'application/pdf' }), `${safeName}.pdf`)) {
+          throw new Error('Could not start download in this browser.');
+        }
+        status.set(`Generated ${safeName}.pdf (${fmtBytes(outBytes.byteLength)}) — download started ✓`, 'success');
+      } catch (e) {
+        status.set(e.message || 'Could not generate invoice PDF.', 'error');
+      }
+    };
+
+    [currency, invNum, issueDate, dueDate, fromName, fromDetails, toName, toDetails, taxRate, discountRate, notes].forEach((el) => {
+      el.addEventListener('input', renderPreview);
+      el.addEventListener('change', renderPreview);
+    });
+
+    const addItemBtn = btn({
+      label: 'Add line item',
+      variant: 'secondary',
+      icon: 'plus',
+      onClick: () => {
+        if (stateItems.length >= 25) { status.set('Maximum 25 line items supported per invoice.', 'warning'); return; }
+        stateItems.push({ description: 'New Service Item', qty: 1, unitPrice: 100 });
+        renderItemsEditor();
+        renderPreview();
+      },
+    });
+
+    const formCol = h('div', { class: 'invoice-form-col' },
+      h('div', { class: 'field-row' },
+        field({ label: 'Currency', control: currency }),
+        field({ label: 'Invoice #', control: invNum }),
+        field({ label: 'Issue date', control: issueDate }),
+        field({ label: 'Due date', control: dueDate })),
+      h('div', { class: 'field-row' },
+        h('div', {}, field({ label: 'From (Your business)', control: fromName }), field({ label: 'Sender details', control: fromDetails })),
+        h('div', {}, field({ label: 'Bill to (Client)', control: toName }), field({ label: 'Client details', control: toDetails }))),
+      h('div', { class: 'invoice-items-head' },
+        h('span', { class: 'field-legend', text: 'Line items (Description · Qty · Unit rate)' }),
+        addItemBtn),
+      itemsWrap,
+      h('div', { class: 'field-row', style: 'margin-top:12px' },
+        field({ label: 'Tax (%)', control: taxRate }),
+        field({ label: 'Discount (%)', control: discountRate })),
+      field({ label: 'Payment notes / terms', control: notes }),
+      actionsRow(
+        btn({ label: 'Download PDF Invoice', icon: 'download', onClick: buildPdf })
+      ),
+      status
+    );
+
+    renderItemsEditor();
+    renderPreview();
+
+    root.append(
+      h('div', { class: 'invoice-workspace' }, formCol, previewSheet),
+      privacyNote('Your invoice and PDF are created entirely in your browser — no details are uploaded or stored on any server.')
+    );
+  },
+
+  'pdf-sign'(root) {
+    let chosen = null;
+    let totalPages = 0;
+    let revision = 0;
+    let outputBlob = null;
+    let outputName = 'signed.pdf';
+    const strokes = [];
+    let currentStroke = null;
+
+    const info = h('div', { style: 'margin-top:12px' });
+    const sigMode = segControl({
+      ariaLabel: 'Signature input method',
+      options: [
+        { v: 'draw', t: 'Draw signature' },
+        { v: 'type', t: 'Type signature' },
+      ],
+      value: 'draw',
+      onChange: () => { syncSigUi(); invalidate('Signature mode changed.'); },
+    });
+    const inkColor = select({
+      ariaLabel: 'Ink color',
+      options: [
+        { v: '#111827', t: 'Black ink' },
+        { v: '#1d4ed8', t: 'Royal blue ink' },
+        { v: '#4f46e5', t: 'Indigo ink' },
+      ],
+      value: '#111827',
+    });
+    const penWidth = input({ type: 'range', min: '2', max: '7', step: '1', value: '3', 'aria-label': 'Pen thickness' });
+    const typedName = input({ type: 'text', value: 'Alex Morgan', placeholder: 'Type your full name…', 'aria-label': 'Typed signature name' });
+    const typedFont = select({
+      ariaLabel: 'Signature style',
+      options: [
+        { v: 'italic 44px Georgia, "Times New Roman", serif', t: 'Classic Italic Serif' },
+        { v: 'italic 46px "Brush Script MT", "Segoe Script", cursive', t: 'Script Cursive' },
+        { v: '600 38px "Plus Jakarta Sans", system-ui, sans-serif', t: 'Clean Modern' },
+      ],
+      value: 'italic 44px Georgia, "Times New Roman", serif',
+    });
+    const pageChoice = select({
+      ariaLabel: 'Page to sign',
+      options: [
+        { v: 'last', t: 'Last page (recommended)' },
+        { v: 'first', t: 'First page' },
+        { v: 'all', t: 'Every page' },
+        { v: 'custom', t: 'Specific page number' },
+      ],
+      value: 'last',
+    });
+    const customPage = input({ type: 'number', min: '1', step: '1', value: '1', 'aria-label': 'Specific page number' });
+    const customPageWrap = field({ label: 'Page #', control: customPage });
+    customPageWrap.hidden = true;
+
+    const posSel = select({
+      ariaLabel: 'Signature placement',
+      options: [
+        { v: 'bottom-right', t: 'Bottom right' },
+        { v: 'bottom-left', t: 'Bottom left' },
+        { v: 'bottom-center', t: 'Bottom center' },
+        { v: 'top-right', t: 'Top right' },
+      ],
+      value: 'bottom-right',
+    });
+    const scaleRange = input({ type: 'range', min: '14', max: '42', step: '2', value: '24', 'aria-label': 'Signature width percent' });
+    const scaleLabel = h('span', { class: 'hint', text: '24% of page width' });
+    const includeDate = switchChip({ label: 'Stamp today’s date under signature', checked: true });
+
+    const padCanvas = h('canvas', { class: 'sig-pad-canvas', width: '640', height: '190', 'aria-label': 'Signature drawing canvas' });
+    const padCtx = padCanvas.getContext?.('2d');
+    const typedPreview = h('div', { class: 'sig-typed-preview', text: 'Alex Morgan' });
+    const grid = statsGrid();
+    const status = statusLine('Choose a PDF, draw or type your signature, pick placement, and click Sign PDF.');
+    const dlBtn = btn({
+      label: 'Download signed PDF',
+      variant: 'secondary',
+      icon: 'download',
+      onClick: () => {
+        if (!outputBlob) { status.set('Click Sign PDF first.', 'warning'); return; }
+        if (!downloadBlob(outputBlob, outputName)) status.set('Could not start download in this browser.', 'error');
+      },
+    });
+    dlBtn.disabled = true;
+
+    const invalidate = (msg) => {
+      outputBlob = null;
+      dlBtn.disabled = true;
+      grid.replaceChildren();
+      if (msg) status.set(msg, 'info');
+    };
+
+    const redrawPad = () => {
+      if (!padCtx) return;
+      padCtx.clearRect(0, 0, padCanvas.width, padCanvas.height);
+      padCtx.lineCap = 'round';
+      padCtx.lineJoin = 'round';
+      for (const s of strokes) {
+        if (!s.points.length) continue;
+        padCtx.strokeStyle = s.color;
+        padCtx.lineWidth = s.width;
+        padCtx.beginPath();
+        padCtx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) padCtx.lineTo(s.points[i].x, s.points[i].y);
+        if (s.points.length === 1) padCtx.lineTo(s.points[0].x + 0.5, s.points[0].y + 0.5);
+        padCtx.stroke();
+      }
+    };
+
+    const updateTypedPreview = () => {
+      typedPreview.textContent = typedName.value.trim() || 'Your Signature';
+      typedPreview.style.font = typedFont.value;
+      typedPreview.style.color = inkColor.value;
+    };
+
+    const pointFromEvent = (e) => {
+      const rect = padCanvas.getBoundingClientRect();
+      const sx = padCanvas.width / Math.max(1, rect.width);
+      const sy = padCanvas.height / Math.max(1, rect.height);
+      return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
+    };
+
+    padCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      padCanvas.setPointerCapture?.(e.pointerId);
+      currentStroke = { color: inkColor.value, width: Number(penWidth.value) || 3, points: [pointFromEvent(e)] };
+      strokes.push(currentStroke);
+      redrawPad();
+      invalidate();
+    });
+    padCanvas.addEventListener('pointermove', (e) => {
+      if (!currentStroke) return;
+      e.preventDefault();
+      currentStroke.points.push(pointFromEvent(e));
+      redrawPad();
+    });
+    const endStroke = () => { currentStroke = null; };
+    padCanvas.addEventListener('pointerup', endStroke);
+    padCanvas.addEventListener('pointercancel', endStroke);
+
+    const drawWrap = h('div', { class: 'sig-draw-wrap' },
+      padCanvas,
+      h('div', { class: 'sig-pad-controls' },
+        field({ label: 'Ink color', control: inkColor }),
+        field({ label: 'Stroke width', control: penWidth }),
+        actionsRow(
+          btn({ label: 'Undo', variant: 'secondary', small: true, onClick: () => { strokes.pop(); redrawPad(); invalidate(); } }),
+          btn({ label: 'Clear pad', variant: 'ghost', small: true, onClick: () => { strokes.length = 0; redrawPad(); invalidate('Signature pad cleared.'); } })
+        )));
+
+    const typeWrap = h('div', { class: 'sig-type-wrap' },
+      h('div', { class: 'field-row' },
+        field({ label: 'Signature text', control: typedName }),
+        field({ label: 'Style', control: typedFont })),
+      typedPreview);
+
+    const syncSigUi = () => {
+      const isDraw = sigMode.getValue() === 'draw';
+      drawWrap.hidden = !isDraw;
+      typeWrap.hidden = isDraw;
+      updateTypedPreview();
+    };
+    syncSigUi();
+
+    typedName.addEventListener('input', () => { updateTypedPreview(); invalidate(); });
+    typedFont.addEventListener('change', () => { updateTypedPreview(); invalidate(); });
+    inkColor.addEventListener('change', () => { updateTypedPreview(); invalidate(); });
+    pageChoice.addEventListener('change', () => {
+      customPageWrap.hidden = pageChoice.value !== 'custom';
+      invalidate();
+    });
+    scaleRange.addEventListener('input', () => {
+      scaleLabel.textContent = `${scaleRange.value}% of page width`;
+      invalidate();
+    });
+    [customPage, posSel].forEach((el) => el.addEventListener('change', () => invalidate()));
+
+    const zone = dropzone({
+      accept: 'application/pdf,.pdf',
+      multiple: false,
+      title: 'Choose a PDF to sign or drop it here',
+      sub: 'Signed 100% locally — your document and signature never leave your device',
+      onReject: () => { revision++; chosen = null; totalPages = 0; info.replaceChildren(); invalidate('File must be a valid PDF up to 100 MB.'); },
+      onFiles: async ([file]) => {
+        if (!file) return;
+        if (file.size > 100 * 1024 * 1024) { status.set('Choose a PDF up to 100 MB.', 'error'); return; }
+        revision++;
+        chosen = file;
+        outputName = `${String(file.name).replace(/\.pdf$/i, '')}-signed.pdf`;
+        info.replaceChildren(filePill(file, () => {
+          revision++; chosen = null; totalPages = 0; info.replaceChildren(); invalidate('PDF removed.');
+        }));
+        invalidate(`Loaded ${file.name} (${fmtBytes(file.size)}). Draw or type your signature and click Sign PDF.`);
+      },
+    });
+
+    const renderSignaturePng = async () => {
+      const isDraw = sigMode.getValue() === 'draw';
+      const c = document.createElement('canvas');
+      c.width = 640;
+      c.height = 190;
+      const ctx = c.getContext('2d');
+      if (!ctx) throw new Error('Could not initialize signature canvas.');
+      if (isDraw) {
+        if (!strokes.length) throw new Error('Draw your signature on the pad first (or switch to Type signature).');
+        ctx.drawImage(padCanvas, 0, 0);
+      } else {
+        const text = typedName.value.trim();
+        if (!text) throw new Error('Enter your name for the typed signature.');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = inkColor.value;
+        ctx.font = typedFont.value;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, c.width / 2, c.height / 2, c.width - 40);
+      }
+      const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+      if (!blob) throw new Error('Could not encode signature PNG.');
+      return { bytes: new Uint8Array(await blob.arrayBuffer()), width: c.width, height: c.height };
+    };
+
+    const run = async () => {
+      if (!chosen) { status.set('Choose a PDF file first.', 'warning'); return; }
+      const ver = revision;
+      outputBlob = null;
+      dlBtn.disabled = true;
+      status.set('Embedding signature into PDF locally…', 'info');
+      try {
+        const sig = await renderSignaturePng();
+        const bytes = await readFile(chosen, 'buffer');
+        if (ver !== revision) return;
+        const PDFLib = await loadPdfLib();
+        const doc = await PDFLib.PDFDocument.load(bytes);
+        totalPages = doc.getPageCount();
+        if (totalPages < 1) throw new Error('PDF contains no pages.');
+
+        let targetIndices = [];
+        if (pageChoice.value === 'first') targetIndices = [0];
+        else if (pageChoice.value === 'last') targetIndices = [totalPages - 1];
+        else if (pageChoice.value === 'all') targetIndices = doc.getPageIndices();
+        else {
+          const pNum = parseInt(customPage.value, 10);
+          if (!Number.isInteger(pNum) || pNum < 1 || pNum > totalPages) {
+            throw new Error(`Page number must be between 1 and ${totalPages}.`);
+          }
+          targetIndices = [pNum - 1];
+        }
+
+        const pngImg = await doc.embedPng(sig.bytes);
+        const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+        const addDate = includeDate.querySelector('input').checked;
+        const dateStamp = `Signed ${new Date().toISOString().slice(0, 10)}`;
+
+        for (const idx of targetIndices) {
+          const page = doc.getPage(idx);
+          const { width: pw, height: ph } = page.getSize();
+          const rect = computeSignatureRect(pw, ph, sig.width, sig.height, {
+            position: posSel.value,
+            scalePercent: Number(scaleRange.value) || 24,
+            margin: 36,
+          });
+          page.drawImage(pngImg, { x: rect.x, y: rect.y + (addDate ? 12 : 0), width: rect.width, height: rect.height });
+          if (addDate) {
+            page.drawText(dateStamp, {
+              x: rect.x + 4,
+              y: Math.max(14, rect.y),
+              size: 8.5,
+              font,
+              color: PDFLib.rgb(0.35, 0.37, 0.42),
+            });
+          }
+        }
+
+        const outBytes = await doc.save();
+        if (ver !== revision) return;
+        outputBlob = new Blob([outBytes], { type: 'application/pdf' });
+        dlBtn.disabled = false;
+        grid.set([
+          { label: 'Pages signed', value: `${targetIndices.length} of ${totalPages}` },
+          { label: 'Placement', value: posSel.value.replace('-', ' ') },
+          { label: 'Signed PDF size', value: fmtBytes(outBytes.byteLength), kind: 'good' },
+        ]);
+        status.set(`Signed ${targetIndices.length} page${targetIndices.length === 1 ? '' : 's'} locally ✓ Click Download signed PDF.`, 'success');
+      } catch (e) {
+        if (ver === revision) status.set(e.message || 'Could not sign this PDF. Encrypted PDFs are not supported.', 'error');
+      }
+    };
+
+    root.append(
+      zone,
+      info,
+      h('div', { style: 'margin-top:14px' }, field({ label: 'Signature method', control: sigMode })),
+      drawWrap,
+      typeWrap,
+      h('div', { class: 'field-row', style: 'margin-top:14px;align-items:end' },
+        field({ label: 'Apply to', control: pageChoice }),
+        customPageWrap,
+        field({ label: 'Position', control: posSel }),
+        field({ label: 'Signature width', control: h('div', { style: 'display:flex;align-items:center;gap:10px' }, scaleRange, scaleLabel) })),
+      h('div', { class: 'switch-row', style: 'margin:10px 0 14px' }, includeDate),
+      actionsRow(
+        btn({ label: 'Sign PDF', icon: 'check-circle', onClick: run }),
+        dlBtn
+      ),
+      grid,
+      status,
+      privacyNote('Visual signature embedding runs 100% locally in your browser. Note: this adds a visual handwritten/typed signature image, not a cryptographic PKI certificate.')
+    );
+  },
+
+  'markdown-to-pdf'(root) {
+    const SAMPLE_MD = `# Q2 Product Launch Brief
+
+Prepared for **Engineering & Design** — clean, watermark-free PDF generated directly in your browser.
+
+## Key Objectives
+
+- Ship instant, local-first document workflows with zero server uploads
+- Maintain sub-second page load performance across desktop and mobile
+- Keep PDF exports crisp with real selectable vector typography
+
+## Launch Checklist
+
+1. Finalize release notes and changelog
+2. Run automated accessibility and mobile layout checks
+3. Publish production build and verify sitemap coverage
+
+> Privacy guarantee: every character of this document is converted to PDF inside your browser tab using pdf-lib.
+
+## Release Command
+
+\`\`\`
+npm run check
+npm run build
+\`\`\`
+
+---
+
+Thank you for reviewing this brief.`;
+
+    const titleIn = input({ type: 'text', value: 'document', placeholder: 'document', 'aria-label': 'PDF file name' });
+    const pageSize = select({
+      ariaLabel: 'Page size',
+      options: [
+        { v: 'a4', t: 'A4 (210 × 297 mm)' },
+        { v: 'letter', t: 'US Letter (8.5 × 11 in)' },
+      ],
+      value: 'a4',
+    });
+    const fontSel = select({
+      ariaLabel: 'Font family',
+      options: [
+        { v: 'Helvetica', t: 'Helvetica (Sans-serif)' },
+        { v: 'TimesRoman', t: 'Times Roman (Serif)' },
+        { v: 'Courier', t: 'Courier (Monospace)' },
+      ],
+      value: 'Helvetica',
+    });
+    const fontSizeSel = select({
+      ariaLabel: 'Body font size',
+      options: [
+        { v: '10', t: '10 pt (Compact)' },
+        { v: '11', t: '11 pt (Standard)' },
+        { v: '12', t: '12 pt (Comfortable)' },
+      ],
+      value: '11',
+    });
+    const pageNums = switchChip({ label: 'Show page numbers', checked: true });
+
+    const mdArea = textarea({
+      rows: 16,
+      mono: true,
+      value: SAMPLE_MD,
+      placeholder: 'Write Markdown or plain text here…',
+      'aria-label': 'Markdown document input',
+    });
+    const paper = h('div', { class: 'mdpdf-paper', role: 'region', 'aria-label': 'Live PDF document preview' });
+    const grid = statsGrid();
+    const status = statusLine('Edit Markdown below — preview updates live. Click Download PDF to export a real multi-page vector PDF.');
+
+    const fileInput = h('input', { type: 'file', accept: '.md,.markdown,.txt,text/markdown,text/plain', style: 'display:none', 'aria-label': 'Load Markdown or text file' });
+    fileInput.addEventListener('change', async () => {
+      const f = fileInput.files?.[0];
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { status.set('File must be 2 MB or smaller.', 'error'); return; }
+      mdArea.value = await readFile(f, 'text');
+      titleIn.value = String(f.name).replace(/\.(md|markdown|txt)$/i, '') || 'document';
+      fileInput.value = '';
+      renderPreview();
+      status.set(`Loaded ${f.name} locally ✓`, 'success');
+    });
+
+    const renderPreview = () => {
+      const blocks = parseMarkdownBlocks(mdArea.value);
+      const nodes = [];
+      for (const b of blocks) {
+        if (b.type === 'h1') nodes.push(h('h1', { text: b.text }));
+        else if (b.type === 'h2') nodes.push(h('h2', { text: b.text }));
+        else if (b.type === 'h3') nodes.push(h('h3', { text: b.text }));
+        else if (b.type === 'ul') nodes.push(h('ul', {}, b.items.map((it) => h('li', { text: it }))));
+        else if (b.type === 'ol') nodes.push(h('ol', {}, b.items.map((it) => h('li', { text: it }))));
+        else if (b.type === 'quote') nodes.push(h('blockquote', { text: b.text }));
+        else if (b.type === 'code') nodes.push(h('pre', {}, h('code', { text: b.text })));
+        else if (b.type === 'hr') nodes.push(h('hr'));
+        else nodes.push(h('p', { text: b.text }));
+      }
+      paper.replaceChildren(...(nodes.length ? nodes : [h('p', { class: 'hint', text: 'Start typing Markdown on the left to preview your PDF page.' })]));
+      const words = mdArea.value.trim() ? mdArea.value.trim().split(/\s+/).length : 0;
+      grid.set([
+        { label: 'Blocks', value: String(blocks.length) },
+        { label: 'Words', value: words.toLocaleString('en-US') },
+        { label: 'Page size', value: pageSize.value === 'a4' ? 'A4' : 'Letter' },
+      ]);
+    };
+
+    const sanitizeWinAnsi = (s) => String(s || '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\u2026/g, '...')
+      .replace(/\u2022/g, '*')
+      .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
+
+    const exportPdf = async () => {
+      const blocks = parseMarkdownBlocks(mdArea.value);
+      if (!blocks.length) { status.set('Enter some Markdown or text before exporting.', 'warning'); return; }
+      status.set('Building multi-page vector PDF locally…', 'info');
+      try {
+        const PDFLib = await loadPdfLib();
+        const doc = await PDFLib.PDFDocument.create();
+        const fontMap = {
+          Helvetica: [PDFLib.StandardFonts.Helvetica, PDFLib.StandardFonts.HelveticaBold],
+          TimesRoman: [PDFLib.StandardFonts.TimesRoman, PDFLib.StandardFonts.TimesRomanBold],
+          Courier: [PDFLib.StandardFonts.Courier, PDFLib.StandardFonts.CourierBold],
+        };
+        const [regKey, boldKey] = fontMap[fontSel.value] || fontMap.Helvetica;
+        const regFont = await doc.embedFont(regKey);
+        const boldFont = await doc.embedFont(boldKey);
+        const monoFont = await doc.embedFont(PDFLib.StandardFonts.Courier);
+
+        const [pw, ph] = pageSize.value === 'letter' ? [612, 792] : [595.28, 841.89];
+        const marginX = 52;
+        const marginTop = 56;
+        const marginBottom = 54;
+        const maxWidth = pw - marginX * 2;
+        const baseSize = Number(fontSizeSel.value) || 11;
+
+        let page = doc.addPage([pw, ph]);
+        let y = ph - marginTop;
+
+        const ensureSpace = (needed) => {
+          if (y - needed < marginBottom) {
+            page = doc.addPage([pw, ph]);
+            y = ph - marginTop;
+          }
+        };
+
+        const drawWrapped = (text, { font = regFont, size = baseSize, color = PDFLib.rgb(0.12, 0.14, 0.2), indent = 0, lineGap = 1.42 } = {}) => {
+          const clean = sanitizeWinAnsi(text);
+          const avail = Math.max(80, maxWidth - indent);
+          const avgChar = Math.max(4.5, font.widthOfTextAtSize('abcdefghijklmnopqrstuvwxyz', size) / 26);
+          const maxChars = Math.max(16, Math.floor(avail / avgChar));
+          const lines = wrapPdfLines(clean, maxChars);
+          const step = size * lineGap;
+          for (const line of lines) {
+            ensureSpace(step);
+            page.drawText(line, { x: marginX + indent, y: y - size, size, font, color });
+            y -= step;
+          }
+        };
+
+        for (const b of blocks) {
+          if (b.type === 'h1') {
+            y -= 4;
+            drawWrapped(b.text, { font: boldFont, size: baseSize + 9, color: PDFLib.rgb(0.06, 0.08, 0.14), lineGap: 1.28 });
+            page.drawLine({ start: { x: marginX, y: y + 2 }, end: { x: pw - marginX, y: y + 2 }, thickness: 0.8, color: PDFLib.rgb(0.84, 0.86, 0.92) });
+            y -= 10;
+          } else if (b.type === 'h2') {
+            y -= 8;
+            drawWrapped(b.text, { font: boldFont, size: baseSize + 4.5, color: PDFLib.rgb(0.11, 0.13, 0.22), lineGap: 1.3 });
+            y -= 4;
+          } else if (b.type === 'h3') {
+            y -= 6;
+            drawWrapped(b.text, { font: boldFont, size: baseSize + 2, color: PDFLib.rgb(0.18, 0.2, 0.3), lineGap: 1.32 });
+            y -= 3;
+          } else if (b.type === 'ul') {
+            for (const it of b.items) drawWrapped(`-  ${it}`, { indent: 12, lineGap: 1.38 });
+            y -= 6;
+          } else if (b.type === 'ol') {
+            b.items.forEach((it, idx) => drawWrapped(`${idx + 1}.  ${it}`, { indent: 12, lineGap: 1.38 }));
+            y -= 6;
+          } else if (b.type === 'quote') {
+            const startY = y;
+            drawWrapped(b.text, { indent: 16, color: PDFLib.rgb(0.32, 0.36, 0.45), lineGap: 1.4 });
+            if (startY > y) {
+              page.drawLine({ start: { x: marginX + 5, y: startY - 2 }, end: { x: marginX + 5, y: y + 4 }, thickness: 2.5, color: PDFLib.rgb(0.31, 0.27, 0.9) });
+            }
+            y -= 8;
+          } else if (b.type === 'code') {
+            const codeLines = sanitizeWinAnsi(b.text).split('\n');
+            const codeSize = Math.max(8.5, baseSize - 1.5);
+            const step = codeSize * 1.4;
+            for (const ln of codeLines) {
+              ensureSpace(step + 6);
+              page.drawRectangle({ x: marginX, y: y - step, width: maxWidth, height: step + 2, color: PDFLib.rgb(0.95, 0.96, 0.98) });
+              page.drawText(ln.slice(0, 92), { x: marginX + 10, y: y - codeSize - 1, size: codeSize, font: monoFont, color: PDFLib.rgb(0.12, 0.15, 0.24) });
+              y -= step;
+            }
+            y -= 10;
+          } else if (b.type === 'hr') {
+            ensureSpace(16);
+            y -= 6;
+            page.drawLine({ start: { x: marginX, y }, end: { x: pw - marginX, y }, thickness: 0.75, color: PDFLib.rgb(0.82, 0.84, 0.89) });
+            y -= 12;
+          } else {
+            drawWrapped(b.text, { lineGap: 1.45 });
+            y -= 7;
+          }
+        }
+
+        if (pageNums.querySelector('input').checked) {
+          const allPages = doc.getPages();
+          allPages.forEach((p, idx) => {
+            const label = `Page ${idx + 1} of ${allPages.length}`;
+            const w = regFont.widthOfTextAtSize(label, 9);
+            p.drawText(label, { x: (pw - w) / 2, y: 26, size: 9, font: regFont, color: PDFLib.rgb(0.48, 0.52, 0.6) });
+          });
+        }
+
+        const pdfBytes = await doc.save();
+        const safeName = (titleIn.value.trim() || 'document').replace(/[^a-zA-Z0-9._-]+/g, '-');
+        const fname = safeName.endsWith('.pdf') ? safeName : `${safeName}.pdf`;
+        downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), fname);
+        status.set(`Exported ${fname} (${doc.getPageCount()} page${doc.getPageCount() === 1 ? '' : 's'}, ${fmtBytes(pdfBytes.byteLength)}) locally ✓`, 'success');
+      } catch (e) {
+        status.set(e.message || 'Could not generate PDF.', 'error');
+      }
+    };
+
+    mdArea.addEventListener('input', renderPreview);
+    pageSize.addEventListener('change', renderPreview);
+
+    root.append(
+      fileInput,
+      h('div', { class: 'field-row', style: 'align-items:end' },
+        field({ label: 'Output filename', control: titleIn }),
+        field({ label: 'Page size', control: pageSize }),
+        field({ label: 'Font', control: fontSel }),
+        field({ label: 'Body size', control: fontSizeSel })),
+      h('div', { class: 'switch-row', style: 'margin:4px 0 12px' }, pageNums),
+      h('div', { class: 'mdpdf-workspace' },
+        field({ label: 'Markdown / Plain text', control: mdArea }),
+        h('div', {},
+          h('span', { class: 'field-legend', text: 'Live page preview' }),
+          paper)),
+      actionsRow(
+        btn({ label: 'Download PDF', icon: 'download', onClick: exportPdf }),
+        btn({ label: 'Load .md / .txt file', variant: 'secondary', icon: 'upload', onClick: () => fileInput.click() }),
+        btn({ label: 'Clear', variant: 'ghost', icon: 'x', onClick: () => { mdArea.value = ''; renderPreview(); status.set('Cleared.', 'info'); } })
+      ),
+      grid,
+      status,
+      privacyNote('Your Markdown and text are converted into a real selectable vector PDF directly in your browser using pdf-lib — zero uploads and zero watermarks.')
+    );
+    renderPreview();
+  },
 };
 
+export function parseMarkdownBlocks(raw) {
+  const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
+  const blocks = [];
+  const stripInline = (s) => s
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/_([^_]+)_/g, '$1')
+    .trim();
+
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (!trimmed) { i++; continue; }
+    if (trimmed.startsWith('```')) {
+      i++;
+      const codeLines = [];
+      while (i < lines.length && !lines[i].trim().startsWith('```')) { codeLines.push(lines[i]); i++; }
+      if (i < lines.length) i++;
+      blocks.push({ type: 'code', text: codeLines.join('\n') });
+      continue;
+    }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) { blocks.push({ type: 'hr' }); i++; continue; }
+    const hm = /^(#{1,3})\s+(.+)$/.exec(trimmed);
+    if (hm) { blocks.push({ type: `h${hm[1].length}`, text: stripInline(hm[2]) }); i++; continue; }
+    if (/^>\s?/.test(trimmed)) {
+      const q = [];
+      while (i < lines.length && /^>\s?/.test(lines[i].trim())) { q.push(stripInline(lines[i].trim().replace(/^>\s?/, ''))); i++; }
+      blocks.push({ type: 'quote', text: q.join(' ') });
+      continue;
+    }
+    if (/^[-*+]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^[-*+]\s+/.test(lines[i].trim())) { items.push(stripInline(lines[i].trim().replace(/^[-*+]\s+/, ''))); i++; }
+      blocks.push({ type: 'ul', items });
+      continue;
+    }
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) { items.push(stripInline(lines[i].trim().replace(/^\d+\.\s+/, ''))); i++; }
+      blocks.push({ type: 'ol', items });
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|```|>\s?|[-*+]\s|\d+\.\s|-{3,}$|\*{3,}$)/.test(lines[i].trim())) {
+      para.push(stripInline(lines[i].trim()));
+      i++;
+    }
+    if (para.length) blocks.push({ type: 'p', text: para.join(' ') });
+  }
+  return blocks;
+}
+
+export function wrapPdfLines(text, maxChars = 75) {
+  const limit = Math.max(10, Math.floor(Number(maxChars) || 75));
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  if (!words.length) return [''];
+  const out = [];
+  let line = '';
+  for (const w of words) {
+    if (!line) {
+      if (w.length <= limit) line = w;
+      else {
+        for (let k = 0; k < w.length; k += limit) out.push(w.slice(k, k + limit));
+      }
+    } else if (line.length + 1 + w.length <= limit) {
+      line += ` ${w}`;
+    } else {
+      out.push(line);
+      if (w.length <= limit) line = w;
+      else {
+        for (let k = 0; k < w.length; k += limit) {
+          const seg = w.slice(k, k + limit);
+          if (k + limit < w.length) out.push(seg);
+          else line = seg;
+        }
+      }
+    }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+export function pdfCompressionStats(originalBytes, outputBytes) {
+  if (!Number.isFinite(originalBytes) || originalBytes <= 0) throw new Error('Original file size must be positive.');
+  if (!Number.isFinite(outputBytes) || outputBytes <= 0) throw new Error('Output file size must be positive.');
+  const savedBytes = originalBytes - outputBytes;
+  const savedPercent = (savedBytes / originalBytes) * 100;
+  return { originalBytes, outputBytes, savedBytes, savedPercent };
+}
+
+export function calculateInvoice({ items = [], taxPercent = 0, discountPercent = 0 }) {
+  if (!Array.isArray(items) || !items.length) throw new Error('Add at least one invoice line item.');
+  if (!Number.isFinite(taxPercent) || taxPercent < 0 || taxPercent > 100) throw new Error('Tax rate must be between 0% and 100%.');
+  if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) throw new Error('Discount rate must be between 0% and 100%.');
+  const lines = items.map((item) => {
+    const qty = Number(item.qty);
+    const unitPrice = Number(item.unitPrice);
+    if (!Number.isFinite(qty) || qty < 0) throw new Error('Item quantity cannot be negative.');
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) throw new Error('Item unit price cannot be negative.');
+    return {
+      description: String(item.description || ''),
+      qty,
+      unitPrice,
+      lineTotal: qty * unitPrice,
+    };
+  });
+  const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+  const discountAmount = subtotal * (discountPercent / 100);
+  const taxable = Math.max(0, subtotal - discountAmount);
+  const taxAmount = taxable * (taxPercent / 100);
+  const total = taxable + taxAmount;
+  return { lines, subtotal, discountAmount, taxAmount, total };
+}
+
+export function computeSignatureRect(pageW, pageH, sigW, sigH, { position = 'bottom-right', scalePercent = 24, margin = 36 } = {}) {
+  if (!Number.isFinite(pageW) || pageW <= 0 || !Number.isFinite(pageH) || pageH <= 0) throw new Error('Invalid PDF page dimensions.');
+  if (!Number.isFinite(sigW) || sigW <= 0 || !Number.isFinite(sigH) || sigH <= 0) throw new Error('Invalid signature dimensions.');
+  const pct = Math.min(60, Math.max(8, Number(scalePercent) || 24));
+  const width = Math.min(pageW - margin * 2, pageW * (pct / 100));
+  const height = width * (sigH / sigW);
+  let x = margin;
+  let y = margin;
+  if (position === 'bottom-right') { x = Math.max(margin, pageW - width - margin); y = margin; }
+  else if (position === 'bottom-left') { x = margin; y = margin; }
+  else if (position === 'bottom-center') { x = Math.max(margin, (pageW - width) / 2); y = margin; }
+  else if (position === 'top-right') { x = Math.max(margin, pageW - width - margin); y = Math.max(margin, pageH - height - margin); }
+  return { x, y, width, height };
+}
+
 export function mount(id) { mountTool(id, defs); }
-export const __test = { parseRanges, fitRect, organizePdf };
+export const __test = { parseRanges, fitRect, organizePdf, pdfCompressionStats, calculateInvoice, computeSignatureRect, parseMarkdownBlocks, wrapPdfLines };

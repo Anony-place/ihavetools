@@ -1,5 +1,5 @@
 // Static, same-origin resources only. Never cache tool inputs or uploaded files.
-const VERSION = 'iht-v4';
+const VERSION = 'iht-v8';
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const CORE = ['/', '/offline.html', '/assets/css/styles.css', '/assets/js/icons.js',

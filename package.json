@@ -5,6 +5,8 @@
   "type": "module",
   "description": "iHaveTools — free, fast, privacy-first online tools. Static, dependency-free runtime.",
   "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
     "build": "node scripts/build.mjs",
     "test": "node scripts/test-tools.mjs",
     "test:dom": "node scripts/test-dom.mjs",
@@ -12,6 +14,7 @@
     "test:sw": "node scripts/test-sw.mjs",
     "icons": "node scripts/icons.mjs",
     "og": "node scripts/og.mjs",
+    "lint": "node --check server.js && node scripts/link-check.mjs",
     "check": "node scripts/build.mjs && node scripts/test-tools.mjs && node scripts/test-dom.mjs && node scripts/test-chrome.mjs && node scripts/test-sw.mjs && node scripts/link-check.mjs",
     "test:browser": "node scripts/test-browser.mjs"
   },
@@ -24,5 +27,8 @@
     "prettier": "^3.9.10",
     "qrcode-generator": "^1.4.4",
     "sharp": "^0.35.5"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }

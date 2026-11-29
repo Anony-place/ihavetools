@@ -1387,7 +1387,7 @@ await test('registry guides are well-formed and cover the top tools', () => {
     assert.ok(Array.isArray(t.guide) && t.guide.length > 0, `${t.id} guide must be a non-empty array`);
     for (const b of t.guide) {
       assert.ok(typeof b.h === 'string' && b.h.length > 3, `${t.id} guide block needs a heading`);
-      assert.ok(b.p || (b.list && b.list.length) || b.table, `${t.id} guide block "${b.h}" needs p, list or table`);
+      assert.ok(b.p || (b.list && b.list.length) || b.table || (b.links && b.links.length), `${t.id} guide block "${b.h}" needs p, list, table or links`);
       if (b.table) {
         assert.ok(b.table.head.length > 0 && b.table.rows.length > 0, `${t.id} guide table needs head + rows`);
         for (const row of b.table.rows) assert.equal(row.length, b.table.head.length, `${t.id} guide table row width must match head`);
@@ -2512,8 +2512,8 @@ await test('merge two PDFs and split pages', async () => {
 
 console.log('\n── Batch-4 in-demand tools ──');
 await test('batch-4 catalogue remains present after expansion', () => {
-  assert.equal(registry.tools.length, 168);
-  assert.equal(registry.tools.filter((t) => t.guide).length, 146);
+  assert.equal(registry.tools.length, 185);
+  assert.equal(registry.tools.filter((t) => t.guide).length, 185);
   const inboundCount = (id) => registry.tools.filter((t) => registry.relatedTools(t, 6).some((r) => r.id === id)).length;
   for (const id of ['nps-calculator', 'epf-calculator', 'hra-calculator', 'cgpa-calculator', 'attendance-calculator', 'qr-code-scanner', 'spin-wheel', 'typing-speed-test']) {
     assert.ok(inboundCount(id) >= 3, `${id} needs at least three contextual related-tool sources, got ${inboundCount(id)}`);
@@ -2855,6 +2855,246 @@ await test('business day catalogue entry is discoverable with contextual links',
   const t=registry.getTool('business-day-calculator'); assert.ok(t?.guide?.length >= 3 && t.faqs?.length >= 3);
   assert.ok(registry.searchTools('business day calculator',20).some(x=>x.id===t.id));
   assert.ok(registry.tools.filter(x=>x.id!==t.id && registry.relatedTools(x,6).some(y=>y.id===t.id)).length >= 3);
+});
+
+console.log('\n── Global flagship tools (Mortgage, Markdown, YAML, Cron) ──');
+await test('mortgageCalc computes accurate PITI, total interest, zero-rate and rejects invalid inputs', () => {
+  const r = calc.mortgageCalc({ homePrice: 400000, downPayment: 80000, downPaymentMode: 'amount', annualRate: 6.5, years: 30, propertyTaxAnnual: 4800, insuranceAnnual: 1440, hoaMonthly: 100 });
+  assert.equal(r.loanAmount, 320000);
+  assert.equal(Math.round(r.monthlyPI * 100) / 100, 2022.62);
+  assert.equal(r.monthlyTax, 400);
+  assert.equal(r.monthlyInsurance, 120);
+  assert.equal(r.monthlyHoa, 100);
+  assert.equal(Math.round(r.monthlyTotal * 100) / 100, 2642.62);
+  assert.equal(r.yearlySchedule.length, 30);
+  assert.ok(r.yearlySchedule[29].endingBalance < 0.01);
+  const zero = calc.mortgageCalc({ homePrice: 240000, downPayment: 0, downPaymentMode: 'percent', annualRate: 0, years: 20 });
+  assert.equal(zero.monthlyPI, 1000);
+  assert.equal(zero.totalInterest, 0);
+  assert.throws(() => calc.mortgageCalc({ homePrice: 100000, downPayment: 100000, downPaymentMode: 'amount', annualRate: 5, years: 30 }), /less than/);
+  assert.throws(() => calc.mortgageCalc({ homePrice: 0, downPayment: 0, annualRate: 5, years: 30 }), /Home price/);
+});
+await test('renderMarkdown renders GFM elements and neutralizes XSS/javascript links', () => {
+  const html = dev.renderMarkdown('# Title\n\n**Bold** and *italic* and `code` and ~~del~~\n\n- [x] Done\n- [ ] Todo\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n[Safe](https://example.com) [Bad](javascript:alert(1)) <script>alert(1)</script>');
+  assert.match(html, /<h1>Title<\/h1>/);
+  assert.match(html, /<strong>Bold<\/strong>/);
+  assert.match(html, /<em>italic<\/em>/);
+  assert.match(html, /<code>code<\/code>/);
+  assert.match(html, /<del>del<\/del>/);
+  assert.match(html, /class="md-task"/);
+  assert.match(html, /<table class="data-table">/);
+  assert.match(html, /href="https:\/\/example\.com"/);
+  assert.doesNotMatch(html, /<script>/i);
+  assert.doesNotMatch(html, /href="javascript:/i);
+  const stats = dev.markdownStats('One two three\nfour five');
+  assert.equal(stats.words, 5);
+  assert.equal(stats.lines, 2);
+});
+await test('cron parser validates 5-field expressions, describes schedules and computes next runs', () => {
+  const p = dev.parseCron('*/15 9-17 * * 1-5');
+  assert.equal(p.minute.values.length, 4);
+  assert.equal(p.hour.values.length, 9);
+  assert.equal(p.dow.values.length, 5);
+  assert.match(dev.describeCron('0 9 * * 1-5'), /09:00/);
+  assert.match(dev.describeCron('@daily'), /00:00/);
+  const runs = dev.nextCronRuns('0 12 * * *', 3, new Date('2026-01-01T00:00:00Z'), 'utc');
+  assert.equal(runs.length, 3);
+  assert.equal(runs[0].toISOString(), '2026-01-01T12:00:00.000Z');
+  assert.equal(runs[1].toISOString(), '2026-01-02T12:00:00.000Z');
+  assert.throws(() => dev.parseCron('0 25 * * *'), /out of range|between/i);
+  assert.throws(() => dev.parseCron('* * *'), /5 space-separated fields/);
+});
+await test('YAML <-> JSON converter round-trips nested objects, lists, types and rejects duplicates', () => {
+  const yml = 'name: iHaveTools\nversion: 2\nactive: true\ntags:\n  - seo\n  - tools\nmeta:\n  empty: null\n';
+  const json = data.yamlToJson(yml, 2);
+  const obj = JSON.parse(json);
+  assert.deepEqual(obj, { name: 'iHaveTools', version: 2, active: true, tags: ['seo', 'tools'], meta: { empty: null } });
+  const back = data.jsonToYaml(json, 2);
+  assert.deepEqual(data.parseYaml(back), obj);
+  assert.throws(() => data.parseYaml('a: 1\na: 2\n'), /Duplicate key/);
+  assert.throws(() => data.parseYaml('\ta: 1\n'), /Tab/);
+});
+await test('global flagship tools have authored guides, FAQs, search discovery and inbound links', () => {
+  for (const id of [
+    'mortgage-calculator', 'markdown-preview', 'yaml-to-json', 'cron-expression-parser',
+    'python-playground', 'javascript-playground', 'pdf-compress', 'invoice-generator', 'salary-calculator',
+  ]) {
+    const t = registry.getTool(id);
+    assert.ok(t?.guide?.length >= 2 && t.faqs?.length >= 3, `${id} guide/faqs`);
+    assert.ok(registry.searchTools(t.name, 20).some((x) => x.id === id), `${id} search`);
+  }
+});
+await test('salaryConvert computes exact unadjusted and unpaid-holiday-adjusted compensation', () => {
+  const r = calc.salaryConvert({ amount: 50, period: 'hourly', hoursPerWeek: 40, daysPerWeek: 5, holidaysPerYear: 10, vacationDays: 10 });
+  assert.equal(r.unadjusted.annual, 104000);
+  assert.equal(r.unadjusted.weekly, 2000);
+  assert.equal(r.unadjusted.biweekly, 4000);
+  assert.ok(Math.abs(r.unadjusted.monthly - 8666.6667) < 0.01);
+  assert.equal(r.workingDaysAdjusted, 240);
+  assert.equal(r.adjusted.annual, 96000);
+  const fromAnnual = calc.salaryConvert({ amount: 104000, period: 'annual', hoursPerWeek: 40, daysPerWeek: 5 });
+  assert.equal(fromAnnual.unadjusted.hourly, 50);
+  assert.throws(() => calc.salaryConvert({ amount: 0, period: 'hourly' }), /greater than 0/);
+  assert.throws(() => calc.salaryConvert({ amount: 50, period: 'hourly', daysPerWeek: 5, holidaysPerYear: 200, vacationDays: 60 }), /fewer than total working days/);
+});
+await test('calculateInvoice computes subtotal, discount, tax and grand total accurately', () => {
+  const res = pdf.calculateInvoice({
+    items: [
+      { description: 'Design', qty: 10, unitPrice: 100 },
+      { description: 'Audit', qty: 2, unitPrice: 250 },
+    ],
+    discountPercent: 10,
+    taxPercent: 10,
+  });
+  assert.equal(res.subtotal, 1500);
+  assert.equal(res.discountAmount, 150);
+  assert.equal(res.taxAmount, 135);
+  assert.equal(res.total, 1485);
+  assert.throws(() => pdf.calculateInvoice({ items: [] }), /at least one/);
+  assert.throws(() => pdf.calculateInvoice({ items: [{ description: 'x', qty: -1, unitPrice: 10 }] }), /negative/);
+});
+await test('pdfCompressionStats computes savings and rejects non-positive sizes', () => {
+  const s = pdf.pdfCompressionStats(1000000, 400000);
+  assert.equal(s.savedBytes, 600000);
+  assert.equal(s.savedPercent, 60);
+  const bigger = pdf.pdfCompressionStats(1000, 1200);
+  assert.equal(bigger.savedBytes, -200);
+  assert.throws(() => pdf.pdfCompressionStats(0, 100), /positive/);
+});
+await test('playground helpers and templates are well-formed', () => {
+  assert.ok(dev.PYTHON_TEMPLATES.length >= 5);
+  assert.ok(dev.JS_TEMPLATES.length >= 4);
+  assert.equal(dev.formatRunTime(14.6), '15 ms');
+  assert.equal(dev.formatRunTime(2450), '2.45 s');
+});
+await test('Wave 3 SQL Formatter formats, minifies, preserves strings and catches syntax errors', () => {
+  const formatted = dev.formatSql("select id, name from users where status = 'active -- kept' and role = 'admin';", { indent: 2, keywordCase: 'upper' });
+  assert.match(formatted, /SELECT\n  id,\n  name\nFROM users\nWHERE status = 'active -- kept'\n  AND role = 'admin';/);
+  const min = dev.minifySql('SELECT id, name -- drop comment\nFROM users WHERE id = 1;');
+  assert.equal(min, 'SELECT id, name FROM users WHERE id = 1;');
+  assert.equal(dev.validateSqlSyntax("SELECT 'unterminated").valid, false);
+  assert.equal(dev.validateSqlSyntax('SELECT (1 + 2').valid, false);
+  assert.equal(dev.validateSqlSyntax('SELECT 1; SELECT 2;').statements, 2);
+});
+await test('Wave 3 PDF signature placement computes bounded rects for every corner', () => {
+  const br = pdf.computeSignatureRect(600, 800, 640, 190, { position: 'bottom-right', scalePercent: 25, margin: 36 });
+  assert.equal(br.width, 150);
+  assert.equal(br.x, 414);
+  assert.equal(br.y, 36);
+  const tr = pdf.computeSignatureRect(600, 800, 640, 190, { position: 'top-right', scalePercent: 25, margin: 36 });
+  assert.ok(tr.y > 700);
+  assert.throws(() => pdf.computeSignatureRect(0, 800, 640, 190), /Invalid PDF page/);
+});
+await test('Wave 3 SVG optimizer strips bloat, rounds coordinates and encodes CSS Data URI', () => {
+  const raw = '<?xml version="1.0"?><!-- comment --><svg xmlns="http://www.w3.org/2000/svg"><metadata>x</metadata><defs></defs><rect width="10.0000" height="20.5000"/><g></g></svg>';
+  const res = img.optimizeSvg(raw, { stripMeta: true, removeEmpty: true, precision: 2 });
+  assert.doesNotMatch(res.output, /metadata|comment|defs/);
+  assert.match(res.output, /width="10" height="20\.5"/);
+  assert.ok(res.savedBytes > 0 && res.savedPercent > 20);
+  assert.match(img.svgToDataUri(res.output), /^data:image\/svg\+xml;charset=utf-8,/);
+  assert.throws(() => img.optimizeSvg('<div>not svg</div>'), /valid <svg>/);
+});
+await test('Wave 3 Pomodoro timer clock formatter and cycle transitions are exact', () => {
+  assert.equal(dt.formatClock(1500), '25:00');
+  assert.equal(dt.formatClock(59), '00:59');
+  assert.equal(dt.formatClock(3661), '1:01:01');
+  assert.equal(dt.nextPomodoroPhase('focus', 1, 4), 'short');
+  assert.equal(dt.nextPomodoroPhase('focus', 4, 4), 'long');
+  assert.equal(dt.nextPomodoroPhase('short', 1, 4), 'focus');
+  for (const id of ['sql-formatter', 'pdf-sign', 'svg-optimizer', 'pomodoro-timer']) {
+    const t = registry.getTool(id);
+    assert.ok(t?.guide?.length >= 2 && t.faqs?.length >= 3, `${id} guide/faqs`);
+    assert.ok(registry.searchTools(t.name, 20).some((x) => x.id === id), `${id} search`);
+  }
+});
+
+console.log('\n── Wave 4 high-demand global tools ──');
+await test('Wave 4 CSS Gradient Generator builds linear, radial, and conic CSS with sorted stops', () => {
+  const lin = color.buildGradientCss({
+    type: 'linear',
+    angle: 135,
+    stops: [{ color: '#06B6D4', pos: 100 }, { color: '#4F46E5', pos: 0 }],
+  });
+  assert.equal(lin.value, 'linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%)');
+  assert.match(lin.css, /^background: #4f46e5;\nbackground: linear-gradient\(135deg/);
+  const rad = color.buildGradientCss({
+    type: 'radial',
+    radialPos: 'top left',
+    stops: [{ color: '#ff0000', pos: 0 }, { color: '#0000ff', pos: 100 }],
+  });
+  assert.equal(rad.value, 'radial-gradient(circle at top left, #ff0000 0%, #0000ff 100%)');
+  const con = color.buildGradientCss({
+    type: 'conic',
+    angle: 90,
+    radialPos: 'center',
+    stops: [{ color: '#111111', pos: 0 }, { color: '#eeeeee', pos: 100 }],
+  });
+  assert.equal(con.value, 'conic-gradient(from 90deg at center, #111111 0%, #eeeeee 100%)');
+  assert.throws(() => color.buildGradientCss({ type: 'linear', stops: [{ color: '#fff', pos: 0 }] }), /two color stops/);
+  assert.throws(() => color.buildGradientCss({ type: 'invalid', stops: [{ color: '#000', pos: 0 }, { color: '#fff', pos: 100 }] }), /linear, radial, or conic/);
+  assert.throws(() => color.buildGradientCss({ type: 'linear', angle: 400, stops: [{ color: '#000', pos: 0 }, { color: '#fff', pos: 100 }] }), /0 and 360/);
+});
+await test('Wave 4 Favicon Generator packs valid binary multi-size ICO and HTML head tags', () => {
+  const png16 = new Uint8Array([0x89, 0x50, 0x4E, 0x47, 1, 2, 3, 4]);
+  const png32 = new Uint8Array([0x89, 0x50, 0x4E, 0x47, 5, 6, 7, 8, 9, 10]);
+  const ico = img.buildIcoFromPngs([{ size: 16, png: png16 }, { size: 32, png: png32 }]);
+  const dv = new DataView(ico.buffer);
+  assert.equal(dv.getUint16(0, true), 0);
+  assert.equal(dv.getUint16(2, true), 1);
+  assert.equal(dv.getUint16(4, true), 2);
+  assert.equal(dv.getUint8(6), 16);
+  assert.equal(dv.getUint32(6 + 8, true), png16.byteLength);
+  assert.equal(dv.getUint32(6 + 12, true), 6 + 32);
+  assert.equal(dv.getUint8(22), 32);
+  assert.equal(dv.getUint32(22 + 8, true), png32.byteLength);
+  assert.equal(dv.getUint32(22 + 12, true), 6 + 32 + png16.byteLength);
+  assert.equal(ico.byteLength, 6 + 32 + png16.byteLength + png32.byteLength);
+  assert.throws(() => img.buildIcoFromPngs([]), /at least one/);
+  const html = img.buildFaviconHtml({ themeColor: '#0f172a', siteName: 'Acme "Co"' });
+  assert.match(html, /href="\/favicon\.ico"/);
+  assert.match(html, /content="#0f172a"/);
+  assert.match(html, /content="Acme Co"/);
+});
+await test('Wave 4 EXIF Remover losslessly strips JPEG APP1/COM markers while preserving JFIF and scan data', () => {
+  const soi = [0xFF, 0xD8];
+  const app0 = [0xFF, 0xE0, 0x00, 0x07, 0x4A, 0x46, 0x49, 0x46, 0x00];
+  const app1Exif = [0xFF, 0xE1, 0x00, 0x0A, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x49, 0x49];
+  const com = [0xFF, 0xFE, 0x00, 0x06, 0x74, 0x65, 0x73, 0x74];
+  const sosAndEnd = [0xFF, 0xDA, 0x00, 0x04, 0x01, 0x02, 0xAA, 0xBB, 0xFF, 0xD9];
+  const raw = new Uint8Array([...soi, ...app0, ...app1Exif, ...com, ...sosAndEnd]);
+  const res = img.stripJpegMetadata(raw);
+  assert.equal(res.removedSegments, 2);
+  assert.equal(res.removedBytes, app1Exif.length + com.length);
+  assert.deepEqual([...res.bytes], [...soi, ...app0, ...sosAndEnd]);
+  assert.throws(() => img.stripJpegMetadata(new Uint8Array([0x89, 0x50, 0x4E, 0x47])), /valid JPEG/);
+});
+await test('Wave 4 Voice Recorder helpers format duration and concatenate Float32 PCM chunks', () => {
+  assert.equal(audio.formatRecDuration(0), '00:00.0');
+  assert.equal(audio.formatRecDuration(1250), '00:01.2');
+  assert.equal(audio.formatRecDuration(65432), '01:05.4');
+  assert.equal(audio.formatRecDuration(-500), '00:00.0');
+  const merged = audio.mergeFloat32Chunks([new Float32Array([0.1, 0.2]), new Float32Array([-0.5])]);
+  assert.equal(merged.length, 3);
+  assert.ok(Math.abs(merged[0] - 0.1) < 1e-6 && Math.abs(merged[2] + 0.5) < 1e-6);
+  assert.equal(audio.mergeFloat32Chunks([]).length, 0);
+});
+await test('Wave 4 Markdown to PDF parser handles blocks, inline cleanup, and word wrapping', () => {
+  const md = '# Title **Bold**\n\nIntro with `code` and [link](https://example.com).\n\n- First\n- Second\n\n1. Step one\n2. Step two\n\n> Quoted line\n\n```\nconst x = 1;\n```\n\n---';
+  const blocks = pdf.parseMarkdownBlocks(md);
+  assert.deepEqual(blocks.map((b) => b.type), ['h1', 'p', 'ul', 'ol', 'quote', 'code', 'hr']);
+  assert.equal(blocks[0].text, 'Title Bold');
+  assert.equal(blocks[1].text, 'Intro with code and link (https://example.com).');
+  assert.deepEqual(blocks[2].items, ['First', 'Second']);
+  assert.deepEqual(blocks[3].items, ['Step one', 'Step two']);
+  assert.equal(blocks[4].text, 'Quoted line');
+  assert.equal(blocks[5].text, 'const x = 1;');
+  const wrapped = pdf.wrapPdfLines('Alpha beta gamma delta epsilon', 14);
+  assert.ok(wrapped.length >= 2 && wrapped.every((line) => line.length <= 14));
+  for (const id of ['css-gradient-generator', 'favicon-generator', 'image-exif-remover', 'voice-recorder', 'markdown-to-pdf']) {
+    const t = registry.getTool(id);
+    assert.ok(t?.guide?.length >= 2 && t.faqs?.length >= 3, `${id} guide/faqs`);
+    assert.ok(registry.searchTools(t.name, 20).some((x) => x.id === id), `${id} search`);
+  }
 });
 
 console.log('\n── Registry ↔ data consistency ──');

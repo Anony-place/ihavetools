@@ -2,7 +2,7 @@
 // iHaveTools — Date & Time tools: date-difference, date-add-calculator,
 // time-zone-converter (uses the browser's built-in IANA tz database via Intl)
 // =============================================================================
-import { h, field, input, textarea, select, switchChip, btn, actionsRow, statusLine, statsGrid, resultPanel, toast, mountTool, copyButton } from '../ui.js';
+import { h, field, input, textarea, select, switchChip, segControl, btn, actionsRow, statusLine, statsGrid, resultPanel, toast, mountTool, copyButton } from '../ui.js';
 import { DAY_MS, parseCalendarDate, localDateISO, calendarSpan, isoWeek, addMonthsUTC, dateISO } from '../calendar.js';
 export { parseCalendarDate, localDateISO, isoWeek } from '../calendar.js';
 
@@ -375,7 +375,254 @@ const defs = {
       grid, status, h('p', { class: 'hint', text: 'Now uses the source override if present, otherwise the selected source zone, and rounds down to the minute. Zone availability and rules depend on your browser.' }));
     run();
   },
+
+  'pomodoro-timer'(root) {
+    const STORAGE_KEY = 'iht-pomodoro-sessions';
+    const baseTitle = document.title;
+    let phase = 'focus';
+    let completedFocus = 0;
+    let running = false;
+    let remainingSec = 25 * 60;
+    let totalSec = 25 * 60;
+    let endEpoch = 0;
+    let tickId = null;
+
+    const readLog = () => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(raw) ? raw.slice(0, 20) : [];
+      } catch { return []; }
+    };
+    const writeLog = (entries) => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.slice(0, 20))); } catch { /* private mode */ }
+    };
+    let sessions = readLog();
+
+    const focusMins = input({ type: 'number', min: '1', max: '120', step: '1', value: '25', 'aria-label': 'Focus minutes' });
+    const shortMins = input({ type: 'number', min: '1', max: '60', step: '1', value: '5', 'aria-label': 'Short break minutes' });
+    const longMins = input({ type: 'number', min: '1', max: '90', step: '1', value: '15', 'aria-label': 'Long break minutes' });
+    const taskInput = input({ type: 'text', placeholder: 'What are you focusing on right now? (optional)', 'aria-label': 'Current focus task' });
+    const chimeSwitch = switchChip({ label: 'Play gentle chime when timer finishes', checked: true });
+
+    const durationFor = (p) => {
+      const m = p === 'focus' ? Number(focusMins.value) : p === 'short' ? Number(shortMins.value) : Number(longMins.value);
+      return Math.max(1, Math.min(180, Number.isFinite(m) ? Math.round(m) : 25)) * 60;
+    };
+
+    const phaseCtrl = segControl({
+      ariaLabel: 'Timer mode',
+      options: [
+        { v: 'focus', t: 'Focus' },
+        { v: 'short', t: 'Short break' },
+        { v: 'long', t: 'Long break' },
+      ],
+      value: 'focus',
+      onChange: (val) => switchPhase(val),
+    });
+
+    const phaseLabel = h('span', { class: 'pomo-phase-label', text: 'Focus session' });
+    const clockEl = h('div', { class: 'pomo-clock', role: 'timer', 'aria-live': 'off', text: '25:00' });
+    const barFill = h('div', { class: 'pomo-bar-fill' });
+    const barWrap = h('div', { class: 'pomo-bar' }, barFill);
+    const grid = statsGrid();
+    const logList = h('ul', { class: 'pomo-log' });
+    const status = statusLine('Press Start (or Spacebar) to begin a distraction-free focus block. Timer stays accurate even if you switch tabs.');
+
+    const playChime = () => {
+      if (!chimeSwitch.querySelector('input').checked) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, now + idx * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.22 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.22 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.22);
+          osc.stop(now + idx * 0.22 + 0.6);
+        });
+      } catch { /* audio blocked */ }
+    };
+
+    const renderStatsAndLog = () => {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const todaySessions = sessions.filter((s) => s.date === todayKey);
+      const todayMins = todaySessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
+      grid.set([
+        { label: 'Focus blocks today', value: String(todaySessions.length), kind: todaySessions.length > 0 ? 'good' : '' },
+        { label: 'Focused minutes today', value: `${todayMins} min` },
+        { label: 'Current cycle', value: `${(completedFocus % 4) + 1} / 4` },
+      ]);
+      if (!sessions.length) {
+        logList.replaceChildren(h('li', { class: 'pomo-log-empty', text: 'Completed focus sessions appear here (saved only in your browser).' }));
+      } else {
+        logList.replaceChildren(...sessions.slice(0, 8).map((s) =>
+          h('li', { class: 'pomo-log-item' },
+            h('span', { class: 'pomo-log-task', text: s.task || 'Focus session' }),
+            h('span', { class: 'pomo-log-meta', text: `${s.minutes}m · ${s.time}` }))));
+      }
+    };
+
+    const syncDisplay = () => {
+      const text = formatClock(remainingSec);
+      clockEl.textContent = text;
+      const pct = totalSec > 0 ? Math.min(100, Math.max(0, ((totalSec - remainingSec) / totalSec) * 100)) : 0;
+      barFill.style.width = `${pct.toFixed(1)}%`;
+      const name = phase === 'focus' ? 'Focus' : phase === 'short' ? 'Short break' : 'Long break';
+      phaseLabel.textContent = `${name} session`;
+      document.title = running ? `${text} — ${name} | iHaveTools` : baseTitle;
+    };
+
+    const stopTick = () => {
+      if (tickId) { clearInterval(tickId); tickId = null; }
+      running = false;
+      startBtn.textContent = 'Start';
+      document.title = baseTitle;
+    };
+
+    const finishPhase = () => {
+      stopTick();
+      playChime();
+      if (phase === 'focus') {
+        completedFocus++;
+        const mins = Math.round(totalSec / 60);
+        const now = new Date();
+        sessions = [{
+          date: now.toISOString().slice(0, 10),
+          time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          minutes: mins,
+          task: taskInput.value.trim() || 'Deep focus session',
+        }, ...sessions].slice(0, 20);
+        writeLog(sessions);
+        renderStatsAndLog();
+      }
+      const next = nextPomodoroPhase(phase, completedFocus, 4);
+      switchPhase(next, false);
+      status.set(
+        next === 'focus' ? 'Break finished — ready for your next focus block!' : `Focus block complete ✓ Time for a ${next === 'long' ? 'long' : 'short'} break.`,
+        'success'
+      );
+    };
+
+    const switchPhase = (nextPhase, announce = true) => {
+      stopTick();
+      phase = nextPhase;
+      phaseCtrl.setValue?.(nextPhase);
+      totalSec = durationFor(nextPhase);
+      remainingSec = totalSec;
+      syncDisplay();
+      if (announce) status.set(`Switched to ${nextPhase === 'focus' ? 'Focus' : nextPhase === 'short' ? 'Short break' : 'Long break'} (${Math.round(totalSec / 60)} min).`, 'info');
+    };
+
+    const toggleRun = () => {
+      if (running) {
+        remainingSec = Math.max(0, Math.ceil((endEpoch - Date.now()) / 1000));
+        stopTick();
+        syncDisplay();
+        status.set('Timer paused.', 'info');
+        return;
+      }
+      if (remainingSec <= 0) {
+        totalSec = durationFor(phase);
+        remainingSec = totalSec;
+      }
+      running = true;
+      endEpoch = Date.now() + remainingSec * 1000;
+      startBtn.textContent = 'Pause';
+      syncDisplay();
+      status.set(phase === 'focus' ? 'Focus timer running… stay in the zone.' : 'Break timer running… step away and recharge.', 'info');
+      tickId = setInterval(() => {
+        const left = Math.max(0, Math.ceil((endEpoch - Date.now()) / 1000));
+        remainingSec = left;
+        syncDisplay();
+        if (left <= 0) finishPhase();
+      }, 250);
+    };
+
+    const resetTimer = () => {
+      stopTick();
+      totalSec = durationFor(phase);
+      remainingSec = totalSec;
+      syncDisplay();
+      status.set('Timer reset.', 'info');
+    };
+
+    const startBtn = btn({ label: 'Start', icon: 'play', onClick: toggleRun });
+    const resetBtn = btn({ label: 'Reset', variant: 'secondary', icon: 'refresh', onClick: resetTimer });
+    const skipBtn = btn({
+      label: 'Next phase',
+      variant: 'ghost',
+      icon: 'arrow-right',
+      onClick: () => switchPhase(nextPomodoroPhase(phase, phase === 'focus' ? completedFocus + 1 : completedFocus, 4)),
+    });
+    const clearLogBtn = btn({
+      label: 'Clear history',
+      variant: 'ghost',
+      small: true,
+      onClick: () => { sessions = []; writeLog([]); renderStatsAndLog(); status.set('Session history cleared.', 'info'); },
+    });
+
+    [focusMins, shortMins, longMins].forEach((el) => el.addEventListener('change', () => {
+      if (!running) resetTimer();
+    }));
+
+    const onKey = (e) => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
+      if (e.code === 'Space') { e.preventDefault(); toggleRun(); }
+      else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); resetTimer(); }
+    };
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('pagehide', () => { stopTick(); document.removeEventListener('keydown', onKey); }, { once: true });
+
+    const stage = h('div', { class: 'pomo-stage' },
+      phaseCtrl,
+      phaseLabel,
+      clockEl,
+      barWrap,
+      actionsRow(startBtn, resetBtn, skipBtn));
+
+    root.append(
+      stage,
+      h('div', { style: 'margin-top:16px' }, field({ label: 'Current task (optional)', control: taskInput })),
+      h('div', { class: 'field-row' },
+        field({ label: 'Focus (min)', control: focusMins }),
+        field({ label: 'Short break (min)', control: shortMins }),
+        field({ label: 'Long break (min)', control: longMins })),
+      h('div', { class: 'switch-row', style: 'margin-bottom:14px' }, chimeSwitch),
+      grid,
+      h('div', { class: 'pomo-log-head' },
+        h('span', { class: 'field-legend', text: 'Recent focus log (local browser only)' }),
+        clearLogBtn),
+      logList,
+      status
+    );
+    syncDisplay();
+    renderStatsAndLog();
+  },
 };
 
+export function formatClock(totalSeconds) {
+  const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  const mm = String(mins).padStart(2, '0');
+  const ss = String(secs).padStart(2, '0');
+  return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+export function nextPomodoroPhase(currentPhase, completedFocusCount = 0, longBreakInterval = 4) {
+  if (currentPhase !== 'focus') return 'focus';
+  const interval = Math.max(1, Number(longBreakInterval) || 4);
+  return completedFocusCount > 0 && completedFocusCount % interval === 0 ? 'long' : 'short';
+}
+
 export function mount(id) { mountTool(id, defs); }
-export const __test = { dateDiff, dateAdd, convertTimeZone, zoneOffset, TIME_ZONES, wallTimeAt, countBusinessDays, addBusinessDays, parseCalendarDate, localDateISO };
+export const __test = { dateDiff, dateAdd, convertTimeZone, zoneOffset, TIME_ZONES, wallTimeAt, countBusinessDays, addBusinessDays, parseCalendarDate, localDateISO, formatClock, nextPomodoroPhase };

@@ -346,6 +346,24 @@ test('sitemap/robots/manifest not blocked by noindex; 404 is noindex', () => {
   const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
   assert.ok(!/noindex/.test(home));
 });
+test('100% of tools have authored guides and custom FAQs, and all category hubs have FAQPage schema', () => {
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  for (const t of tools) {
+    assert.ok(Array.isArray(t.guide) && t.guide.length > 0, `${t.id} missing authored guide`);
+    assert.ok(Array.isArray(t.faqs) && t.faqs.length >= 2, `${t.id} missing custom FAQs`);
+  }
+  for (const c of categories) {
+    const html = readFileSync(join(ROOT, 'categories', c.id, 'index.html'), 'utf8');
+    assert.ok(c.hubIntro && html.includes(esc(c.hubIntro)), `category ${c.id} missing hubIntro`);
+    const faqSchema = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+      .map(m => JSON.parse(m[1]))
+      .find(x => x['@type'] === 'FAQPage');
+    assert.ok(faqSchema?.mainEntity?.length >= 2, `category ${c.id} missing FAQPage schema`);
+    for (const item of faqSchema.mainEntity) {
+      assert.ok(html.includes(`<summary>${esc(item.name)}</summary><p class="faq-a">${esc(item.acceptedAnswer.text)}</p>`), `category ${c.id} FAQ schema mismatch`);
+    }
+  }
+});
 
 console.log(`\n══════════════════════════════════`);
 console.log(`Link & integrity checks: ${passed} passed, ${failed} failed`);

@@ -1968,13 +1968,13 @@ await domTest('crop coordinates validate boundaries and aspect changes are synch
   global.Image=class {constructor(){this.naturalWidth=80;this.naturalHeight=40;} set src(v){queueMicrotask(()=>this.onload());}};
   URL.createObjectURL=()=> 'blob:test';URL.revokeObjectURL=()=>{};canvas.getContext=()=>({drawImage(){},fillRect(){},clearRect(){},strokeRect(){}});canvas.toBlob=(cb,mime)=>cb(new Blob(['png'],{type:mime}));
   try {const app=await loadToolPage('image-cropper','image');const e=new window.Event('drop',{bubbles:true,cancelable:true});Object.defineProperty(e,'dataTransfer',{value:{files:[new File([new Uint8Array([255,216,255,217])],'x.jpg')]}});app.querySelector('.dropzone').dispatchEvent(e); await new Promise(r=>setTimeout(r,40));
-    const inputs=app.querySelectorAll('input[type=number]');assert.deepEqual([...inputs].map(v=>v.value),['0','0','80','40','','','90','']);
+    const inputs=app.querySelectorAll('input[type=number]');assert.deepEqual([...inputs].map(v=>v.value),['0','0','80','40','90']);
     click(btnByLabel(app,'1:1'));assert.equal(inputs[2].value,'40');assert.equal(inputs[3].value,'40'); click(btnByLabel(app,'Crop')); await new Promise(r=>setTimeout(r,20));assert.ok(app.querySelector('.img-preview'));
     click(btnByLabel(app,'Center selection')); assert.equal(app.querySelector('.img-preview'),null);
     assert.deepEqual([...inputs].slice(0,4).map(v=>v.value),['20','0','40','40']);
     click(btnByLabel(app,'Free')); click(btnByLabel(app,'Center selection')); assert.deepEqual([...inputs].slice(0,4).map(v=>v.value),['0','0','80','40']);
     click(btnByLabel(app,'1:1')); click(btnByLabel(app,'Center selection'));
-    const format=app.querySelector('select'), quality=inputs[6];assert.equal(quality.disabled,true);format.value='jpeg';fire(format,'change');assert.equal(quality.disabled,false);assert.equal(app.querySelector('.img-preview'),null);quality.value='101';click(btnByLabel(app,'Crop'));assert.match(statusText(document),/Quality must/);quality.value='90';click(btnByLabel(app,'Crop'));await new Promise(r=>setTimeout(r,20));assert.match(app.textContent,/Download 40 × 40 JPEG/);
+    const format=app.querySelector('select'), quality=inputs[4];assert.equal(quality.disabled,true);format.value='jpeg';fire(format,'change');assert.equal(quality.disabled,false);assert.equal(app.querySelector('.img-preview'),null);quality.value='101';click(btnByLabel(app,'Crop'));assert.match(statusText(document),/Quality must/);quality.value='90';click(btnByLabel(app,'Crop'));await new Promise(r=>setTimeout(r,20));assert.match(app.textContent,/Download 40 × 40 JPEG/);
     click(btnByLabel(app,'Select full image'));assert.equal(inputs[2].value,'80');assert.equal(app.querySelector('.img-preview'),null);click(btnByLabel(app,'9:16'));assert.equal(inputs[2].value,'23');assert.equal(inputs[3].value,'40');
     inputs[0].value='70';fire(inputs[0],'input');assert.equal(app.querySelector('.img-preview'),null);click(btnByLabel(app,'Crop'));assert.match(statusText(document),/within the image/);
     inputs[0].value='0'; inputs[2].value='1'; inputs[3].value='1'; fire(inputs[2],'input'); click(btnByLabel(app,'Crop'));await new Promise(r=>setTimeout(r,20));assert.match(statusText(document),/Cropped to 1 × 1/);
@@ -2612,6 +2612,51 @@ await domTest('JSON tree search shows matching ancestors and restores expansion'
  const tree=app.querySelector('.json-tree'), details=tree.querySelectorAll('details'), search=tree.querySelector('input[type=search]');assert.equal(details[1].open,false);
  search.value='9007199254740993';fire(search,'input');assert.equal(details[1].open,true);assert.equal(tree.querySelectorAll('.json-tree-value[hidden]').length,1);assert.match(tree.textContent,/1 matching item/);
  search.value='missing';fire(search,'input');assert.match(tree.textContent,/0 matching items/);search.value='';fire(search,'input');assert.equal(details[1].open,false);assert.equal(tree.querySelectorAll('[hidden]').length,0);
+});
+
+await domTest('mortgage-calculator: calculates PITI breakdown, updates live and clears on invalid input', async () => {
+  const app = await loadToolPage('mortgage-calculator', 'calculators');
+  click(btnByLabel(app, 'Calculate mortgage'));
+  assert.match(app.textContent, /Est\. monthly total/);
+  assert.match(app.textContent, /\$336,000/);
+  assert.match(app.textContent, /Year-by-year amortization schedule/);
+  const nums = app.querySelectorAll('input[type=number]');
+  nums[0].value = '500000'; fire(nums[0], 'input');
+  assert.match(app.textContent, /\$400,000/);
+  nums[0].value = '0'; fire(nums[0], 'input');
+  assert.doesNotMatch(app.textContent, /Year-by-year amortization schedule/);
+  assert.match(statusText(document), /Home price/);
+});
+await domTest('markdown-preview: renders live markdown, strips script tags and toggles HTML source', async () => {
+  const app = await loadToolPage('markdown-preview', 'developer');
+  const ta = app.querySelector('textarea');
+  ta.value = '# Hello World\n\n**Safe** <script>alert(1)</script>';
+  fire(ta, 'input');
+  const preview = app.querySelector('.md-preview-box');
+  assert.match(preview.innerHTML, /<h1>Hello World<\/h1>/);
+  assert.equal(preview.querySelectorAll('script').length, 0);
+  click(btnByLabel(app, 'HTML Source'));
+  assert.match(app.querySelector('.md-html-src').textContent, /<h1>Hello World<\/h1>/);
+});
+await domTest('yaml-to-json: converts both directions and clears stale output on edit', async () => {
+  const app = await loadToolPage('yaml-to-json', 'data');
+  const ta = app.querySelector('textarea');
+  ta.value = 'title: Demo\ncount: 3\n';
+  fire(ta, 'input');
+  click(btnByLabel(app, 'YAML → JSON'));
+  assert.match(resultText(document), /"title": "Demo"/);
+  click(btnByLabel(app, 'Swap'));
+  click(btnByLabel(app, 'JSON → YAML'));
+  assert.match(resultText(document), /title: Demo/);
+});
+await domTest('cron-expression-parser: parses schedule, applies presets and switches to UTC', async () => {
+  const app = await loadToolPage('cron-expression-parser', 'developer');
+  assert.match(app.querySelector('.cron-summary-text').textContent, /Every 15 minutes during hours 9-17/);
+  assert.equal(app.querySelectorAll('tbody tr').length, 10);
+  click(btnByLabel(app, 'Daily 9:00 AM'));
+  assert.match(app.querySelector('.cron-summary-text').textContent, /09:00/);
+  click(btnByLabel(app, 'UTC'));
+  assert.match(app.textContent, /UTC/);
 });
 
 /* ═════════════════ summary ═════════════════ */
