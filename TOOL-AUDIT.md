@@ -23,6 +23,13 @@ matrix was available.
   Automatic download failure offers an explicit open-image fallback, and copy
   failures no longer claim success. Image hosting receives the video ID and IP.
   Live CDN/CORS behavior and video-specific availability can vary.
+- Accuracy audit (2026-12, BATCH-21 slice): the old-regime income tax calculation
+  lacked Section 87A marginal relief just above ₹5,00,000 taxable, producing a
+  ~₹13,000 cliff (₹5,00,001 showed ₹13,000 instead of ₹1.04). Fixed and covered by
+  regression tests. Checked against reference values with no defects found: compound,
+  SIP, PPF, FD, RD, CAGR, EMI, savings goal, SWP, inflation, HRA and the new-regime
+  rebate/relief. Still unverified: NPS, EPF, mortgage, salary conversion, gratuity
+  ₹20 lakh cap and non-Section-87A old-regime surcharge edge cases.
 - The income tax tool explicitly labels its supported historical FY 2025–26
   (AY 2026–27) and says it does not model Tax Year 2026–27. Equal tax outputs
   no longer incorrectly favor a regime. This does not certify tax calculations

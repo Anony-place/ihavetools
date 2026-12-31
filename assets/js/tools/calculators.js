@@ -437,6 +437,8 @@ export function incomeTaxIndia({ grossSalary = 0, otherIncome = 0, deductionsOld
   let taxOld = o.tax;
   const rebateOld = taxableOld <= 500000 ? Math.min(taxOld, 12500) : 0;
   taxOld -= rebateOld;
+  // Section 87A marginal relief: just above ₹5L, tax cannot exceed the income above ₹5L.
+  if (taxableOld > 500000) taxOld = Math.min(taxOld, taxableOld - 500000);
   const surOld = taxWithSurcharge(taxableOld, oldSlabs, 'old').surcharge;
   const cessOld = (taxOld + surOld) * 0.04;
   const totalOld = taxOld + surOld + cessOld;
