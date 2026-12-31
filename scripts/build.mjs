@@ -168,6 +168,37 @@ ${headerHtml(bodyClass === 'page-home', bodyClass !== 'page-home' && bodyClass !
 <main id="main">
 ${content}
 </main>
+<aside class="ad-band" aria-label="Advertisement">
+  <p class="ad-label">Advertisement</p>
+  <div class="ad-desktop">
+    <script>
+      atOptions = {
+        'key' : '8a49e8a293494f686a7dcc89c204d681',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/8a49e8a293494f686a7dcc89c204d681"></script>
+  </div>
+  <div class="ad-mobile">
+    <script>
+      atOptions = {
+        'key' : 'df402d27428cac33b09998c271faff60',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/df402d27428cac33b09998c271faff60"></script>
+  </div>
+  <div class="ad-native">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e9342f519295ddf0b0b822795064750c"></script>
+    <div id="container-e9342f519295ddf0b0b822795064750c"></div>
+  </div>
+</aside>
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
