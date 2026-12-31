@@ -22,15 +22,20 @@ const caches = {
   async match(req) { for (const name of stores.keys()) { const hit = await (await this.open(name)).match(req); if (hit) return hit; } },
 };
 const listeners = {};
+const importedScripts = [];
 let online = true;
 let status = 200;
 let lastFetchOptions;
 const self = { location: { origin }, clients: { claim: async () => {} }, skipWaiting: async () => {}, addEventListener: (name, cb) => { listeners[name] = cb; } };
-vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), { self, caches, URL, Request, Response, fetch: async (req, options) => {
+vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), { self, caches, URL, Request, Response, importScripts: (...urls) => importedScripts.push(...urls), fetch: async (req, options) => {
   lastFetchOptions = options;
   if (!online) throw Error('offline');
   return new Response(`network:${req.url}`, { status });
 } });
+assert.equal(self.options.domain, '5gvci.com');
+assert.equal(self.options.zoneId, 12609700);
+assert.equal(self.lary, '');
+assert.deepEqual(importedScripts, ['https://5gvci.com/act/files/service-worker.min.js?r=sw']);
 async function lifecycle(name) { let promise; listeners[name]({ waitUntil(p) { promise = p; } }); await promise; }
 async function request(path, mode = 'navigate', method = 'GET') {
   let promise;
@@ -65,5 +70,5 @@ assert.equal(await request('https://other.example/file', 'cors'), undefined);
 assert.equal(await request('/tools/example/', 'navigate', 'POST'), undefined);
 online = true;
 for (let i = 0; i < 110; i++) await request(`/tools/item-${i}/`);
-assert.equal(stores.get('iht-v8-pages').size, 100);
+assert.equal(stores.get('iht-v9-pages').size, 100);
 console.log('Service worker tests: lifecycle, privacy, offline, errors and cache limit passed');
