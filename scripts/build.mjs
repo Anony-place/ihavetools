@@ -128,6 +128,7 @@ function layout({ bodyClass, title, description, canonical, jsonLd = [], content
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
+<script data-cfasync="false" src="https://abscloud.org/1/b049168e64bd2f3fc70045fb660ba233"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="MsDOM6JlqwnItZo1uJAFNYWAEkaDQPOJvzyfIIE9Vbg">
 <title>${esc(title)}</title>
@@ -197,6 +198,9 @@ ${content}
   <div class="ad-native">
     <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e9342f519295ddf0b0b822795064750c"></script>
     <div id="container-e9342f519295ddf0b0b822795064750c"></div>
+  </div>
+  <div class="ad-social">
+    <script data-cfasync="false" src="https://bauval.org/14/68310b8d60f0fc4da7337688f7e2addd"></script>
   </div>
 </aside>
 <footer class="site-footer">
