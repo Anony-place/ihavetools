@@ -918,6 +918,16 @@ await test('income tax: marginal relief just above ₹12L (new regime)', () => {
   // slab tax would be 61500; capped at excess over ₹12L = 10000, +4% cess
   assert.ok(Math.abs(r.newRegime.total - 10400) < 0.01, `got ${r.newRegime.total}`);
 });
+await test('income tax: old regime 87A marginal relief just above ₹5L', () => {
+  // taxable ₹5,00,001 → slab tax 12,500.05 would be capped to the ₹1 above ₹5L, +4% cess = ₹1.04
+  const just = calc.incomeTaxIndia({ grossSalary: 550001 });
+  assert.ok(Math.abs(just.oldRegime.total - 1.04) < 0.01, `got ${just.oldRegime.total}`);
+  // ₹5,00,100 → ₹100 excess, +4% cess = ₹104
+  const next = calc.incomeTaxIndia({ grossSalary: 550100 });
+  assert.ok(Math.abs(next.oldRegime.total - 104) < 0.01, `got ${next.oldRegime.total}`);
+  // exactly ₹5L still gets the full rebate → zero tax
+  assert.equal(calc.incomeTaxIndia({ grossSalary: 550000 }).oldRegime.total, 0);
+});
 await test('income tax: old regime ₹10L taxable, below-60', () => {
   const r = calc.incomeTaxIndia({ grossSalary: 1050000, deductionsOld: 0 }); // taxable 10,00,000 after ₹50k std
   // 2.5–5L@5%=12500, 5–10L@20%=100000 → 112500 + 4% cess = 117000
