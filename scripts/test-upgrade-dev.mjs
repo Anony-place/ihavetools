@@ -102,7 +102,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--single-process','--no-zygote','--disable-dev-shm-usage']});
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage',...(process.env.CHROMIUM_SINGLE_PROCESS==='1'?['--single-process','--no-zygote']:[])]});
   const context=await browser.newContext({serviceWorkers:'block',acceptDownloads:true,viewport:{width:390,height:844}});
   const page=await context.newPage();
   page.setDefaultTimeout(7000);
@@ -133,6 +133,8 @@ try{
   await pCode.fill('x=input("Input: ")\nprint(x[::-1])');
   await app.getByLabel('Pre-supplied input (optional)').fill('abc');
   await button('Run Python').click();
+  // Wait for this run's unique output; the previous run's status may remain visible briefly.
+  await pOut.getByText(/Input: cba/).waitFor({timeout:90000});
   await app.getByText(/Program finished in/).waitFor();
   assert.match(await pOut.textContent(),/Input: cba/);
   checks.add('python-playground'); console.log('✓ python-playground: real local CPython output, Unicode, interactive multiple prompts, pre-supplied stdin.');
