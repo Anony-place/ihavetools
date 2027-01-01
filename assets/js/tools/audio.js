@@ -611,7 +611,10 @@ const defs = {
     let wavBlob = null;
     let rawBlob = null;
     let objectUrl = null;
-    let sampleRate = 44100;
+    let revision = 0;
+    let pending = false;
+    let recordedMime = 'audio/wav';
+    const maxRecordMs = 5 * 60 * 1000;
 
     const dot = h('span', { class: 'rec-dot', 'aria-hidden': 'true' });
     const stateLabel = h('span', { text: 'Ready to record' });
@@ -620,7 +623,7 @@ const defs = {
     const waveCtx = waveCanvas.getContext?.('2d');
     const playbackWrap = h('div', { class: 'rec-playback' });
     const grid = statsGrid();
-    const status = statusLine('Click Start recording to capture audio from your microphone locally. Nothing is ever uploaded.');
+    const status = statusLine('Click Start recording to capture up to five minutes of microphone audio locally. Nothing is uploaded.');
 
     const startBtn = btn({ label: 'Start recording', icon: 'play', onClick: () => startRecording() });
     const pauseBtn = btn({ label: 'Pause', variant: 'secondary', onClick: () => togglePause(), disabled: true });
@@ -632,7 +635,10 @@ const defs = {
       disabled: true,
       onClick: () => {
         if (!wavBlob) { status.set('Record and stop first to export WAV.', 'warning'); return; }
-        downloadBlob(wavBlob, `voice-recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.wav`);
+        const type=recordedMime.split(';')[0].toLowerCase();
+        const ext=type==='audio/wav'?'wav':type.includes('webm')?'webm':type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':null;
+        if(!ext){status.set('This browser returned an unknown recording format. WAV export is unavailable.','error');return;}
+        if(!downloadBlob(wavBlob,`voice-recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') }.${ext}`)) status.set('Could not start the recording download.','error');
       },
     });
     const clearBtn = btn({ label: 'Clear', variant: 'ghost', icon: 'x', onClick: () => resetAll() });
@@ -676,9 +682,11 @@ const defs = {
     };
 
     const resetAll = () => {
+      revision++; pending=false;
       if (recording && mediaRecorder && mediaRecorder.state !== 'inactive') {
         try { mediaRecorder.stop(); } catch { /* ignore */ }
       }
+      mediaRecorder=null; rawChunks=[]; recordedMime='audio/wav';
       cleanupHardware();
       recording = false;
       paused = false;
@@ -696,24 +704,27 @@ const defs = {
       pauseBtn.textContent = 'Pause';
       stopBtn.disabled = true;
       dlWavBtn.disabled = true;
+      dlWavBtn.textContent='Download WAV';
       drawIdleWave();
       status.set('Cleared. Click Start recording whenever you are ready.', 'info');
     };
 
     const startRecording = async () => {
-      if (recording) return;
+      if (recording || pending) return;
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
         status.set('This browser does not support microphone recording (requires HTTPS and MediaRecorder).', 'error');
         return;
       }
       resetAll();
+      const token=revision; pending=true; startBtn.disabled=true;
       status.set('Requesting microphone permission…', 'info');
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        const granted = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        if(token!==revision){granted.getTracks().forEach(t=>t.stop());return;}
+        stream=granted;
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) {
           audioCtx = new Ctx();
-          sampleRate = audioCtx.sampleRate || 44100;
           const src = audioCtx.createMediaStreamSource(stream);
           analyser = audioCtx.createAnalyser();
           analyser.fftSize = 1024;
@@ -724,30 +735,37 @@ const defs = {
           ? 'audio/webm;codecs=opus'
           : MediaRecorder.isTypeSupported?.('audio/mp4') ? 'audio/mp4' : '';
         mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) rawChunks.push(e.data); };
-        mediaRecorder.onstop = async () => {
+        const recorder=mediaRecorder;
+        recorder.ondataavailable = e => { if(token===revision && e.data?.size>0)rawChunks.push(e.data); };
+        recorder.onerror = () => { if(token===revision){resetAll();status.set('Microphone recording failed. Please try again.','error');} };
+        recorder.onstop = async () => {
+          if(token!==revision)return;
+          pending=true; startBtn.disabled=true;
           const captured = rawChunks.slice();
           const finalElapsed = elapsedMs;
           cleanupHardware();
           recording = false;
           paused = false;
           dot.classList.remove('is-live');
-          startBtn.disabled = false;
           pauseBtn.disabled = true;
           stopBtn.disabled = true;
-          if (!captured.length) { status.set('No audio captured.', 'warning'); return; }
-          rawBlob = new Blob(captured, { type: mediaRecorder.mimeType || 'audio/webm' });
+          if (!captured.length) { pending=false;startBtn.disabled=false;stateLabel.textContent='Ready to record';status.set('No audio captured.', 'warning'); return; }
+          const nativeData = new Blob(captured, { type: recorder.mimeType || captured[0].type || 'application/octet-stream' });
+          rawBlob=nativeData;
           status.set('Encoding 16-bit PCM WAV locally…', 'info');
           try {
             const Ctx2 = window.AudioContext || window.webkitAudioContext;
             const decCtx = new Ctx2();
             try {
-              const ab = await rawBlob.arrayBuffer();
+              const ab = await nativeData.arrayBuffer();
               const decoded = await new Promise((res, rej) => decCtx.decodeAudioData(ab, res, rej));
+              if(token!==revision)return;
+              if(decoded.length*decoded.numberOfChannels>30000000)throw new Error('Recording too large for WAV export.');
               const chans = [];
               for (let c = 0; c < decoded.numberOfChannels; c++) chans.push(decoded.getChannelData(c));
               const wavBuf = encodeWav(chans, decoded.sampleRate);
               wavBlob = new Blob([wavBuf], { type: 'audio/wav' });
+              recordedMime='audio/wav'; dlWavBtn.textContent='Download WAV';
               objectUrl = URL.createObjectURL(wavBlob);
               const player = h('audio', { controls: true, src: objectUrl, style: 'width:100%' });
               playbackWrap.replaceChildren(player);
@@ -762,17 +780,19 @@ const defs = {
               status.set(`Recorded ${formatRecDuration(finalElapsed)} and encoded uncompressed WAV locally ✓`, 'success');
             } finally { decCtx.close().catch(() => {}); }
           } catch {
-            // Fallback to original MediaRecorder container if browser cannot decode its own blob
-            wavBlob = rawBlob;
-            objectUrl = URL.createObjectURL(rawBlob);
+            if(token!==revision)return;
+            // Never masquerade a compressed native container as PCM WAV.
+            wavBlob = nativeData; recordedMime=nativeData.type;
+            objectUrl = URL.createObjectURL(nativeData);
             playbackWrap.replaceChildren(h('audio', { controls: true, src: objectUrl, style: 'width:100%' }));
+            dlWavBtn.textContent='Download native recording';
             dlWavBtn.disabled = false;
             stateLabel.textContent = 'Recording ready';
-            status.set(`Recording saved (${fmtBytes(rawBlob.size)}). Your browser returned native container audio.`, 'success');
-          }
+            status.set(`WAV encoding unavailable. Download the actual native recording (${recordedMime || 'unknown format'}, ${fmtBytes(nativeData.size)}).`, 'warning');
+          } finally {if(token===revision){pending=false;startBtn.disabled=false;}}
         };
-        mediaRecorder.start(250);
-        recording = true;
+        recorder.start(250);
+        pending=false; recording = true;
         paused = false;
         elapsedMs = 0;
         lastTick = Date.now();
@@ -788,9 +808,11 @@ const defs = {
           elapsedMs += now - lastTick;
           lastTick = now;
           clock.textContent = formatRecDuration(elapsedMs);
+          if(elapsedMs>=maxRecordMs)stopRecording();
         }, 100);
         drawLiveWave();
       } catch (e) {
+        if(token!==revision)return; pending=false; startBtn.disabled=false;
         cleanupHardware();
         status.set(e.name === 'NotAllowedError'
           ? 'Microphone access was blocked. Allow microphone permission in your browser bar and try again.'
@@ -802,6 +824,7 @@ const defs = {
       if (!recording || !mediaRecorder) return;
       if (!paused) {
         if (mediaRecorder.state === 'recording') mediaRecorder.pause();
+        elapsedMs += Math.max(0,Date.now()-lastTick);
         paused = true;
         dot.classList.remove('is-live');
         stateLabel.textContent = 'Paused';
@@ -820,10 +843,14 @@ const defs = {
 
     const stopRecording = () => {
       if (!recording || !mediaRecorder) return;
-      if (mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      if (mediaRecorder.state !== 'inactive') {
+        if(!paused)elapsedMs+=Math.max(0,Date.now()-lastTick);
+        recording=false; pending=true; pauseBtn.disabled=true; stopBtn.disabled=true;
+        mediaRecorder.stop();
+      }
     };
 
-    window.addEventListener('pagehide', cleanupHardware);
+    window.addEventListener('pagehide', resetAll, {once:true});
 
     root.append(
       h('div', { class: 'rec-stage' },

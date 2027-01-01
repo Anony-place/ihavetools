@@ -147,7 +147,7 @@
 - [PPF Calculator](https://i-have-tools.vercel.app/tools/ppf-calculator/): Estimate PPF balance with annual or monthly deposits and an assumed rate.
 - [FD Calculator](https://i-have-tools.vercel.app/tools/fd-calculator/): Fixed deposit maturity and interest with quarterly compounding.
 - [Image to PDF](https://i-have-tools.vercel.app/tools/image-to-pdf/): Turn JPG, PNG or WebP images into one PDF — in your browser.
-- [Income Tax Calculator](https://i-have-tools.vercel.app/tools/income-tax-calculator/): India income tax for FY 2025-26 — old vs new regime compared instantly.
+- [Income Tax Calculator](https://i-have-tools.vercel.app/tools/income-tax-calculator/): India income tax estimates for TY 2026–27 and FY 2025–26, comparing both regimes.
 - [JPG to PNG Converter](https://i-have-tools.vercel.app/tools/jpg-to-png/): Convert JPG/JPEG images to PNG locally in your browser.
 - [PNG to JPG Converter](https://i-have-tools.vercel.app/tools/png-to-jpg/): Convert PNG images to JPG, with a background colour for transparency.
 - [WebP to PNG Converter](https://i-have-tools.vercel.app/tools/webp-to-png/): Convert WebP images to widely-compatible PNGs, locally and free.
@@ -204,7 +204,7 @@
 - [CSS Gradient Generator](https://i-have-tools.vercel.app/tools/css-gradient-generator/): Design linear, radial & conic CSS gradients with presets, live preview and PNG wallpaper export.
 - [Favicon & App Icon Generator](https://i-have-tools.vercel.app/tools/favicon-generator/): Create favicon.ico, Apple Touch & Android PNG icons plus HTML tags — all locally.
 - [Image EXIF & Metadata Remover](https://i-have-tools.vercel.app/tools/image-exif-remover/): Strip GPS location, camera EXIF, XMP and IPTC metadata from photos locally.
-- [Online Voice Recorder (WAV)](https://i-have-tools.vercel.app/tools/voice-recorder/): Record microphone audio with live waveform and download uncompressed WAV locally.
+- [Online Voice Recorder (WAV)](https://i-have-tools.vercel.app/tools/voice-recorder/): Record microphone audio with live waveform and download WAV or the supported native recording format.
 - [Markdown & Text to PDF](https://i-have-tools.vercel.app/tools/markdown-to-pdf/): Convert Markdown or plain text into clean, watermark-free multi-page PDFs locally.
 
 ## About this site

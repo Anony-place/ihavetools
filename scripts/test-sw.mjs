@@ -32,10 +32,7 @@ vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), {
   if (!online) throw Error('offline');
   return new Response(`network:${req.url}`, { status });
 } });
-assert.equal(self.options.domain, '5gvci.com');
-assert.equal(self.options.zoneId, 12609700);
-assert.equal(self.lary, '');
-assert.deepEqual(importedScripts, ['https://5gvci.com/act/files/service-worker.min.js?r=sw']);
+assert.deepEqual(importedScripts, [], 'root service worker must not import external code');
 async function lifecycle(name) { let promise; listeners[name]({ waitUntil(p) { promise = p; } }); await promise; }
 async function request(path, mode = 'navigate', method = 'GET') {
   let promise;
@@ -50,9 +47,11 @@ await caches.open('iht-v4-pages');
 await caches.open('iht-v5-pages');
 await caches.open('iht-v6-pages');
 await caches.open('iht-v7-pages');
+await caches.open('iht-v9-pages');
+await caches.open('iht-v10-pages');
 await lifecycle('install');
 await lifecycle('activate');
-assert.ok(stores.has('unrelated-app')); assert.ok(!stores.has('iht-v2')); assert.ok(!stores.has('iht-v3-pages')); assert.ok(!stores.has('iht-v4-pages')); assert.ok(!stores.has('iht-v5-pages')); assert.ok(!stores.has('iht-v6-pages')); assert.ok(!stores.has('iht-v7-pages'));
+assert.ok(stores.has('unrelated-app')); assert.ok(!stores.has('iht-v2')); assert.ok(!stores.has('iht-v3-pages')); assert.ok(!stores.has('iht-v4-pages')); assert.ok(!stores.has('iht-v5-pages')); assert.ok(!stores.has('iht-v6-pages')); assert.ok(!stores.has('iht-v7-pages')); assert.ok(!stores.has('iht-v9-pages')); assert.ok(!stores.has('iht-v10-pages'));
 assert.match(await (await request('/tools/example/')).text(), /network:/);
 assert.equal(lastFetchOptions.cache, 'no-cache', 'navigations must revalidate the HTTP cache');
 assert.match(await (await request('/tools/example/?secret=private')).text(), /network:/);
@@ -70,5 +69,5 @@ assert.equal(await request('https://other.example/file', 'cors'), undefined);
 assert.equal(await request('/tools/example/', 'navigate', 'POST'), undefined);
 online = true;
 for (let i = 0; i < 110; i++) await request(`/tools/item-${i}/`);
-assert.equal(stores.get('iht-v9-pages').size, 100);
+assert.equal(stores.get('iht-v11-pages').size, 100);
 console.log('Service worker tests: lifecycle, privacy, offline, errors and cache limit passed');

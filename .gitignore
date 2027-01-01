@@ -5,3 +5,6 @@ node_modules/
 
 # Local Search Console exports may contain private site data
 traffic-exports/
+
+# Generated allowlisted production output
+dist/

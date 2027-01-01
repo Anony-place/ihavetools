@@ -23,15 +23,8 @@ matrix was available.
   Automatic download failure offers an explicit open-image fallback, and copy
   failures no longer claim success. Image hosting receives the video ID and IP.
   Live CDN/CORS behavior and video-specific availability can vary.
-- Accuracy audit (2026-12, BATCH-21 slice): the old-regime income tax calculation
-  lacked Section 87A marginal relief just above ₹5,00,000 taxable, producing a
-  ~₹13,000 cliff (₹5,00,001 showed ₹13,000 instead of ₹1.04). Fixed and covered by
-  regression tests. Checked against reference values with no defects found: compound,
-  SIP, PPF, FD, RD, CAGR, EMI, savings goal, SWP, inflation, HRA and the new-regime
-  rebate/relief. Still unverified: NPS, EPF, mortgage, salary conversion, gratuity
-  ₹20 lakh cap and non-Section-87A old-regime surcharge edge cases.
-- The income tax tool explicitly labels its supported historical FY 2025–26
-  (AY 2026–27) and says it does not model Tax Year 2026–27. Equal tax outputs
+- Correction (2027-01-01): the former old-regime Section 87A marginal-relief claim was incorrect. For FY 2025–26 ordinary resident income, the old-regime rebate ends above ₹5 lakh taxable income; the Section 87A marginal relief applies to the new regime threshold. See https://wm.incometaxindia.gov.in/w/section-87a-24. The corrected calculator now additionally offers TY 2026–27 under the 2025 Act (as amended in 2026); see the current numerical audit for sources and limits.
+- Before this upgrade the income tax tool explicitly labeled its historical FY 2025–26 (AY 2026–27) scope. The current major upgrade now supports the explicitly labeled TY 2026–27 option. Equal tax outputs
   no longer incorrectly favor a regime. This does not certify tax calculations
   or replace professional advice; authoritative context:
   https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act-faq

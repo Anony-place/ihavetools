@@ -12,6 +12,7 @@ export function rollDice({ dice = 2, sides = 6, rng }) {
 }
 
 export function randomNumbers({ min, max, count, unique = false, sort = 'none', pad = 0, rng }) {
+  if (!['none', 'asc', 'desc'].includes(sort)) throw new Error('Choose a supported sort order.');
   if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max)) throw new Error('Minimum and maximum must be safe whole numbers.');
   if (!Number.isInteger(count) || count < 1 || count > 1000) throw new Error('Choose between 1 and 1000 numbers.');
   if (min > max) throw new Error('Minimum must be less than or equal to maximum.');
@@ -154,6 +155,8 @@ const defs = {
     const colors = ['#6366f1', '#06b6d4', '#22c55e', '#eab308', '#f97316', '#ec4899', '#8b5cf6', '#14b8a6', '#3b82f6', '#ef4444', '#84cc16', '#f59e0b'];
     let rotation = 0;
     let spinning = false;
+    let spinTimer = null;
+    window.addEventListener('pagehide', () => { if (spinTimer !== null) clearTimeout(spinTimer); });
     let lastWinner = '';
     const history = [];
     const removeWinnerBtn = btn({ label: 'Remove winner', variant: 'secondary', icon: 'x', onClick: () => {
@@ -217,15 +220,17 @@ const defs = {
       render(rotation);
       const group = svgHost.querySelector('[data-wheel-group]');
       const raf = globalThis.requestAnimationFrame || ((fn) => setTimeout(fn, 0));
+      const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       raf(() => {
         if (group) {
-          group.style.transition = 'transform 4.2s cubic-bezier(0.12, 0.8, 0.08, 1)';
+          group.style.transition = reduceMotion ? 'none' : 'transform 4.2s cubic-bezier(0.12, 0.8, 0.08, 1)';
           group.style.transform = `rotate(${finalRotation}deg)`;
         }
       });
       rotation = finalRotation;
       status.set('Wheel spinning…', 'warning');
-      setTimeout(() => {
+      spinTimer = setTimeout(() => {
+        spinTimer = null;
         spinning = false; entriesBox.disabled = false;
         [spinBtn, shuffleBtn, sortBtn].forEach(b => { b.disabled = false; });
         lastWinner = entries[winnerIndex];
@@ -238,7 +243,7 @@ const defs = {
         removeWinnerBtn.disabled = entries.length <= 2;
         paintHistory();
         status.set(`${lastWinner} wins. Spin again or remove the winner for an elimination draw.`, 'success');
-      }, 4350);
+      }, reduceMotion ? 0 : 4350);
     };
     const clearWinner = () => { lastWinner = ''; winnerBox.style.display = 'none'; removeWinnerBtn.disabled = true; };
     entriesBox.addEventListener('input', () => { if (!spinning) { clearWinner(); render(); status.set('Entries changed. Spin again.', 'info'); } });
@@ -247,7 +252,7 @@ const defs = {
     const sortBtn = btn({ label: 'Sort A–Z', variant: 'secondary', icon: 'table', onClick: () => { if (spinning) return; try { entriesBox.value = parseWheelEntries(entriesBox.value).sort((a, b) => a.localeCompare(b)).join('\n'); clearWinner(); render(); status.set('Entries sorted. Spin again.', 'info'); } catch (e) { clearWinner(); status.set(e.message, 'error'); } } });
     root.append(
       field({ label: 'Names or options (one per line, up to 100)', control: entriesBox }),
-      h('p', { class: 'hint', text: 'Each line is a separate entry. Duplicate names receive multiple chances; long labels are shortened on the wheel.' }),
+      h('p', { class: 'hint', text: 'Example entries are prefilled; replace them with your own choices. Each line is one entry. Duplicate names get multiple chances; long labels are shortened on the wheel.' }),
       actionsRow(spinBtn, shuffleBtn, sortBtn, removeWinnerBtn),
       wheelHost, winnerBox, status, historyBox,
       privacyNote('Names stay in this tab. Nothing is saved or sent to a server, so the same list will not follow you to another device.'));
@@ -267,6 +272,7 @@ const defs = {
     let target = TYPING_TEXTS[passageIndex];
     let startedAt = null;
     let timer = null;
+    window.addEventListener('pagehide', () => { if (timer !== null) clearInterval(timer); });
     let finished = false;
     let lastAccepted = '';
     const secondsAllowed = () => Number(duration.getValue());
@@ -292,7 +298,7 @@ const defs = {
         return h('span', { style, text: ch });
       }));
     };
-    const paint = (atSeconds = elapsed()) => {
+    const paint = (atSeconds = elapsed(), repaintText = true) => {
       const r = typingStats(target, typed.value, Math.max(0.001, atSeconds));
       grid.set([
         { label: 'Time left', value: `${Math.max(0, Math.ceil(secondsAllowed() - atSeconds))}s` },
@@ -302,7 +308,7 @@ const defs = {
         { label: 'Correct characters', value: String(r.correct) },
         { label: 'Progress', value: `${r.progressPct.toFixed(0)}%` },
       ]);
-      renderTarget();
+      if (repaintText) renderTarget();
       return r;
     };
     const finish = (reason) => {
@@ -314,7 +320,7 @@ const defs = {
       const r = paint(reason === 'time' ? secondsAllowed() : elapsed());
       status.set(`${reason === 'time' ? 'Time is up.' : 'Text complete.'} Final score: ${Math.round(r.netWpm)} net WPM, ${Math.round(r.grossWpm)} gross WPM and ${r.accuracy.toFixed(1)}% accuracy.`, 'success');
     };
-    const tick = () => { if (elapsed() >= secondsAllowed()) finish('time'); else paint(); };
+    const tick = () => { if (elapsed() >= secondsAllowed()) finish('time'); else paint(elapsed(), false); };
     typed.addEventListener('input', () => {
       if (finished) return;
       if (startedAt !== null && elapsed() >= secondsAllowed()) { typed.value = lastAccepted; finish('time'); return; }
@@ -396,7 +402,7 @@ defs['dice-roller'] = (root) => {
     h('div', { class: 'field-row', style: 'align-items:end' },
       field({ label: 'Number of dice (1–12)', control: dice }),
       field({ label: 'Dice type', control: sides }),
-      field({ label: ' ', control: btn({ label: 'Roll', icon: 'refresh', onClick: roll }) })),
+      h('div', { class: 'field' }, btn({ label: 'Roll', icon: 'refresh', onClick: roll }))),
     grid, status, h('br'), out);
   roll();
 };

@@ -31,7 +31,7 @@ function applyTheme(theme) {
 export function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem('iht-theme'); } catch { /* ignore */ }
-  const initial = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const initial = saved || (globalThis.matchMedia?.('(prefers-color-scheme: dark)')?.matches ? 'dark' : 'light');
   applyTheme(initial);
   $$('.theme-toggle').forEach((b) => b.addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -225,7 +225,7 @@ function setupSearch() {
     if (e.key === '/' && !typing && !document.querySelector('.cmdk-backdrop:not([hidden])')) {
       if (document.activeElement !== input) {
         e.preventDefault();
-        if (launch && matchMedia('(max-width: 900px)').matches) { box.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true'); }
+        if (launch && globalThis.matchMedia?.('(max-width: 900px)')?.matches) { box.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true'); }
         input.focus();
         input.select();
       }
@@ -643,13 +643,13 @@ function initDirectoryFilter() {
   let activeCat = 'all';
 
   const apply = () => {
-    const q = (input?.value || '').trim().toLowerCase();
+    const terms = normalizeSearch(input?.value || '').split(' ').filter(Boolean);
     let visible = 0;
     for (const li of items) {
       const cats = (li.dataset.cats || '').split(/\s+/);
-      const name = li.dataset.name || '';
+      const name = normalizeSearch(li.dataset.name || '');
       const catOk = activeCat === 'all' || cats.includes(activeCat);
-      const textOk = !q || name.includes(q);
+      const textOk = terms.every(term => name.includes(term));
       const show = catOk && textOk;
       li.hidden = !show;
       if (show) visible++;

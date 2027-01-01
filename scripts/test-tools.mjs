@@ -918,13 +918,13 @@ await test('income tax: marginal relief just above ₹12L (new regime)', () => {
   // slab tax would be 61500; capped at excess over ₹12L = 10000, +4% cess
   assert.ok(Math.abs(r.newRegime.total - 10400) < 0.01, `got ${r.newRegime.total}`);
 });
-await test('income tax: old regime 87A marginal relief just above ₹5L', () => {
-  // taxable ₹5,00,001 → slab tax 12,500.05 would be capped to the ₹1 above ₹5L, +4% cess = ₹1.04
+await test('income tax: old-regime Section 87A rebate ends above ₹5L; no marginal relief at that threshold', () => {
+  // taxable ₹5,00,001 → slab tax 12,500.20 plus 4% cess = ₹13,000.208
   const just = calc.incomeTaxIndia({ grossSalary: 550001 });
-  assert.ok(Math.abs(just.oldRegime.total - 1.04) < 0.01, `got ${just.oldRegime.total}`);
-  // ₹5,00,100 → ₹100 excess, +4% cess = ₹104
+  assert.ok(Math.abs(just.oldRegime.total - 13000.208) < 0.01, `got ${just.oldRegime.total}`);
+  // ₹5,00,100 → slab tax ₹12,520 plus 4% cess = ₹13,020.80
   const next = calc.incomeTaxIndia({ grossSalary: 550100 });
-  assert.ok(Math.abs(next.oldRegime.total - 104) < 0.01, `got ${next.oldRegime.total}`);
+  assert.ok(Math.abs(next.oldRegime.total - 13020.8) < 0.01, `got ${next.oldRegime.total}`);
   // exactly ₹5L still gets the full rebate → zero tax
   assert.equal(calc.incomeTaxIndia({ grossSalary: 550000 }).oldRegime.total, 0);
 });
@@ -1744,11 +1744,11 @@ await test('date difference weekend and holiday counting', () => {
   }
 });
 await test('date add month-end clamping', () => {
-  assert.equal(dt.dateAdd('2024-01-31', 1, 'months', 'add').toISOString().slice(0, 10), '2024-02-29'); // leap
-  assert.equal(dt.dateAdd('2023-01-31', 1, 'months', 'add').toISOString().slice(0, 10), '2023-02-28');
-  assert.equal(dt.dateAdd('2024-02-29', 1, 'years', 'add').toISOString().slice(0, 10), '2025-02-28');
-  assert.equal(dt.dateAdd('2024-01-01', 7, 'days', 'add').toISOString().slice(0, 10), '2024-01-08');
-  assert.equal(dt.dateAdd('2024-01-08', 7, 'days', 'sub').toISOString().slice(0, 10), '2024-01-01');
+  assert.equal(dt.dateAddISO('2024-01-31', 1, 'months', 'add'), '2024-02-29'); // leap
+  assert.equal(dt.dateAddISO('2023-01-31', 1, 'months', 'add'), '2023-02-28');
+  assert.equal(dt.dateAddISO('2024-02-29', 1, 'years', 'add'), '2025-02-28');
+  assert.equal(dt.dateAddISO('2024-01-01', 7, 'days', 'add'), '2024-01-08');
+  assert.equal(dt.dateAddISO('2024-01-08', 7, 'days', 'sub'), '2024-01-01');
 });
 await test('time zone options enumerate browser support with common fallback', async () => {
  assert.ok(dt.TIME_ZONES.includes('UTC')); assert.ok(dt.TIME_ZONES.includes('America/New_York'));

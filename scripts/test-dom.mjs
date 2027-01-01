@@ -236,8 +236,8 @@ await domTest('timestamp-converter: converts and detects ms', async () => {
 });
 await domTest('regex-tester: live matches table', async () => {
   const app = await loadToolPage('regex-tester', 'developer');
-  await new Promise((r) => setTimeout(r, 300));
-  assert.match(statusText(document), /match(es)? found/);
+  for (let i = 0; i < 100 && !/match(?:es)? found/.test(statusText(document)); i++) await new Promise(r => setTimeout(r, 50));
+  assert.match(statusText(document), /match(?:es)? found/);
   // without the g flag only the first match is reported (standard regex semantics)
   assert.match(statusText(document), /1 match found/);
   const inputs = app.querySelectorAll('input');
@@ -249,7 +249,7 @@ await domTest('regex-tester: live matches table', async () => {
   const ta = app.querySelector('textarea');
   ta.value = 'rooms 101, 202 and 303 are open';
   fire(ta, 'input');
-  await new Promise((r) => setTimeout(r, 300));
+  for (let i = 0; i < 100 && !/3 matches found/.test(statusText(document)); i++) await new Promise(r => setTimeout(r, 50));
   assert.match(statusText(document), /3 matches found/);
   assert.equal(app.querySelectorAll('mark').length, 3);
 });
@@ -604,7 +604,7 @@ await domTest('batch-4 NPS, EPF and HRA shared links auto-compute', async () => 
   let app = await loadToolPage('nps-calculator', 'calculators', '?age=30&retire=31&monthly=1000&corpus=0&rate=0&step=0&annuity=40&annuityRate=12');
   assert.match(app.textContent, /12,000\.00/, 'zero-return NPS corpus should equal 12 monthly contributions');
   assert.match(app.textContent, /₹48\.00/, '40% annuity at 12% should show ₹48/month pension on a ₹12,000 corpus');
-  app = await loadToolPage('epf-calculator', 'calculators', '?basic=50000&age=30&retire=31&balance=0&growth=0&rate=0');
+  app = await loadToolPage('epf-calculator', 'calculators', '?basic=50000&age=30&retire=31&balance=0&growth=0&rate=0&epsCap=1250');
   assert.match(app.textContent, /129,000\.00/, 'EPF should add ₹10,750/month after the EPS diversion');
   assert.match(app.textContent, /15,000\.00/, 'one year of capped EPS diversion should be explicit');
   app = await loadToolPage('hra-calculator', 'calculators', '?basic=50000&hra=20000&rent=20000&city=metro');
@@ -660,7 +660,7 @@ await domTest('rd, cagr and gratuity calculators mount and compute correct value
   inputs[0].value = '50000'; inputs[1].value = '20'; inputs[2].value = '0';
   click(btnByLabel(app, 'Calculate gratuity'));
   assert.match(app.textContent, /576,923/, 'gratuity for ₹50,000 × 20 years is ₹5,76,923');
-  assert.match(app.textContent, /Eligible/);
+  assert.match(app.textContent, /General five-year service threshold/);
 });
 await domTest('shared download cleans up anchor and object URL when click throws', async () => {
  const ui=await import('../assets/js/ui.js'), create=URL.createObjectURL, revoke=URL.revokeObjectURL, clickAnchor=window.HTMLAnchorElement.prototype.click; let revoked='';
@@ -694,14 +694,14 @@ await domTest('PPF projects timing and clears stale results', async () => {
   inputs[0].value='200000'; fire(inputs[0],'input'); click(btnByLabel(app,'Calculate PPF')); assert.match(app.textContent,/illustrative only/);
 });
 await domTest('income tax labels historical year and equal regimes correctly', async () => {
- const app=await loadToolPage('income-tax-calculator','calculators'); assert.match(app.textContent,/does not model Tax Year 2026/);
+ const app=await loadToolPage('income-tax-calculator','calculators'); assert.match(app.textContent,/TY 2026–27/);
  const nums=app.querySelectorAll('input[type=number]'); nums[0].value='400000';nums[1].value='1';nums[2].value='0';click(btnByLabel(app,'Calculate tax'));assert.match(app.textContent,/Neither \(tie\)/);
 });
 
 await domTest('income tax: edits clear stale estimates and show limitations', async () => {
   const app = await loadToolPage('income-tax-calculator', 'calculators');
   assert.match(app.textContent, /eligib(le|ility)/i);
-  click(btnByLabel(app, 'Calculate tax (FY 2025-26)'));
+  click(btnByLabel(app, 'Calculate tax'));
   assert.match(app.textContent, /New regime tax/);
   const salary = app.querySelector('input[type=number]'); salary.value = '2000000'; fire(salary, 'input');
   assert.doesNotMatch(app.textContent, /New regime tax|New regime — FY 2025-26 slabs/);
@@ -722,7 +722,7 @@ await domTest('income-tax-calculator: compares both regimes', async () => {
   nums[0].value = '1275000'; nums[1].value = '0'; nums[2].value = '150000';
   click(btnByLabel(app, 'Calculate tax'));
   assert.match(app.textContent, /New regime tax/);
-  assert.match(app.textContent, /rebate u\/s 87A/);
+  assert.match(app.textContent, /rebate u\/s (87A|156)/);
   assert.match(app.textContent, /regime/);
 });
 await domTest('bmi-calculator: metric healthy category', async () => {
@@ -736,6 +736,7 @@ await domTest('age-calculator: exact age grid', async () => {
   const app = await loadToolPage('age-calculator', 'calculators');
   const dob = app.querySelector('input[type=date]');
   dob.value = '2000-01-01';
+  app.querySelectorAll('input[type=date]')[1].value = '2026-01-01';
   fire(dob, 'input');
   click(btnByLabel(app, 'Calculate age'));
   assert.match(app.textContent, /26y/);
@@ -2212,10 +2213,10 @@ await domTest('regex worker times out, cancels stale work and preserves zero-wid
   const app=await loadToolPage('regex-tester','developer'); const pattern=app.querySelector('input[type=text]'), text=app.querySelector('textarea');
   pattern.value='(?=a)'; text.value='aba'; fire(pattern,'input'); fire(text,'input');
   app.querySelector('.switch input').checked=true; fire(app.querySelector('.switch input'),'change');
-  await new Promise(r=>setTimeout(r,450)); assert.equal(app.querySelector('.result-body pre').textContent,'aba'); assert.equal(app.querySelectorAll('mark').length,2);
+  for(let i=0;i<100&&app.querySelectorAll('mark').length!==2;i++) await new Promise(r=>setTimeout(r,50)); assert.equal(app.querySelector('.result-body pre').textContent,'aba'); assert.equal(app.querySelectorAll('mark').length,2);
   pattern.value='(a+)+$'; text.value='a'.repeat(35)+'!'; fire(pattern,'input'); fire(text,'input'); assert.equal(app.querySelectorAll('mark').length,0);
-  await new Promise(r=>setTimeout(r,1450)); assert.match(statusText(document),/timed out/i);
-  pattern.value='(?<letter>b)'; text.value='abc'; fire(pattern,'input'); fire(text,'input'); await new Promise(r=>setTimeout(r,450)); assert.match(app.textContent,/letter="b"/);
+  for(let i=0;i<100&&!/timed out/i.test(statusText(document));i++) await new Promise(r=>setTimeout(r,50)); assert.match(statusText(document),/timed out/i);
+  pattern.value='(?<letter>b)'; text.value='abc'; fire(pattern,'input'); fire(text,'input'); for(let i=0;i<100&&!/letter="b"/.test(app.textContent);i++) await new Promise(r=>setTimeout(r,50)); assert.match(app.textContent,/letter="b"/);
 });
 await domTest('regex ignores late worker responses after edits', async () => {
  const previous=global.Worker, jobs=[];

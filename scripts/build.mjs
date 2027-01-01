@@ -124,11 +124,19 @@ function layout({ bodyClass, title, description, canonical, jsonLd = [], content
   const ld = jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
   const preloads = [...new Set([`${ROOT_PREFIX}assets/js/site.js`, `${ROOT_PREFIX}assets/js/icons.js`, ...modulePreloads])]
     .map((href) => `<link rel="modulepreload" href="${href}">`).join('\n');
+  // Keep advertising away from tool input and third-party code away from the top-level origin.
+  // Banner frames preserve the existing ad placements on discovery pages without access to the parent DOM/storage.
+  const adFrame = (key, width, height) => {
+    const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>body{margin:0;text-align:center}</style></head><body><script>var atOptions=${JSON.stringify({ key, format: 'iframe', height, width, params: {} })};<\/script><script src="https://bauval.org/22/${key}"><\/script></body></html>`;
+    return `<iframe title="Advertisement" width="${width}" height="${height}" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" srcdoc="${esc(doc)}"></iframe>`;
+  };
+  const nativeAdDoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>body{margin:0}</style></head><body><script async src="https://bauval.org/21/e9342f519295ddf0b0b822795064750c"></script><div id="container-e9342f519295ddf0b0b822795064750c"></div></body></html>';
+  const nativeAd = `<iframe class="native-ad-frame" title="Sponsored content" width="960" height="260" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" srcdoc="${esc(nativeAdDoc)}"></iframe>`;
+  const adBand = bodyClass === 'page-home' || bodyClass === 'page-category' ? `<aside class="ad-band" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-desktop">${adFrame('8a49e8a293494f686a7dcc89c204d681', 728, 90)}</div><div class="ad-mobile">${adFrame('df402d27428cac33b09998c271faff60', 320, 50)}</div><div class="ad-native">${nativeAd}</div></aside>` : '';
   const page = `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<script data-cfasync="false" src="https://abscloud.org/1/b049168e64bd2f3fc70045fb660ba233"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="MsDOM6JlqwnItZo1uJAFNYWAEkaDQPOJvzyfIIE9Vbg">
 <title>${esc(title)}</title>
@@ -156,9 +164,6 @@ function layout({ bodyClass, title, description, canonical, jsonLd = [], content
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${pageUrl(ogImage)}">
 ${THEME_INIT}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="${ROOT_PREFIX}assets/css/styles.css">
 ${preloads}
 ${ld}
@@ -169,40 +174,7 @@ ${headerHtml(bodyClass === 'page-home', bodyClass !== 'page-home' && bodyClass !
 <main id="main">
 ${content}
 </main>
-<aside class="ad-band" aria-label="Advertisement">
-  <p class="ad-label">Advertisement</p>
-  <div class="ad-desktop">
-    <script>
-      atOptions = {
-        'key' : '8a49e8a293494f686a7dcc89c204d681',
-        'format' : 'iframe',
-        'height' : 90,
-        'width' : 728,
-        'params' : {}
-      };
-    </script>
-    <script data-cfasync="false" src="https://bauval.org/22/8a49e8a293494f686a7dcc89c204d681"></script>
-  </div>
-  <div class="ad-mobile">
-    <script>
-      atOptions = {
-        'key' : 'df402d27428cac33b09998c271faff60',
-        'format' : 'iframe',
-        'height' : 50,
-        'width' : 320,
-        'params' : {}
-      };
-    </script>
-    <script data-cfasync="false" src="https://bauval.org/22/df402d27428cac33b09998c271faff60"></script>
-  </div>
-  <div class="ad-native">
-    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e9342f519295ddf0b0b822795064750c"></script>
-    <div id="container-e9342f519295ddf0b0b822795064750c"></div>
-  </div>
-  <div class="ad-social">
-    <script data-cfasync="false" src="https://bauval.org/14/68310b8d60f0fc4da7337688f7e2addd"></script>
-  </div>
-</aside>
+${adBand}
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
@@ -210,8 +182,8 @@ ${content}
         <a class="brand" href="${ROOT_PREFIX}">${brandMark('brand-mark')}iHaveTools</a>
         <p>${esc(site.tagline)} ${tools.length} tools. No sign-up. Most processing happens in your browser; see our Privacy Policy for exceptions.</p>
       </div>
-      <div><h3>Popular tools</h3><ul>${tools.slice().sort((a, b) => b.popularity - a.popularity).slice(0, 6).map((t) => `<li><a href="${ROOT_PREFIX}tools/${t.id}/">${esc(t.name)}</a></li>`).join('')}</ul></div>
-      <div><h3>Top categories</h3><ul>${categories.slice(0, 6).map((c) => `<li><a href="${ROOT_PREFIX}categories/${c.id}/">${esc(c.name)}</a></li>`).join('')}</ul></div>
+      <div><h3>Recommended tools</h3><ul>${tools.slice().sort((a, b) => b.popularity - a.popularity).slice(0, 6).map((t) => `<li><a href="${ROOT_PREFIX}tools/${t.id}/">${esc(t.name)}</a></li>`).join('')}</ul></div>
+      <div><h3>Categories</h3><ul>${categories.slice(0, 6).map((c) => `<li><a href="${ROOT_PREFIX}categories/${c.id}/">${esc(c.name)}</a></li>`).join('')}</ul></div>
       <div><h3>More categories</h3><ul>${categories.slice(6).map((c) => `<li><a href="${ROOT_PREFIX}categories/${c.id}/">${esc(c.name)}</a></li>`).join('')}</ul></div>
     </div>
     <div class="footer-bottom">
@@ -267,7 +239,7 @@ function buildHome() {
 <section class="hero">
   <div class="container">
     <h1>Free Online Tools for Everyday Work</h1>
-    <p class="lede">Find the right tool for your next task. ${tools.length} free tools, ready in your browser.</p>
+    <p class="lede">Finish everyday tasks without installing software. Search ${tools.length} free tools for documents, images, calculations and more.</p>
     <div class="search-box" role="search">
       <span class="search-glyph">${icon('search')}</span>
       <label class="sr-only" for="global-search">Search tools</label>
@@ -277,7 +249,7 @@ function buildHome() {
       <span class="sr-only search-status" role="status" aria-live="polite"></span>
     </div>
     <nav class="quick-links" aria-label="Quick access to tools">
-      <span>Popular</span><a href="/tools/python-playground/">Python 3 Playground</a><a href="/tools/pdf-compress/">Compress PDF</a><a href="/tools/pdf-merge/">Merge PDF</a><a href="/tools/invoice-generator/">Invoice Generator</a><a href="/tools/json-formatter/">Format JSON</a><a href="/tools/mortgage-calculator/">Mortgage Calculator</a>
+      <span>Quick picks</span><a href="/tools/python-playground/">Python 3 Playground</a><a href="/tools/pdf-compress/">Compress PDF</a><a href="/tools/pdf-merge/">Merge PDF</a><a href="/tools/invoice-generator/">Invoice Generator</a><a href="/tools/json-formatter/">Format JSON</a><a href="/tools/mortgage-calculator/">Mortgage Calculator</a>
     </nav>
     <p class="hero-meta"><span>${tools.length} free tools</span><span class="meta-sep" aria-hidden="true">·</span><span>Runs in your browser</span><span class="meta-sep" aria-hidden="true">·</span><span>No sign-up</span></p>
   </div>
@@ -341,8 +313,8 @@ function buildHome() {
 <section class="section" id="all-tools">
   <div class="container">
     <div class="section-head">
-      <div><h2>All tools A–Z</h2><p class="section-sub">Every tool on iHaveTools — all ${tools.length} of them work locally in your browser.</p></div>
-      <span class="section-sub" id="atoz-count">${tools.length} tools</span>
+      <div><h2>All tools A–Z</h2><p class="section-sub">Search all ${tools.length} tools by name, task or category. Most processing happens in your browser.</p></div>
+      <span class="section-sub" id="atoz-count" role="status" aria-live="polite">${tools.length} tools</span>
     </div>
     <div class="atoz-controls">
       <div class="atoz-cat-filters" role="group" aria-label="Filter tools by category">
@@ -350,12 +322,12 @@ function buildHome() {
         ${categories.map((c) => `<button type="button" class="atoz-filter-btn" data-cat-filter="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}
       </div>
       <div class="atoz-search-wrap">
-        <label class="sr-only" for="atoz-filter-input">Filter directory by name</label>
-        <input id="atoz-filter-input" type="search" placeholder="Filter directory by name…" autocomplete="off">
+        <label class="sr-only" for="atoz-filter-input">Filter directory by task</label>
+        <input id="atoz-filter-input" type="search" placeholder="Filter directory by task…" autocomplete="off">
       </div>
     </div>
     <ul class="atoz" id="atoz-list">
-      ${atoz.map((t) => `<li data-cats="${t.categories.join(' ')}" data-name="${esc((t.name + ' ' + t.id.replace(/-/g, ' ')).toLowerCase())}"><a href="${ROOT_PREFIX}tools/${t.id}/">${icon(t.icon)}<span>${esc(t.name)}</span><span class="cat-tag">${esc(categoryById.get(t.categories[0])?.name || '')}</span></a></li>`).join('')}
+      ${atoz.map((t) => `<li data-cats="${t.categories.join(' ')}" data-name="${esc([t.name, t.id.replace(/-/g, ' '), t.blurb, ...(t.keywords || []), ...(t.aliases || [])].join(' ').toLowerCase())}"><a href="${ROOT_PREFIX}tools/${t.id}/">${icon(t.icon)}<span>${esc(t.name)}</span><span class="cat-tag">${esc(categoryById.get(t.categories[0])?.name || '')}</span></a></li>`).join('')}
     </ul>
     <div class="atoz-empty" id="atoz-empty" hidden>
       <p>No tools match this filter.</p>
@@ -369,7 +341,7 @@ function buildHome() {
     <div class="privacy-strip">
       <div class="strip-item">${icon('shield-check')}<div><h3>Private by design</h3><p>Most tools process inputs on your device. Share links can expose values; YouTube thumbnails and code run in the HTML preview can contact external services. See our Privacy Policy.</p></div></div>
       <div class="strip-item">${icon('zap')}<div><h3>Fast and dependency-free</h3><p>Static pages are designed to load efficiently. Tool processing time depends on your device, file size and connection.</p></div></div>
-      <div class="strip-item">${icon('check-circle')}<div><h3>Honest tools only</h3><p>Every tool listed here genuinely works — no half-finished stubs, no fake buttons, no empty categories.</p></div></div>
+      <div class="strip-item">${icon('check-circle')}<div><h3>Honest tools only</h3><p>Tools perform real calculations or file processing, with limitations and error messages shown where applicable.</p></div></div>
     </div>
   </div>
 </section>`;
@@ -561,7 +533,7 @@ ${body}
     <ul>
       <li><strong>Private by design</strong> — processing is primarily local; sharing and external services have exceptions. See the <a href="/privacy-policy/">Privacy Policy</a>.</li>
       <li><strong>Free to use</strong> — no sign-up required. Tools have processing and device limits.</li>
-      <li><strong>Fast</strong> — static pages, no frameworks, no trackers in your way.</li>
+      <li><strong>Fast</strong> — static pages with no heavy framework or third-party ad scripts on individual tool pages.</li>
       <li><strong>Honest</strong> — every tool listed on this site genuinely works; there are no empty placeholder pages.</li>
     </ul></section>
     <section><h2>Browse the tools</h2>
@@ -575,14 +547,14 @@ ${body}
       body: `
     <section><h2>What data the tools process</h2>
     <p>Tools run in your browser. Files you select for PDF, image, audio and video processing and text entered into text tools are processed locally rather than uploaded for processing. Browser extensions, operating-system software, screen captures, downloads and services you choose to use separately are outside our control.</p>
-    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground downloads the static Pyodide WebAssembly runtime on demand from jsDelivr CDN (cdn.jsdelivr.net) on first run while executing your Python code strictly inside your local browser Web Worker. Those CDNs receive normal request information such as your IP address under their own policies. Opening external links or QR-code actions also contacts their destinations. Code run in the HTML preview can load external resources or send data to other services; only run trusted code and avoid secrets.</p></section>
+    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground loads the bundled Pyodide WebAssembly runtime from this site on demand and executes code in your browser Web Worker. The external image CDN receives normal request information such as your IP address under its own policy. Code you choose to execute in a playground may access network resources; use trusted code and avoid secrets. Opening external links or QR-code actions also contacts their destinations. Code you run in the HTML, JavaScript or Python playground can load external resources or send data through available browser APIs. Only run trusted code and avoid secrets.</p></section>
     <section><h2>Optional calculator links</h2>
     <p>Calculator inputs are not automatically added to the address bar. If you choose “Copy link with inputs”, the resulting link contains your values in its URL fragment. Fragments are not sent in normal HTTP requests, but anyone with the link can read them; they may also remain in browser history, bookmarks, clipboard or sharing apps. Avoid sharing sensitive information. “Copy page link” excludes inputs.</p>
     <p>Older links may contain values in the query string. Opening one sends those values to the host and intermediaries as part of the request and may record them in logs or history. The tool removes known input parameters from the address bar after loading, but cannot erase earlier records or prevent the initial request.</p></section>
     <section><h2>Accounts and personal data</h2>
     <p>There are no user accounts, no sign-up forms and no newsletters. We do not collect names, email addresses or payment details.</p></section>
     <section><h2>Cookies, local storage and caching</h2>
-    <p>The site itself sets no cookies. The browser may store the following <em>on your own device</em>:</p>
+    <p>The tools do not require login cookies. Third-party advertising frames on discovery pages may use browser-permitted cookies or storage. The browser may store the following <em>on your own device</em>:</p>
     <ul>
       <li><strong>Theme preference</strong> — if you switch between light and dark mode, your choice is saved in <code>localStorage</code> so the site remembers it. It never leaves your device.</li>
       <li><strong>Favourites and recently used</strong> — tool IDs are saved in <code>localStorage</code> to display your lists on this device.</li>
@@ -590,7 +562,7 @@ ${body}
     </ul>
     <p>You can clear site data at any time from your browser's site-data settings.</p></section>
     <section><h2>Analytics and advertising</h2>
-    <p>iHaveTools currently runs <strong>no analytics and no advertising trackers</strong>. If privacy-respecting, aggregate analytics or ads are ever added to keep the site free, this policy will be updated first and the change will be visible here with a new date.</p></section>
+    <p>Updated January 1, 2027. Advertising helps keep the site free. Discovery pages display third-party banner and native advertisements in sandboxed frames (bauval.org). Ad providers may receive IP addresses and device/browser information or use browser-permitted cookies. The frames cannot access the parent page’s DOM or local storage. Tool pages do not load these advertising scripts, and the offline service worker no longer imports third-party code. Ad links are external; their providers’ privacy practices apply. Hosting and external resources may still log normal requests.</p></section>
     <section><h2>Hosting logs</h2>
     <p>The static hosting provider, Vercel, and network intermediaries may log request information such as IP address, URL path, query string, browser and request time under their own policies. We do not control all provider logging or retention. Do not put sensitive information in a query string.</p></section>
     <section><h2>External links</h2>

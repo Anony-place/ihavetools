@@ -2,7 +2,6 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<script data-cfasync="false" src="https://abscloud.org/1/b049168e64bd2f3fc70045fb660ba233"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="MsDOM6JlqwnItZo1uJAFNYWAEkaDQPOJvzyfIIE9Vbg">
 <title>Privacy Policy | iHaveTools</title>
@@ -30,9 +29,6 @@
 <meta name="twitter:description" content="iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, browser storage and hosting logs.">
 <meta name="twitter:image" content="https://i-have-tools.vercel.app/assets/icons/og-image.png">
 <script>(function(){try{var t=localStorage.getItem('iht-theme');if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/css/styles.css">
 <link rel="modulepreload" href="/assets/js/site.js">
 <link rel="modulepreload" href="/assets/js/icons.js">
@@ -65,14 +61,14 @@
 
     <section><h2>What data the tools process</h2>
     <p>Tools run in your browser. Files you select for PDF, image, audio and video processing and text entered into text tools are processed locally rather than uploaded for processing. Browser extensions, operating-system software, screen captures, downloads and services you choose to use separately are outside our control.</p>
-    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground downloads the static Pyodide WebAssembly runtime on demand from jsDelivr CDN (cdn.jsdelivr.net) on first run while executing your Python code strictly inside your local browser Web Worker. Those CDNs receive normal request information such as your IP address under their own policies. Opening external links or QR-code actions also contacts their destinations. Code run in the HTML preview can load external resources or send data to other services; only run trusted code and avoid secrets.</p></section>
+    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground loads the bundled Pyodide WebAssembly runtime from this site on demand and executes code in your browser Web Worker. The external image CDN receives normal request information such as your IP address under its own policy. Code you choose to execute in a playground may access network resources; use trusted code and avoid secrets. Opening external links or QR-code actions also contacts their destinations. Code you run in the HTML, JavaScript or Python playground can load external resources or send data through available browser APIs. Only run trusted code and avoid secrets.</p></section>
     <section><h2>Optional calculator links</h2>
     <p>Calculator inputs are not automatically added to the address bar. If you choose “Copy link with inputs”, the resulting link contains your values in its URL fragment. Fragments are not sent in normal HTTP requests, but anyone with the link can read them; they may also remain in browser history, bookmarks, clipboard or sharing apps. Avoid sharing sensitive information. “Copy page link” excludes inputs.</p>
     <p>Older links may contain values in the query string. Opening one sends those values to the host and intermediaries as part of the request and may record them in logs or history. The tool removes known input parameters from the address bar after loading, but cannot erase earlier records or prevent the initial request.</p></section>
     <section><h2>Accounts and personal data</h2>
     <p>There are no user accounts, no sign-up forms and no newsletters. We do not collect names, email addresses or payment details.</p></section>
     <section><h2>Cookies, local storage and caching</h2>
-    <p>The site itself sets no cookies. The browser may store the following <em>on your own device</em>:</p>
+    <p>The tools do not require login cookies. Third-party advertising frames on discovery pages may use browser-permitted cookies or storage. The browser may store the following <em>on your own device</em>:</p>
     <ul>
       <li><strong>Theme preference</strong> — if you switch between light and dark mode, your choice is saved in <code>localStorage</code> so the site remembers it. It never leaves your device.</li>
       <li><strong>Favourites and recently used</strong> — tool IDs are saved in <code>localStorage</code> to display your lists on this device.</li>
@@ -80,7 +76,7 @@
     </ul>
     <p>You can clear site data at any time from your browser's site-data settings.</p></section>
     <section><h2>Analytics and advertising</h2>
-    <p>iHaveTools currently runs <strong>no analytics and no advertising trackers</strong>. If privacy-respecting, aggregate analytics or ads are ever added to keep the site free, this policy will be updated first and the change will be visible here with a new date.</p></section>
+    <p>Updated January 1, 2027. Advertising helps keep the site free. Discovery pages display third-party banner and native advertisements in sandboxed frames (bauval.org). Ad providers may receive IP addresses and device/browser information or use browser-permitted cookies. The frames cannot access the parent page’s DOM or local storage. Tool pages do not load these advertising scripts, and the offline service worker no longer imports third-party code. Ad links are external; their providers’ privacy practices apply. Hosting and external resources may still log normal requests.</p></section>
     <section><h2>Hosting logs</h2>
     <p>The static hosting provider, Vercel, and network intermediaries may log request information such as IP address, URL path, query string, browser and request time under their own policies. We do not control all provider logging or retention. Do not put sensitive information in a query string.</p></section>
     <section><h2>External links</h2>
@@ -90,40 +86,7 @@
   </div>
 </section>
 </main>
-<aside class="ad-band" aria-label="Advertisement">
-  <p class="ad-label">Advertisement</p>
-  <div class="ad-desktop">
-    <script>
-      atOptions = {
-        'key' : '8a49e8a293494f686a7dcc89c204d681',
-        'format' : 'iframe',
-        'height' : 90,
-        'width' : 728,
-        'params' : {}
-      };
-    </script>
-    <script data-cfasync="false" src="https://bauval.org/22/8a49e8a293494f686a7dcc89c204d681"></script>
-  </div>
-  <div class="ad-mobile">
-    <script>
-      atOptions = {
-        'key' : 'df402d27428cac33b09998c271faff60',
-        'format' : 'iframe',
-        'height' : 50,
-        'width' : 320,
-        'params' : {}
-      };
-    </script>
-    <script data-cfasync="false" src="https://bauval.org/22/df402d27428cac33b09998c271faff60"></script>
-  </div>
-  <div class="ad-native">
-    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e9342f519295ddf0b0b822795064750c"></script>
-    <div id="container-e9342f519295ddf0b0b822795064750c"></div>
-  </div>
-  <div class="ad-social">
-    <script data-cfasync="false" src="https://bauval.org/14/68310b8d60f0fc4da7337688f7e2addd"></script>
-  </div>
-</aside>
+
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
@@ -131,8 +94,8 @@
         <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="var(--primary)"/><path d="M11 12.6h4.2V23H11z" fill="#fff"/><circle cx="13.1" cy="8.9" r="2.4" fill="#fff"/><path d="m19 14.5 2.4 2.4 4.4-4.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>iHaveTools</a>
         <p>Free, fast, useful online tools. 185 tools. No sign-up. Most processing happens in your browser; see our Privacy Policy for exceptions.</p>
       </div>
-      <div><h3>Popular tools</h3><ul><li><a href="/tools/json-formatter/">JSON Formatter</a></li><li><a href="/tools/pdf-merge/">PDF Merge</a></li><li><a href="/tools/image-compressor/">Image Compressor</a></li><li><a href="/tools/python-playground/">Python 3 Playground</a></li><li><a href="/tools/pdf-compress/">PDF Compressor</a></li><li><a href="/tools/word-counter/">Word Counter</a></li></ul></div>
-      <div><h3>Top categories</h3><ul><li><a href="/categories/pdf/">PDF &amp; Documents</a></li><li><a href="/categories/image/">Image</a></li><li><a href="/categories/video/">Video</a></li><li><a href="/categories/audio/">Audio</a></li><li><a href="/categories/text/">Text</a></li><li><a href="/categories/calculators/">Calculators</a></li></ul></div>
+      <div><h3>Recommended tools</h3><ul><li><a href="/tools/json-formatter/">JSON Formatter</a></li><li><a href="/tools/pdf-merge/">PDF Merge</a></li><li><a href="/tools/image-compressor/">Image Compressor</a></li><li><a href="/tools/python-playground/">Python 3 Playground</a></li><li><a href="/tools/pdf-compress/">PDF Compressor</a></li><li><a href="/tools/word-counter/">Word Counter</a></li></ul></div>
+      <div><h3>Categories</h3><ul><li><a href="/categories/pdf/">PDF &amp; Documents</a></li><li><a href="/categories/image/">Image</a></li><li><a href="/categories/video/">Video</a></li><li><a href="/categories/audio/">Audio</a></li><li><a href="/categories/text/">Text</a></li><li><a href="/categories/calculators/">Calculators</a></li></ul></div>
       <div><h3>More categories</h3><ul><li><a href="/categories/converters/">Converters</a></li><li><a href="/categories/developer/">Developer</a></li><li><a href="/categories/security/">Security</a></li><li><a href="/categories/web-seo/">Web &amp; SEO</a></li><li><a href="/categories/color/">Color</a></li><li><a href="/categories/data/">Data</a></li><li><a href="/categories/math/">Math</a></li><li><a href="/categories/datetime/">Date &amp; Time</a></li><li><a href="/categories/student/">Student</a></li><li><a href="/categories/misc/">Miscellaneous</a></li></ul></div>
     </div>
     <div class="footer-bottom">

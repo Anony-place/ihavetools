@@ -399,7 +399,7 @@ export const tools = [
 
   T({ id: 'audio-speed-changer', name: 'Audio Speed Changer', icon: 'gauge', engine: 'audio', categories: ['audio'],
     blurb: 'Speed audio up to 4× or slow it to 0.25×, with volume boost.',
-    description: 'Change audio playback speed from 0.25× to 4× and boost or reduce volume from 10% to 300%, entirely in your browser. Output is a 16-bit WAV with automatic clipping protection.',
+    description: 'Change audio playback speed from 0.25× to 4× and boost or reduce volume from 10% to 300%, entirely in your browser. Output is a 16-bit WAV using linear resampling. Volume boost can cause hard clipping and distortion.',
     keywords: ['audio speed', 'slow down audio', 'speed up audio', 'audio tempo', 'volume booster', 'playback speed'],
     aliases: ['speed up mp3', 'slow down song', 'audio speed changer', 'volume booster'],
     popularity: 55, added: '2026-09-19',
@@ -1249,13 +1249,13 @@ export const tools = [
     ] }),
   T({ id: 'open-graph-preview', name: 'Open Graph Preview', icon: 'share', engine: 'webseo', categories: ['web-seo'],
     blurb: 'Preview how a link looks when shared on social platforms.',
-    description: 'Create Open Graph and Twitter tags from a title, page URL and optional image URL, and review an illustrative card. Images are not fetched or verified.',
+    description: 'Create Open Graph and Twitter tags from actual entered details and optionally preview a local image without uploading it. Public image URLs are entered separately and are not fetched or verified.',
     keywords: ['open graph', 'og image', 'social preview', 'link preview', 'share card', 'facebook', 'twitter'],
     aliases: ['social media preview', 'og preview', 'link preview generator'],
     popularity: 62, added: '2026-06-11',
-    steps: 'Enter the title, description, site name and page URL; optionally add an image URL and alt text.|Review the illustrative card; the image is not fetched and actual platforms vary.|Copy the generated tags into the page head and verify them on the deployed page.',
+    steps: 'Enter the title, description, site name and page URL; optionally add an image URL and alt text.|Optionally select a local preview image and review the illustrative card. Public URLs are not fetched; actual platforms vary.|Copy the generated tags into the page head and verify them on the deployed page.',
     related: ['meta-tag-generator', 'robots-txt-generator', 'keyword-density-checker', 'sitemap-generator', 'url-parser', 'slug-generator'],
-    faqs: [{ q: 'Does this show the actual social media preview?', a: 'No. The card is illustrative and does not fetch your image or page. Platforms may cache, crop or render cards differently. Check the deployed URL with each platform’s own tools.' }, { q: 'Why add image alt text?', a: 'Alt text describes the image for people who cannot see it. The optional text is included as og:image:alt when an image URL is provided.' }],
+    faqs: [{ q: 'Does this show the actual social media preview?', a: 'No. The card is illustrative, optionally uses a local image, and does not fetch your public image URL or page. Platforms may cache, crop or render cards differently. Check the deployed URL with each platform’s own tools.' }, { q: 'Why add image alt text?', a: 'Alt text describes the image for people who cannot see it. The optional text is included as og:image:alt when an image URL is provided.' }],
     guide: [{ h: 'Build and verify a share card', p: 'Open Graph identifies title, type, canonical URL and image as basic properties. Provide a public absolute page URL and image URL; this tool checks syntax but does not fetch them or test availability. Add a concise image description for alt text. Publish the tags in the HTML head and check the live page with platform-specific tools. Previews and caches vary, and social metadata does not guarantee rankings.' }] }),
   T({ id: 'url-parser', name: 'URL Parser', icon: 'link', engine: 'webseo', categories: ['web-seo', 'developer'],
     blurb: 'Break any URL into protocol, host, path and query params.',
@@ -1852,15 +1852,15 @@ export const tools = [
   // ── Phase 3: income tax, format landing pages, YouTube thumbnails ────────
   T({ id: 'income-tax-calculator', name: 'Income Tax Calculator', icon: 'receipt', engine: 'calculators', categories: ['calculators'],
     related: ['hra-calculator', 'epf-calculator', 'nps-calculator', 'ppf-calculator', 'sip-calculator', 'fd-calculator'],
-    blurb: 'India income tax for FY 2025-26 — old vs new regime compared instantly.',
-    description: 'Calculate income tax in India for FY 2025-26 (AY 2026-27) for a resident individual with ordinary slab-rate income under both the new and old regimes side by side — with slab-wise breakup, standard deduction, Section 87A rebate, marginal relief, surcharge and cess — and see which regime saves you more.',
+    blurb: 'India income tax estimates for TY 2026–27 and FY 2025–26, comparing both regimes.',
+    description: 'Estimate India income tax for TY 2026–27 or FY 2025–26 (AY 2026–27) for a resident individual with ordinary slab-rate income. Compare regime rates, standard deduction, rebate, qualifying marginal relief, surcharge and cess. Estimates are before statutory rounding and exclude special-rate income.',
     keywords: ['income tax calculator', 'income tax india', 'tax calculator fy 2025-26', 'new regime vs old regime', '87a rebate', 'salary tax calculator'],
     aliases: ['tax calculator india', 'income tax slab calculator', 'old vs new regime calculator', 'salary tax calculator india'],
     popularity: 92, featured: true, added: '2026-10-31',
     steps: 'Enter your yearly gross salary and any other income.|Enter eligible deductions separately for each regime; do not include the standard deduction again.|Compare both regimes slab by slab and see which one is cheaper for you.',
     guide: [
-      { h: 'Which tax year does this cover?', p: 'This calculator is limited to FY 2025-26 (AY 2026-27), not Tax Year 2026-27. Tax rules and filing terminology can change; check official guidance or consult a qualified tax professional before using an estimate for planning or filing.' },
-      { h: 'New regime slabs — FY 2025-26 (Section 115BAC)',
+      { h: 'Which tax year does this cover?', p: 'Choose Tax Year 2026–27 under the Income-tax Act 2025 (as amended by Finance Act 2026) or FY 2025–26 (AY 2026–27) under the previous Act. Ordinary resident individual rates modeled here are numerically the same; statutory rounding and special-rate income are not modeled. Check official guidance before filing.' },
+      { h: 'Default-regime slabs — FY 2025–26 and TY 2026–27',
         table: { head: ['Taxable income', 'Rate'], rows: [
           ['Up to ₹4,00,000', 'Nil'],
           ['₹4–8 lakh', '5%'],
@@ -1870,7 +1870,7 @@ export const tools = [
           ['₹20–24 lakh', '25%'],
           ['Above ₹24 lakh', '30%'],
         ] },
-        p: 'On top of the slabs: a ₹75,000 standard deduction for salary income, and the Section 87A rebate wipes out tax up to ₹60,000 when taxable income is ₹12 lakh or less — so a salary up to about ₹12.75 lakh can end up tax-free. Just above ₹12 lakh, marginal relief caps the tax at the amount your income exceeds ₹12 lakh by.' },
+        p: 'On top of the slabs: a ₹75,000 standard deduction for salary income, and the resident rebate wipes out ordinary-rate tax up to ₹60,000 when taxable income is ₹12 lakh or less — so a salary up to about ₹12.75 lakh can end up tax-free. Just above ₹12 lakh, marginal relief caps the tax at the amount your income exceeds ₹12 lakh by.' },
       { h: 'Old regime slabs (age below 60)',
         table: { head: ['Taxable income', 'Rate'], rows: [
           ['Up to ₹2,50,000', 'Nil'],
@@ -1883,7 +1883,7 @@ export const tools = [
         p: 'With a ₹15,00,000 gross salary and ₹1,50,000 claimed under deductions like 80C, this calculator gives: new regime ₹97,500 vs old regime ₹2,10,600 (both including cess) — the new regime saves ₹1,13,100 here. The old regime only starts winning when deductions (especially large HRA or home-loan interest) are big enough to offset its harsher slabs. The tool compares the amounts entered; it does not calculate a break-even deduction threshold.' },
     ],
     faqs: [
-      { q: 'How much salary is tax-free in FY 2025-26?', a: 'Under the new regime, taxable income up to ₹12 lakh pays zero tax thanks to the Section 87A rebate of up to ₹60,000. With the ₹75,000 standard deduction, a salaried person earning up to ₹12,75,000 pays no income tax (before cess nuances on other income types).' },
+      { q: 'How much ordinary salary may be tax-free in these periods?', a: 'Under the new regime, taxable income up to ₹12 lakh pays zero tax thanks to the resident rebate of up to ₹60,000 (Section 87A for FY 2025–26; Section 156 for TY 2026–27). With the ₹75,000 standard deduction, a salaried person earning up to ₹12,75,000 pays no income tax (before cess nuances on other income types).' },
       { q: 'Which is better: old or new regime?', a: 'The result depends on your income and eligible deductions. The old regime can win when your deductions (80C, HRA, home-loan interest, 80D…) are large — this calculator compares both on your numbers so you do not have to guess.' },
       { q: 'Does this include capital gains or business income?', a: 'No. Capital gains and some other incomes are taxed at special rates and are outside this estimate. The tool assumes a resident individual and ordinary slab-rate income; it does not model special rates, all exemptions or individual filing conditions. Verify with a tax professional before filing.' },
     ] }),
@@ -2084,21 +2084,21 @@ export const tools = [
   T({ id: 'gratuity-calculator', name: 'Gratuity Calculator', icon: 'coins', engine: 'calculators', categories: ['calculators'],
     related: ['epf-calculator', 'nps-calculator', 'hra-calculator', 'income-tax-calculator', 'ppf-calculator', 'sip-calculator'],
     blurb: 'Estimate gratuity with the statutory (15/26) × salary × years formula.',
-    description: 'Estimate the gratuity payable under India’s Payment of Gratuity Act from your last drawn monthly salary (basic + DA) and years of service — with the official (15/26) formula, the service-rounding rule and the 5-year eligibility check.',
+    description: 'Estimate India gratuity for regular monthly-rated employees from last-drawn eligible monthly wages and continuous service using the 15/26 formula, with the modeled statutory cap. This is not an eligibility determination.',
     keywords: ['gratuity calculator', 'gratuity', 'gratuity calculation', 'gratuity formula', 'gratuity eligibility'],
     aliases: ['gratuity amount calculator', 'gratuity calculation formula'],
     popularity: 78, added: '2026-11-01',
-    steps: 'Enter your last drawn monthly salary — basic pay plus DA only, not HRA or allowances.|Enter completed years and extra months of continuous service.|Read the estimated gratuity, the service years counted and whether you meet the 5-year rule.',
+    steps: 'Enter your last-drawn eligible monthly wages (not CTC).|Enter completed years and extra months of continuous service.|Read the estimated gratuity and service years counted; confirm eligibility with your employer.',
     faqs: [
-      { q: 'Who is eligible for gratuity?', a: 'Employees of covered establishments (generally those with 10 or more employees) who have completed at least 5 years of continuous service, payable on retirement, resignation or superannuation. The 5-year condition does not apply in case of death or disablement.' },
-      { q: 'Which salary is used — full CTC or basic?', a: 'Only basic pay plus dearness allowance (DA), at the last drawn rate. HRA, special allowances, bonuses and other CTC components are not counted — which surprises people whose basic is a small slice of CTC.' },
-      { q: 'Is gratuity taxable?', a: 'Gratuity received under the Act is exempt from income tax up to a government-notified ceiling — currently ₹20 lakh for most non-government employees (government employees are fully exempt). Anything above the ceiling is taxed as salary income.' },
+      { q: 'Who is eligible for gratuity?', a: 'The general rule for regular employees is five years of continuous service; death, disablement, fixed-term employment and other cases can have different rules. Confirm your actual eligibility under the applicable law.' },
+      { q: 'Which salary is used — full CTC or basic?', a: 'Use last-drawn eligible wages under the applicable definition in the Code on Social Security, 2020, not gross CTC. Wage components and the statutory exclusions/add-back can affect the amount.' },
+      { q: 'Is gratuity taxable?', a: 'Tax exemption and the amount payable depend on the employee category, prior gratuity receipts and applicable law. This estimator models the ₹20 lakh statutory amount cap, not tax consequences.' },
     ],
     guide: [
       { h: 'The 15/26 formula, decoded',
-        p: 'The Act pays 15 days’ wages for every completed year of service, and a month is counted as 26 working days. Monthly salary ÷ 26 gives one day’s wage; times 15 gives the per-year amount — hence gratuity = (15 ÷ 26) × last drawn monthly basic + DA × years of service. Example: basic + DA of ₹50,000 with 20 years of service → (15/26) × ₹50,000 × 20 = ₹5,76,923.' },
+        p: 'For regular monthly-rated employment, 15 days’ eligible wages per counted year are estimated using 26 days per month. Example: eligible monthly wage of ₹50,000 and 20 counted years → (15/26) × ₹50,000 × 20 = ₹5,76,923 before any applicable cap.' },
       { h: 'Worked examples',
-        table: { head: ['Monthly basic + DA', 'Service counted', 'Gratuity'], rows: [
+        table: { head: ['Eligible monthly wages', 'Service counted', 'Gratuity'], rows: [
           ['₹30,000', '10 years', '₹1,73,077'],
           ['₹50,000', '20 years', '₹5,76,923'],
           ['₹80,000', '25 years', '₹11,53,846'],
@@ -2106,7 +2106,7 @@ export const tools = [
       { h: 'How service years are counted', list: [
         'A final-year fraction of more than 6 months counts as a full year: 9 years 7 months is paid as 10 years.',
         'Exactly 6 months or less does not round up: 9 years 6 months is paid as 9 years. One extra month of service across that line can add a whole year’s gratuity.',
-        'Service must be “continuous” with the same employer — job changes restart the clock at each company (each employer owes gratuity separately if you crossed 5 years there).',
+        'Continuous service and eligibility must be assessed under the applicable employment and legal rules. This tool estimates the formula for regular monthly-rated employees.',
       ] },
     ] }),
   T({ id: 'number-base-converter', name: 'Number Base Converter', icon: 'binary', engine: 'developer', categories: ['developer', 'converters'],
@@ -2247,24 +2247,24 @@ export const tools = [
   T({ id: 'epf-calculator', name: 'EPF Calculator', icon: 'shield', engine: 'calculators', categories: ['calculators'],
     related: ['nps-calculator', 'gratuity-calculator', 'income-tax-calculator', 'ppf-calculator', 'hra-calculator', 'sip-calculator'],
     blurb: 'Project your Provident Fund balance, employer share and interest.',
-    description: 'Calculate your Employees’ Provident Fund balance at retirement from basic salary plus DA, current balance, salary growth and expected interest — with the employer’s EPS diversion shown separately.',
+    description: 'Estimate Employees’ Provident Fund balance from eligible monthly PF wages, current balance, salary growth and assumed interest, with editable EPS contribution cap and separate pension diversion.',
     keywords: ['epf calculator', 'pf calculator', 'provident fund calculator', 'epf interest calculator', 'pf balance calculator'],
     aliases: ['pf calculator', 'provident fund calculator', 'epf maturity calculator'],
     popularity: 89, added: '2026-11-03',
     steps: 'Enter monthly basic salary plus DA — not gross CTC — and your current EPF balance.|Set current age, retirement age, expected salary growth and EPF interest.|Read the projected balance split into your share, the employer’s EPF share, EPS diversion and interest.',
     faqs: [
-      { q: 'Why is the employer’s EPF contribution less than 12%?', a: 'The employer also contributes 12% in total, but part of it is diverted to the Employees’ Pension Scheme (EPS). Under the standard wage-ceiling assumption used here, EPS is 8.33% of basic + DA capped at ₹1,250 a month; the remaining employer amount goes into EPF.' },
+      { q: 'Why is the employer’s EPF contribution less than 12%?', a: 'The employer also contributes 12% in total, but part of it is diverted to the Employees’ Pension Scheme (EPS). EPS diversion is normally modeled as 8.33% of eligible wages up to the editable monthly cap. The wage ceiling changed from ₹15,000 to ₹25,000 effective September 17, 2026; eligibility and employer policy can differ. The remaining employer contribution goes into EPF.' },
       { q: 'Why may my EPF passbook differ from this estimate?', a: 'Your employer may cap PF wages, your actual basic + DA may differ, or there may be service breaks, advances, withdrawals, transfers or joining-date EPS differences. Interest is declared year by year and credited according to EPFO timelines, while this calculator uses one expected rate.' },
-      { q: 'What salary should I enter if my company caps PF at ₹15,000?', a: 'Enter ₹15,000 as monthly basic + DA for PF purposes, even if your payslip basic is higher. The calculator follows the contribution base you enter; it cannot infer your employer’s payroll policy.' },
+      { q: 'What wages should I enter if my company caps PF?', a: 'Enter your actual contribution wage base and EPS cap, not CTC. The calculator cannot infer your employer’s policy or EPS eligibility.' },
     ],
     guide: [
-      { h: 'Where each month’s PF money goes',
+      { h: 'Historical example: ₹1,250 editable EPS cap',
         table: { head: ['Monthly basic + DA', 'You contribute to EPF', 'Employer to EPF', 'Employer diverted to EPS'], rows: [
           ['₹15,000', '₹1,800', '₹550.50', '₹1,249.50'],
           ['₹50,000', '₹6,000', '₹4,750', '₹1,250 (cap reached)'],
         ] },
         p: 'That split is why a ₹50,000 basic + DA adds ₹10,750 a month to EPF, not ₹12,000: 12% comes from you, 12% from the employer, and ₹1,250 of the employer share goes to EPS instead. EPS may create a separate pension entitlement; it is not part of the EPF balance this calculator projects.' },
-      { h: 'A worked 20-year example',
+      { h: 'Historical 20-year example with ₹1,250 EPS cap',
         p: 'Start with no balance, monthly basic + DA of ₹30,000, 5% yearly salary growth and an assumed 8.25% EPF interest rate. Over 20 years, this calculator projects your contributions at ₹14,28,449, the employer’s EPF share at ₹11,28,449 and interest at ₹28,58,404 — a balance of ₹54,15,302. Another ₹3,00,000 of employer money is diverted to EPS during those 20 years and is deliberately excluded from the EPF total.' },
       { h: 'How interest is approximated here', list: [
         'EPF interest is based on monthly running balances and credited annually, rather than compounded into the account every month.',
@@ -2280,15 +2280,15 @@ export const tools = [
     keywords: ['hra calculator', 'hra exemption calculator', 'house rent allowance', 'hra calculation', 'taxable hra'],
     aliases: ['hra exemption calculator', 'house rent allowance calculator', 'calculate hra'],
     popularity: 87, added: '2026-11-03',
-    steps: 'Enter monthly basic salary plus DA, the HRA shown in your salary structure and rent actually paid.|Choose metro only for Delhi, Mumbai, Kolkata or Chennai; choose non-metro for every other city.|Read exempt HRA, taxable HRA and which of the three limits decided the result.',
+    steps: 'Enter monthly basic salary plus DA, the HRA shown in your salary structure and rent actually paid.|Choose the tax period and location group for the rented home.|Read exempt HRA, taxable HRA and which of the three limits decided the result.',
     faqs: [
-      { q: 'Which cities get the 50% HRA limit?', a: 'For HRA exemption, the 50% of basic + DA limit applies to rented homes in Mumbai, Kolkata, Delhi and Chennai. Other large cities — including Bengaluru, Hyderabad and Pune — use the 40% limit for this calculation.' },
+      { q: 'Which cities get the 50% HRA limit?', a: 'FY 2025–26: Mumbai, Kolkata, Delhi and Chennai use 50%; other locations use 40%. Tax Year 2026–27: under Income-tax Rules 2026 rule 279, Hyderabad, Pune, Ahmedabad and Bengaluru join those four cities at 50%. Choose the correct period.' },
       { q: 'Can I claim HRA under the new tax regime?', a: 'HRA exemption is an old-regime benefit. If you file under the default new regime, this calculation can still help compare regimes, but the exempt amount is not separately subtracted in the same way.' },
       { q: 'Can I claim HRA if I live with my parents?', a: 'Potentially, if you genuinely pay them rent for a home they own and can document it. The rent becomes rental income for the parent receiving it. You cannot create a paper-only rent claim while owning and occupying the same house yourself.' },
     ],
     guide: [
       { h: 'The lowest of three numbers is exempt',
-        p: 'Section 10(13A) compares: (1) actual HRA received, (2) rent paid minus 10% of salary, and (3) 50% of salary for the four specified metro cities or 40% elsewhere. Here “salary” means basic pay plus DA that forms part of retirement benefits (and fixed-percentage turnover commission where applicable), not the whole CTC.' },
+        p: 'The old/non-default tax regime compares actual HRA received, rent paid minus 10% of salary, and 50% of salary for locations specified for the selected tax period (40% elsewhere). Here “salary” means basic pay plus DA that forms part of retirement benefits (and fixed-percentage turnover commission where applicable), not the whole CTC.' },
       { h: 'Worked example: rent is the deciding limit',
         table: { head: ['Annual figure', 'Amount'], rows: [
           ['Basic + DA (₹50,000 × 12)', '₹6,00,000'],
@@ -2911,13 +2911,13 @@ export const tools = [
     description:'Run real Python 3 scripts locally in an isolated browser Web Worker powered by Pyodide WebAssembly — complete with starter templates, stdout/stderr console, execution timing, stop/reset control and .py download.',
     keywords:['python playground','online python compiler','run python online','python 3 online','pyodide playground','python sandbox','browser python ide'],
     aliases:['python online','python compiler','python interpreter','online python runner','python ide'],
-    privacyOverride:'Your Python code executes locally in your browser Web Worker and is never uploaded. On first run, the Python 3 WebAssembly runtime (~10 MB) downloads on demand from jsDelivr CDN and is cached by your browser.',
+    privacyOverride:'The bundled Python runtime loads from iHaveTools on demand and code executes in your browser Web Worker. Your code can explicitly access network resources; run only trusted code and avoid secrets.',
     steps:'Pick a starter template or write your own Python 3 code in the editor|Click Run Python (or press Ctrl+Enter) — the Python 3 WebAssembly runtime loads once on demand|Inspect stdout/stderr output, copy results, download script.py, or click Stop to reset infinite loops',
     faqs:[
       {q:'Is this real Python 3 or a JavaScript emulator?',a:'It runs genuine CPython 3 compiled to WebAssembly via Pyodide inside an isolated browser Web Worker, supporting real Python syntax and the standard library (math, json, re, statistics, datetime, collections, itertools).'},
-      {q:'Why does the first run take a few seconds?',a:'To keep the rest of the site lightweight, the Python 3 WebAssembly runtime (~10 MB) is downloaded on demand from jsDelivr CDN only when you click Run Python. Subsequent runs execute in milliseconds.'},
+      {q:'Why does the first run take a few seconds?',a:'The bundled Python WebAssembly runtime loads from this site only when you select Run Python. It can take several seconds, depending on your device and connection; subsequent runs can reuse the loaded runtime.'},
       {q:'What happens if my Python code has an infinite loop?',a:'Execution runs inside a dedicated Web Worker with a configurable safety timeout (10–30 s) and an instant Stop button that terminates and resets the worker without freezing your browser tab.'},
-      {q:'Is my Python code uploaded to any server?',a:'No. Only the static Pyodide WebAssembly runtime files are fetched from jsDelivr; your code and output remain strictly inside your browser.'},
+      {q:'Is my Python code uploaded to any server?',a:'The tool processes your code in a browser worker, not on a server. It loads bundled runtime files from this site. Code you run can itself use browser APIs or access network resources, so use trusted code and avoid sensitive information.'},
     ],
     guide:[
       {h:'What works out of the box in Python 3 Playground',list:[
@@ -2926,8 +2926,8 @@ export const tools = [
         'Ctrl+Enter (⌘+Enter on Mac) runs your script immediately; optional 4-space Tab indentation keeps editing comfortable.',
       ]},
       {h:'Built-in safety & browser limits',list:[
-        'Runs in an isolated Web Worker so heavy calculations or infinite loops never lock the page.',
-        'Interactive terminal stdin (input()) and direct raw network sockets are not supported inside the browser sandbox.',
+        'Runs in a dedicated Web Worker with termination controls; intensive code may still use substantial CPU or memory.',
+        'Python input() works with supplied input; interactive prompts require browser isolation support. Direct raw network sockets are not available in the browser.',
         'Output is capped at 200,000 characters to prevent accidental print floods from exhausting browser memory.',
       ]},
       {h:'Continue your developer workflow',links:[
@@ -2946,14 +2946,14 @@ export const tools = [
     steps:'Choose a starter template or write modern ES2024 JavaScript (including async/await)|Press Run JS (or Ctrl+Enter) to execute inside a fresh isolated Web Worker|Review color-coded console logs and return values, copy output or download sandbox.js',
     faqs:[
       {q:'Does JavaScript Sandbox support async/await and top-level return?',a:'Yes. Your snippet runs inside an async worker function so you can use await directly and optionally return a value to display it in the console.'},
-      {q:'Can code in the sandbox access cookies or the page DOM?',a:'No. Each run spins up an isolated Web Worker with no access to document, window, cookies or localStorage, and network/importScripts helpers are shadowed.'},
-      {q:'How does timeout protection work?',a:'If a script exceeds your chosen 2s, 5s or 10s limit (for example an infinite while loop), the worker is forcefully terminated so your browser stays responsive.'},
+      {q:'Can code in the sandbox access cookies or the page DOM?',a:'The dedicated Web Worker cannot directly access the page DOM or document cookies, but it is not a security sandbox. Code can still use available browser APIs, network or same-origin resources. Run only trusted code and never paste secrets.'},
+      {q:'How does timeout protection work?',a:'If a script exceeds the chosen timeout, the worker is terminated. Heavy code may still consume CPU and memory.'},
     ],
     guide:[
       {h:'Clean, isolated ES2024 execution',list:[
         'Supports modern JavaScript features available in your browser: optional chaining, Map/Set, Intl formatters, Web Crypto, structuredClone and async/await.',
         'Pretty-prints nested objects, arrays, Maps, Sets and Error stack traces directly inside the output console.',
-        'Fresh worker per run ensures global variables never leak between experiments.',
+        'A fresh worker per run resets ordinary worker variables. Browser storage or network operations initiated by code may persist.',
       ]},
       {h:'Continue your coding workflow',links:[
         {id:'python-playground',label:'Python 3 Playground',note:'switch to real CPython 3 WebAssembly execution in your browser'},
@@ -2994,14 +2994,14 @@ export const tools = [
   T({ id:'invoice-generator', name:'Invoice Generator', icon:'file-text', categories:['pdf','calculators'], engine:'pdf', popularity:95, featured:true, added:'2026-11-29', modified:'2026-11-29',
     related:['pdf-compress','pdf-merge','pdf-text-watermark','salary-calculator','percentage-calculator','discount-calculator'],
     blurb:'Create clean, watermark-free PDF invoices with live preview, tax and discounts.',
-    description:'Build professional client-ready PDF invoices locally in your browser. Customize currency, sender and client details, dynamic line items, discounts, tax rates and payment notes — preview live and download a crisp watermark-free A4 PDF.',
+    description:'Build PDF invoices locally from your own sender, customer, invoice and line-item details. Review discounts, tax estimates, payment notes and all pages before downloading.',
     keywords:['invoice generator','free pdf invoice maker','online invoice creator','freelance invoice template','create invoice pdf'],
     aliases:['pdf invoice generator','make an invoice','free invoice maker','billing invoice creator'],
     steps:'Select your currency and fill in invoice number, dates, sender and client details|Add, edit or remove line items along with any discount or tax percentage|Inspect the live paper preview and click Download PDF Invoice for a clean watermark-free A4 PDF',
     faqs:[
-      {q:'Does the downloaded PDF invoice include any watermark or branding?',a:'No. Every generated A4 PDF invoice is 100% clean and watermark-free, ready to send directly to clients.'},
+      {q:'Does the downloaded PDF invoice include any watermark or branding?',a:'The generated A4 PDF has no watermark. Review the invoice, legal requirements and all tax details before sending.'},
       {q:'Are my client details or financial figures saved on a server?',a:'No. The entire invoice calculation and PDF generation happen inside your browser using pdf-lib. Nothing is uploaded or stored online.'},
-      {q:'How are discounts and taxes calculated?',a:'Line items are summed into the Subtotal, any percentage discount is deducted first, and the tax rate is applied to the discounted taxable subtotal.'},
+      {q:'How are discounts and taxes calculated?',a:'Line amounts, percentage discounts and tax are rounded to cents. This is an arithmetic estimate, not jurisdiction-specific tax or compliance advice.'},
       {q:'Which currencies are supported?',a:'You can invoice in USD ($), EUR (€), GBP (£), INR (₹), CAD (C$) and AUD (A$) with automatic tabular number formatting.'},
     ],
     guide:[
@@ -3104,12 +3104,12 @@ export const tools = [
     aliases:['svg minifier','svg compressor','optimize svg online','svg cleaner'],
     steps:'Drop an .svg file or paste raw SVG markup into the editor|Toggle metadata stripping, empty container cleanup and coordinate decimal rounding|Inspect the sandboxed preview and byte savings, then copy SVG, copy CSS Data URI or download .svg',
     faqs:[
-      {q:'How much smaller can SVG files get?',a:'Exports from vector editors often contain 25%–60% redundant XML headers, comments, editor namespaces and 4–6 decimal places that can be stripped with zero visible quality loss.'},
-      {q:'Is it safe to preview untrusted SVG files here?',a:'Yes. The live preview renders inside an isolated <img> element via a data URI rather than injecting raw SVG into the page DOM, so embedded scripts cannot execute.'},
+      {q:'How much smaller can SVG files get?',a:'Savings vary by file. Coordinate rounding and removal of metadata can affect rendering, references, or geometry. Compare the preview and validate the output before replacing the original.'},
+      {q:'Is it safe to preview untrusted SVG files here?',a:'The preview uses an image element rather than injecting SVG into the page DOM. The optimized file is not a sanitization tool; do not embed untrusted SVG as executable markup.'},
       {q:'Can I use the output directly inside CSS background-image?',a:'Yes — click Copy CSS Data URI to copy a properly encoded url("data:image/svg+xml;charset=utf-8,...") string ready for your stylesheet.'},
     ],
     guide:[
-      {h:'What SVG Optimizer cleans safely',list:[
+      {h:'What SVG Optimizer can change',list:[
         'Removes XML processing headers, DOCTYPE lines, HTML comments, <metadata> blocks and Inkscape/Sodipodi/Sketch attributes.',
         'Prunes empty <defs></defs> and <g></g> wrappers left behind by design exports.',
         'Rounds overly precise coordinates (e.g. 10.0000 → 10) inside viewBox, path d, and shape geometry attributes.',
@@ -3206,15 +3206,15 @@ export const tools = [
     popularity: 95, added: '2026-11-29',
     steps: 'Drop up to 25 JPG, PNG or WebP photos into the browser dropzone|Review detected metadata tags and exact bytes stripped from each file|Download individual clean photos or grab all cleaned photos in one ZIP archive',
     faqs: [
-      { q: 'Does removing EXIF reduce my JPEG photo quality?', a: 'No. For JPEG photos, this tool strips metadata marker segments (APP1 EXIF/XMP, APP2, APP13 IPTC, APP14 and COM comments) directly at the binary byte level without re-compressing image pixels.' },
-      { q: 'How are PNG and WebP files cleaned?', a: 'PNG and WebP images are decoded and re-encoded cleanly through HTML5 Canvas so embedded text chunks (tEXt/iTXt/zTXt), eXIf blocks and XMP metadata are omitted from the output file.' },
-      { q: 'Are my private photos uploaded anywhere?', a: 'Never. Every photo is read and stripped purely inside your browser tab memory, making it safe for private IDs, personal photos and sensitive screenshots.' },
+      { q: 'Does removing EXIF reduce my JPEG photo quality?', a: 'JPEG metadata stripping removes supported marker segments without recompressing pixel data. APP14 is retained for correct decoder behavior. Orientation, color interpretation or other rendering can change; inspect the result.' },
+      { q: 'How are PNG and WebP files cleaned?', a: 'PNG and WebP are decoded and re-encoded with Canvas. Compression, color and animation may change; this is best-effort metadata removal, not a guarantee of anonymity.' },
+      { q: 'Are my private photos uploaded anywhere?', a: 'Files are processed locally in browser memory. Metadata removal cannot remove identifying details in visible image pixels or guarantee anonymity.' },
     ],
     guide: [
       { h: 'Why strip metadata before sharing photos online', list: [
         'Smartphone photos often embed exact latitude and longitude GPS coordinates of your home or workplace.',
         'EXIF headers store your phone or camera model, lens, software editor and exact capture timestamp.',
-        'Lossless JPEG stripping removes those hidden segments instantly while preserving 100% of original image quality.',
+        'JPEG marker stripping does not recompress pixel data; appearance, orientation or color may change when metadata is removed. Verify the output.',
       ] },
       { h: 'Inspect and optimize your images', links: [
         { id: 'image-metadata-viewer', label: 'Image Metadata Viewer', note: 'inspect exact EXIF, GPS and PNG metadata fields before or after cleaning' },
@@ -3224,15 +3224,15 @@ export const tools = [
     ] }),
   T({ id: 'voice-recorder', name: 'Online Voice Recorder (WAV)', icon: 'wave', engine: 'audio', categories: ['audio'],
     related: ['audio-trimmer', 'audio-speed-changer', 'tone-generator', 'extract-audio'],
-    blurb: 'Record microphone audio with live waveform and download uncompressed WAV locally.',
-    description: 'Record voice notes, podcasts or quick audio memos directly in your browser with a live microphone waveform, pause/resume controls, instant playback and uncompressed 16-bit PCM WAV export — zero uploads.',
+    blurb: 'Record microphone audio with live waveform and download WAV or the supported native recording format.',
+    description: 'Record up to five active minutes of microphone audio with pause/resume and playback. The browser-recorded source is converted to 16-bit PCM WAV when supported; otherwise download the native format.',
     keywords: ['online voice recorder', 'record audio online', 'mic recorder wav', 'browser voice recorder', 'free audio recorder', 'record microphone online'],
     aliases: ['voice recorder', 'audio recorder online', 'microphone recorder', 'wav voice recorder'],
     popularity: 93, added: '2026-11-29',
-    steps: 'Click Start recording and grant browser microphone permission when prompted|Watch the live waveform and timer; pause or resume anytime|Click Stop & prepare WAV, listen back in the player and download your local WAV file',
+    steps: 'Click Start recording and grant browser microphone permission when prompted|Watch the live waveform and timer; pause or resume anytime|Stop, listen back in the player and download WAV or the supported native audio format',
     faqs: [
-      { q: 'Is my voice recording uploaded to any server?', a: 'No. Microphone capture, waveform rendering and 16-bit PCM WAV encoding run strictly inside your browser tab memory. Closing the tab clears everything immediately.' },
-      { q: 'Why does it export uncompressed WAV?', a: '16-bit PCM WAV works universally in every audio editor, video editor, phone and browser with zero generational compression loss, and can be trimmed directly with our Audio Trimmer.' },
+      { q: 'Is my voice recording uploaded to any server?', a: 'Microphone capture, waveform rendering and encoding run locally in browser memory. Saved downloads remain on your device.' },
+      { q: 'Why does it export uncompressed WAV?', a: '16-bit PCM WAV is widely supported, but conversion cannot restore information lost in the browser recorder’s compressed source. If WAV decoding is unavailable the tool offers the native recording format.' },
       { q: 'Why did the browser say microphone access was blocked?', a: 'Browsers require explicit user permission (and HTTPS or localhost) to access your microphone. Click the lock/site-settings icon in your address bar to allow microphone access and try again.' },
     ],
     guide: [
@@ -3250,14 +3250,14 @@ export const tools = [
   T({ id: 'markdown-to-pdf', name: 'Markdown & Text to PDF', icon: 'file-text', engine: 'pdf', categories: ['pdf', 'developer', 'text'],
     related: ['markdown-preview', 'invoice-generator', 'pdf-merge', 'pdf-compress', 'pdf-sign'],
     blurb: 'Convert Markdown or plain text into clean, watermark-free multi-page PDFs locally.',
-    description: 'Write or paste Markdown or plain text, preview formatted headings, lists, blockquotes and code blocks live, choose A4 or US Letter page size and font, and export a real selectable vector PDF directly in your browser.',
+    description: 'Write or paste Markdown/plain text, or choose an optional example. Preview headings, lists and code, then export selectable text using built-in Latin/WinAnsi fonts. The tool rejects unsupported characters rather than silently replacing them.',
     keywords: ['markdown to pdf', 'md to pdf online', 'text to pdf converter', 'convert markdown to pdf free', 'readme to pdf', 'export markdown pdf'],
     aliases: ['md to pdf', 'txt to pdf', 'markdown pdf converter', 'readme to pdf converter'],
     popularity: 94, added: '2026-11-29',
     steps: 'Paste Markdown or plain text (or load a local .md / .txt file)|Pick A4 or US Letter page size, font family, body font size and optional page numbers|Review the live page preview and click Download PDF for an instant watermark-free vector PDF',
     faqs: [
-      { q: 'Is the exported PDF selectable text or a blurry image?', a: 'It is a real multi-page vector PDF generated locally with pdf-lib standard fonts — every heading, paragraph, list item and code line remains crisp and copy-selectable.' },
-      { q: 'Are there any watermarks or page limits?', a: 'Zero watermarks and no artificial page count paywalls. Multi-page documents paginate automatically with optional centered page numbers.' },
+      { q: 'Is the exported PDF selectable text or a blurry image?', a: 'It is a real multi-page PDF using pdf-lib standard fonts for supported Latin/WinAnsi text. Long code lines wrap; unsupported characters are reported rather than silently changed.' },
+      { q: 'Are there any watermarks or page limits?', a: 'No watermark or paid page limit. Documents paginate automatically; local inputs are bounded for browser performance, with a 2 MiB file-size limit.' },
       { q: 'What Markdown features are supported?', a: 'Headings (#, ##, ###), paragraphs, bulleted and numbered lists, blockquotes (>), fenced code blocks (```), horizontal rules (---) and inline links/emphasis.' },
     ],
     guide: [

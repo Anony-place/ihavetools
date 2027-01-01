@@ -454,7 +454,7 @@ const defs = {
         h('span', { class: 'hint duration-row-number' }), h('div', { style: 'width:64px' }, opSel), hh, mm, ss,
         h('span', { class: 'fr-actions' },
           h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => { row.remove(); updateRows(); grid.replaceChildren(); status.set('Rows changed. The first row is always added. Calculate again.', 'info'); } }, '✕')));
-      row.getValues = () => [hh, mm, ss].map(el => el.value === '' ? 0 : Number(el.value));
+      row.getValues = () => [hh, mm, ss].map(el => el.validity.badInput ? NaN : el.value === '' ? 0 : Number(el.value));
       return row;
     };
     rowsWrap.append(mkRow(), mkRow());

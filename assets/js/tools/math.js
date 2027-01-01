@@ -27,11 +27,15 @@ export function averageStats(values) {
   const sorted = [...values].sort((a, b) => a - b), counts = new Map();
   let sum = 0, compensation = 0, mean = 0, m2 = 0, n = 0;
   for (const v of values) {
-    const y = v - compensation, t = sum + y; compensation = (t - sum) - y; sum = t;
+    const t = sum + v;
+    compensation += Math.abs(sum) >= Math.abs(v) ? (sum - t) + v : (v - t) + sum;
+    sum = t;
     n++; const delta = v - mean; mean += delta / n; m2 += delta * (v - mean);
     counts.set(v, (counts.get(v) || 0) + 1);
   }
   const medianOf = (start, end) => { const length=end-start, mid=start+Math.floor(length/2); return length%2 ? sorted[mid] : sorted[mid-1]/2+sorted[mid]/2; };
+  sum += compensation;
+  mean = sum / n;
   const median = medianOf(0,n);
   const q1 = n<2 ? null : medianOf(0,Math.floor(n/2));
   const q3 = n<2 ? null : medianOf(Math.ceil(n/2),n);
@@ -105,15 +109,18 @@ export function weightedAverage(raw) {
   if (String(raw).length > 100000) throw new Error('Input is too long.');
   const lines = String(raw).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   if (!lines.length || lines.length > 1000) throw new Error('Enter 1–1,000 value and weight pairs.');
-  let weightedSum = 0, totalWeight = 0;
+  let weightedSum = 0, compensation = 0, totalWeight = 0;
   const pairs = lines.map((line, i) => {
     const parts = line.split(/[\s,;]+/).filter(Boolean);
     if (parts.length !== 2) throw new Error(`Line ${i + 1}: enter exactly one value and one weight.`);
     const value = numeric(parts[0]), weight = numeric(parts[1]);
     if (weight < 0 || weight > 1e9) throw new Error(`Line ${i + 1}: weight must be between 0 and 1 billion.`);
-    weightedSum += value * weight; totalWeight += weight;
+    const product = value * weight, next = weightedSum + product;
+    compensation += Math.abs(weightedSum) >= Math.abs(product) ? (weightedSum - next) + product : (product - next) + weightedSum;
+    weightedSum = next; totalWeight += weight;
     return [value, weight];
   });
+  weightedSum += compensation;
   if (totalWeight === 0) throw new Error('At least one weight must be greater than zero.');
   return { pairs, weightedSum, totalWeight, average: weightedSum / totalWeight };
 }

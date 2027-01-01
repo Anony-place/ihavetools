@@ -118,6 +118,9 @@ export function makeQrModules(lib, text, ecl = 'M') {
 
 /** Render a module matrix as a standalone SVG string (quiet zone included). */
 export function qrSvgString(modules, { fg = '#000000', bg = '#ffffff', margin = 4 } = {}) {
+  if (!/^#[0-9a-f]{6}$/i.test(fg) || !/^#[0-9a-f]{6}$/i.test(bg)) throw new Error('Choose six-digit hexadecimal QR colors.');
+  if (!Number.isInteger(margin) || margin < 0 || margin > 20) throw new Error('QR margin must be between 0 and 20 modules.');
+  if (!Array.isArray(modules) || modules.length < 21 || modules.length > 177 || modules.some(row => !Array.isArray(row) || row.length !== modules.length)) throw new Error('Invalid QR module matrix.');
   const size = modules.length;
   const total = size + margin * 2;
   let d = '';
@@ -168,9 +171,9 @@ export function parseUrlParts(raw) {
   const s = String(raw).trim();
   if (!s) throw new Error('Paste a URL first.');
   const looksLikeHostPort = /^[^/?#]+:\d+(?:[/?#]|$)/.test(s);
-  const hasScheme = s.includes('://') || (!looksLikeHostPort && /^[a-z][a-z0-9+.-]*:/i.test(s));
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(s) && !looksLikeHostPort || /^[a-z][a-z0-9+.-]*:\/\//i.test(s);
   let u;
-  if (hasScheme) {
+  if (hasScheme || /^[^/?#]+:\/\//.test(s)) {
     try { u = new URL(s); }
     catch { throw new Error(`“${s}” is not a valid URL. Check the address, like https://example.com/page?q=1`); }
   } else {
@@ -411,6 +414,7 @@ export function testRobotsBatch(rules,agent,raw) {
 /* ═══════════════════════════ Sitemap XML builder ═══════════════════════════ */
 function validateWebUrl(raw, label = 'URL') {
   if (typeof raw !== 'string' || raw.length >= 2048 || /[\x00-\x20\x7f]/.test(raw) || /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(raw)) throw new Error(`${label} must be a valid absolute URL under 2,048 characters, without whitespace or control characters.`);
+  if (!/^https?:\/\//i.test(raw)) throw new Error(`${label} must be an absolute HTTP(S) URL with http:// or https://.`);
   let u; try { u = new URL(raw); } catch { throw new Error(`${label} must be a valid absolute URL with http:// or https://.`); }
   if (u.href.length >= 2048) throw new Error(`${label} must be under 2,048 characters after URL encoding.`);
   if (!/^https?:$/.test(u.protocol) || !u.hostname || u.username || u.password || u.hash) throw new Error(`${label} must be an absolute HTTP(S) URL without credentials or a fragment.`);
@@ -666,12 +670,17 @@ const defs = {
   },
 
   'open-graph-preview'(root) {
-    const title = input({ type: 'text', value: 'How We Built a Faster Checkout', placeholder: 'Page title' });
-    const desc = input({ type: 'text', value: 'Cutting checkout time from 40 seconds to 12 — here is everything we learned.', placeholder: 'Description' });
-    const site = input({ type: 'text', value: 'example.com', placeholder: 'example.com' });
-    const url = input({ type: 'url', value: 'https://example.com/blog/faster-checkout', placeholder: 'https://…' });
+    const title = input({ type: 'text', placeholder: 'Page title' });
+    const desc = input({ type: 'text', placeholder: 'Description' });
+    const site = input({ type: 'text', placeholder: 'example.com' });
+    const url = input({ type: 'url', placeholder: 'https://…' });
     const image = input({ type: 'url', placeholder: 'https://example.com/social-image.jpg' });
     const alt = input({ type: 'text', placeholder: 'Describe the social image' });
+    const localImage = input({ type: 'file', accept: 'image/png,image/jpeg,image/webp' });
+    const localImageMessage = h('p', {class:'hint',role:'status','aria-live':'polite',text:'Optional local image preview. Nothing is uploaded.'});
+    const localImageStatus = {set:message=>{localImageMessage.textContent=message;}};
+    let previewUrl = '', previewName = '';
+    const clearLocalImage = () => { if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; previewName = ''; localImage.value = ''; };
     const status = statusLine('');
     const card = h('div', { class: 'preview-frame', style: 'margin-bottom:8px' });
     const out = resultPanel({ label: 'Open Graph tags' });
@@ -681,7 +690,10 @@ const defs = {
       try { if (u) validateWebUrl(u, 'Page URL'); if (img) validateWebUrl(img, 'Image URL'); }
       catch (e) { out.placeholder(); status.set(e.message, 'error'); return; }
       card.replaceChildren(h('div', { style: 'padding:14px' },
-        h('div', { style: 'height:150px;border-radius:8px;background:linear-gradient(135deg,var(--primary-soft),var(--surface-2));display:grid;place-items:center;color:var(--text-3);font-size:.85rem;margin-bottom:10px', text: img ? 'Image URL supplied — image not fetched' : 'Illustrative image placeholder — no image URL supplied' }),
+        previewUrl ? h('img', { src: previewUrl, alt: a || 'Selected local preview image', style:'width:100%;height:150px;object-fit:contain;border-radius:8px;background:var(--surface-2);margin-bottom:10px',
+          onload: e => { if (e.target.getAttribute('src') === previewUrl) localImageStatus.set(`Local preview: ${previewName} (${e.target.naturalWidth} × ${e.target.naturalHeight}) — not uploaded.`,'success'); },
+          onerror: e => { if (e.target.getAttribute('src') === previewUrl) { clearLocalImage(); localImageStatus.set('This file could not be decoded as an image. Choose another file.','error'); render(); } } }) :
+          h('div', { style: 'height:150px;border-radius:8px;background:linear-gradient(135deg,var(--primary-soft),var(--surface-2));display:grid;place-items:center;color:var(--text-3);font-size:.85rem;margin-bottom:10px', text: img ? 'Image URL supplied — image not fetched' : 'No image selected' }),
         h('div', { style: 'font-size:.78rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em', text: s || 'Site name' }),
         h('div', { style: 'font-weight:700;font-size:1.02rem;margin:2px 0', text: t || 'Page title' }),
         h('div', { style: 'font-size:.85rem;color:var(--text-2)', text: d || 'Page description' })));
@@ -700,12 +712,24 @@ const defs = {
       status.set(missing.length ? `Basic Open Graph data missing: ${missing.join(', ')}. Preview is illustrative; no image is fetched.` : 'Preview is illustrative; no image is fetched. Platforms may display or cache cards differently.', missing.length ? 'warning' : 'info');
     };
     [title, desc, site, url, image, alt].forEach((el) => el.addEventListener('input', render));
+    localImage.addEventListener('change', () => {
+      const file = localImage.files?.[0];
+      clearLocalImage();
+      if (!file) { localImageStatus.set('No local image selected.','info'); render(); return; }
+      if (!['image/png','image/jpeg','image/webp'].includes(file.type) || !file.size || file.size > 5 * 1024 * 1024) { localImageStatus.set('Choose a non-empty PNG, JPEG or WebP image up to 5 MiB.','error'); render(); return; }
+      try { previewUrl = URL.createObjectURL(file); previewName = file.name; localImageStatus.set('Loading selected image locally…','info'); render(); }
+      catch { clearLocalImage(); localImageStatus.set('Could not open the selected image.','error'); render(); }
+    });
+    window.addEventListener('pagehide', clearLocalImage, {once:true});
     root.append(
       field({ label: 'Title', control: title }),
       field({ label: 'Description', control: desc }),
       h('div', { class: 'field-row' }, field({ label: 'Site name', control: site }), field({ label: 'URL', control: url })),
       field({ label: 'Social image URL (optional)', control: image, hint: 'Public absolute HTTP(S) URL. This tool does not fetch or check the image.' }),
       field({ label: 'Social image alt text (optional)', control: alt, hint: 'Describe the image; only included when an image URL is provided.' }),
+      field({ label: 'Local preview image (optional)', control: localImage, hint:'PNG, JPEG or WebP up to 5 MiB. Shown only in the preview; enter the public image URL separately for generated tags.' }),
+      actionsRow(btn({label:'Clear local image',variant:'ghost',onClick:()=>{clearLocalImage();localImageStatus.set('Local image cleared.','info');render();}})),
+      localImageMessage,
       h('h3', { text: 'Illustrative share card', style: 'margin:8px 0 10px' }), card, status, h('br'), out.panel);
     render();
   },

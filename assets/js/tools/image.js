@@ -116,6 +116,7 @@ export function batchFilename(name, index, fmt, prefix = '') {
 
 /* ═══════════════════════════ EXIF / metadata parsing (real implementation) ═══════════════════════════ */
 export function parseImageMetadata(buffer) {
+  if(ArrayBuffer.isView(buffer))buffer=buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength);
   const type = sniffImageType(buffer);
   if (type === 'jpeg') return { type, ...parseJpeg(buffer) };
   if (type === 'png') return { type, ...parsePng(buffer) };
@@ -1044,11 +1045,12 @@ const defs = {
     let fileName = 'optimized.svg';
     let lastOutput = '';
     let lastDataUri = '';
+    let sourceRevision=0;
 
     const svgIn = textarea({
       rows: 10,
       mono: true,
-      value: sampleSvg,
+      value: '',
       placeholder: 'Paste raw <svg>…</svg> markup here or drop an .svg file above…',
       'aria-label': 'SVG source code',
     });
@@ -1081,23 +1083,35 @@ const defs = {
       multiple: false,
       title: 'Drop an .svg file here or paste code below',
       sub: 'Processed 100% locally — SVG never leaves your device (max 10 MB)',
-      onReject: () => status.set('Please choose a valid .svg file up to 10 MB.', 'error'),
+      onReject: () => {sourceRevision++;zone.clear();resetOutput();status.set('Please choose a valid .svg file up to 10 MiB.', 'error');},
       onFiles: async ([file]) => {
         if (!file) return;
-        if (file.size > 10 * 1024 * 1024) { status.set('SVG file must be 10 MB or smaller.', 'error'); return; }
-        fileName = `${String(file.name).replace(/\.svg$/i, '')}.min.svg`;
-        svgIn.value = await readFile(file, 'text');
-        run();
+        const token=++sourceRevision;zone.clear();resetOutput();
+        if (file.size > 10 * 1024 * 1024) { status.set('SVG file must be 10 MiB or smaller.', 'error'); return; }
+        try{
+          const svg=await readFile(file,'text');
+          if(token!==sourceRevision)return;
+          fileName=`${String(file.name).replace(/\.svg$/i,'')}.min.svg`;
+          svgIn.value=svg;run();
+        }catch(e){if(token===sourceRevision)status.set(e.message,'error');}
       },
     });
 
+    const resetOutput=()=>{lastOutput='';lastDataUri='';outPanel.placeholder();previewImg.removeAttribute('src');grid.replaceChildren();};
+    const validateSvg=raw=>{
+      if(!raw.trim())throw new Error('Paste SVG markup or drop an .svg file first.');
+      const parsed=new DOMParser().parseFromString(raw,'image/svg+xml');
+      if(parsed.querySelector('parsererror')||parsed.documentElement.localName!=='svg'||parsed.documentElement.namespaceURI!=='http://www.w3.org/2000/svg')throw new Error('Enter a well-formed SVG with the standard SVG namespace.');
+    };
     const run = () => {
       try {
+        validateSvg(svgIn.value);
         const res = optimizeSvg(svgIn.value, {
           stripMeta: stripMeta.querySelector('input').checked,
           removeEmpty: removeEmpty.querySelector('input').checked,
           precision: precisionSel.value === 'keep' ? null : Number(precisionSel.value),
         });
+        validateSvg(res.output);
         lastOutput = res.output;
         lastDataUri = svgToDataUri(res.output);
         outPanel.set(res.output);
@@ -1109,17 +1123,14 @@ const defs = {
         ]);
         status.set(`Optimized SVG cleanly — saved ${res.savedPercent.toFixed(1)}% ✓`, 'success');
       } catch (e) {
-        lastOutput = '';
-        lastDataUri = '';
-        outPanel.placeholder();
-        previewImg.removeAttribute('src');
-        grid.replaceChildren();
+        resetOutput();
         status.set(e.message, 'error');
       }
     };
 
     [stripMeta.querySelector('input'), removeEmpty.querySelector('input'), precisionSel].forEach((el) => el.addEventListener('change', run));
-    svgIn.addEventListener('input', run);
+    svgIn.addEventListener('input',()=>{sourceRevision++;fileName='optimized.svg';run();});
+    window.addEventListener('pagehide',()=>{sourceRevision++;},{once:true});
 
     root.append(
       zone,
@@ -1134,20 +1145,23 @@ const defs = {
       actionsRow(
         btn({ label: 'Optimize SVG', icon: 'zap', onClick: run }),
         copyButton(() => (lastDataUri ? `url("${lastDataUri}")` : ''), { label: 'Copy CSS Data URI', small: false }),
-        downloadButton(() => lastOutput, fileName, { label: 'Download .svg', mime: 'image/svg+xml;charset=utf-8', small: false })
+        btn({label:'Download .svg',variant:'secondary',icon:'download',onClick:()=>{if(!lastOutput){status.set('Optimize a valid SVG first.','error');return;}if(!downloadBlob(new Blob([lastOutput],{type:'image/svg+xml;charset=utf-8'}),fileName))status.set('Could not start download.','error');}}),
+        btn({label:'Load example',variant:'ghost',onClick:()=>{if(svgIn.value.trim()){status.set('Clear the editor before loading an example.','warning');return;}svgIn.value=sampleSvg;sourceRevision++;run();status.set('Example SVG loaded. Replace it with your own source to optimize your files.','info');}}),
+        btn({label:'Clear',variant:'ghost',onClick:()=>{sourceRevision++;svgIn.value='';fileName='optimized.svg';zone.clear();resetOutput();status.set('Cleared. Paste SVG or load a file.','info');}})
       ),
       grid,
       outPanel.panel,
       status,
-      privacyNote('Optimized locally in your browser. Previews render inside an isolated <img> tag so embedded scripts in untrusted SVGs cannot execute.')
+      privacyNote('Optimized locally. Previews render inside an isolated <img> tag. This is not an SVG sanitizer: exported markup may contain active content. Review trusted source before opening or embedding.')
     );
-    run();
+    resetOutput();
   },
 
   'favicon-generator'(root) {
     let sourceImg = null;
     let sourceName = 'favicon';
     let lastPack = null;
+    let selection=0, packRevision=0;
 
     const modeSeg = segControl({
       ariaLabel: 'Icon source mode',
@@ -1179,19 +1193,19 @@ const defs = {
       multiple: false,
       title: 'Drop a square logo or photo (PNG, JPG, WebP, SVG)',
       sub: 'Converted locally into .ico + PNG favicons — never uploaded',
-      onReject: () => status.set('Choose an image up to 200 MB.', 'error'),
+      onReject: () => {selection++;sourceImg=null;sourceName='favicon';zone.clear();uploadInfo.replaceChildren();renderAll();status.set('Choose an image up to 100 MiB.','error');},
       onFiles: async ([file]) => {
         if (!file) return;
+        const token=++selection;sourceImg=null;sourceName='favicon';uploadInfo.replaceChildren();zone.clear();renderAll();
         try {
-          const url = URL.createObjectURL(file);
-          const img = new Image();
-          await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('Could not decode this image file.')); img.src = url; });
-          URL.revokeObjectURL(url);
-          sourceImg = img;
-          sourceName = baseName(file.name);
-          uploadInfo.replaceChildren(filePill(file, () => { sourceImg = null; uploadInfo.replaceChildren(); renderAll(); }));
+          if(file.size>100*1024*1024)throw new Error('Choose an image up to 100 MiB.');
+          const img=await loadImage(file);
+          if(token!==selection)return;
+          validateCanvasSize(img.naturalWidth,img.naturalHeight);
+          sourceImg=img;sourceName=baseName(file.name);
+          uploadInfo.replaceChildren(filePill(file),btn({label:'Remove image',variant:'ghost',onClick:()=>{selection++;sourceImg=null;sourceName='favicon';uploadInfo.replaceChildren();zone.clear();renderAll();}}));
           renderAll();
-        } catch (e) { status.set(e.message, 'error'); }
+        } catch(e){if(token===selection)status.set(e.message,'error');}
       },
     });
     uploadWrap.append(zone, uploadInfo);
@@ -1226,6 +1240,7 @@ const defs = {
         ctx.closePath();
         ctx.clip();
       }
+      if (modeSeg.getValue() === 'upload' && !sourceImg) throw new Error('Choose an actual image before generating uploaded favicons.');
       if (modeSeg.getValue() === 'upload' && sourceImg) {
         const iw = sourceImg.naturalWidth || sourceImg.width || 1;
         const ih = sourceImg.naturalHeight || sourceImg.height || 1;
@@ -1236,7 +1251,7 @@ const defs = {
       } else {
         ctx.fillStyle = bgColor.value || '#4f46e5';
         ctx.fillRect(0, 0, size, size);
-        const txt = (badgeText.value || 'iH').trim().slice(0, 3);
+        const txt = [...badgeText.value.trim()].slice(0,3).join('');
         const fontSize = Math.round(size * (txt.length <= 1 ? 0.62 : txt.length === 2 ? 0.50 : 0.38));
         ctx.fillStyle = fgColor.value || '#ffffff';
         ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
@@ -1262,8 +1277,12 @@ const defs = {
     };
 
     const renderAll = () => {
-      lastPack = null;
+      packRevision++;lastPack = null;
       tabTitle.textContent = siteName.value.trim() || 'My Website';
+      if(modeSeg.getValue()==='upload'&&!sourceImg){
+        tabIconImg.removeAttribute('src');previewGrid.replaceChildren();htmlPanel.placeholder();
+        status.set('Drop an image above to generate your favicon pack.','info');return;
+      }
       const sizes = [
         { sz: 16, label: '16×16 Tab' },
         { sz: 32, label: '32×32 Standard' },
@@ -1295,8 +1314,10 @@ const defs = {
     const buildPack = async () => {
       if (modeSeg.getValue() === 'upload' && !sourceImg) throw new Error('Drop an image first or switch to Design badge icon.');
       const sizes = [16, 32, 48, 180, 192, 512];
+      const token=packRevision;
       const pngs = {};
-      for (const sz of sizes) pngs[sz] = await canvasToPngBytes(drawToCanvas(sz));
+      for (const sz of sizes) {if(token!==packRevision)throw new Error('Icon settings changed. Generate the pack again.');pngs[sz] = await canvasToPngBytes(drawToCanvas(sz));}
+      if(token!==packRevision)throw new Error('Icon settings changed. Generate the pack again.');
       const icoBytes = buildIcoFromPngs([
         { size: 16, png: pngs[16] },
         { size: 32, png: pngs[32] },
@@ -1313,7 +1334,7 @@ const defs = {
         background_color: '#ffffff',
         display: 'standalone',
       }, null, 2);
-      lastPack = { pngs, icoBytes, manifest };
+      lastPack = { pngs, icoBytes, manifest, html:buildFaviconHtml({themeColor:bgColor.value,siteName:siteName.value.trim()||'My Website'}), name:modeSeg.getValue()==='upload'?sourceName:'favicon', token };
       return lastPack;
     };
 
@@ -1321,8 +1342,9 @@ const defs = {
       try {
         status.set('Building multi-size favicon.ico locally…', 'info');
         const pack = lastPack || await buildPack();
-        downloadBlob(new Blob([pack.icoBytes], { type: 'image/x-icon' }), 'favicon.ico');
-        status.set(`Downloaded favicon.ico (${fmtBytes(pack.icoBytes.byteLength)}, 16/32/48px) ✓`, 'success');
+        if(pack.token!==packRevision)return;
+        if(!downloadBlob(new Blob([pack.icoBytes], { type: 'image/x-icon' }), 'favicon.ico'))throw new Error('Could not start the download.');
+        status.set(`Download started: favicon.ico (${fmtBytes(pack.icoBytes.byteLength)}, 16/32/48px) ✓`, 'success');
       } catch (e) { status.set(e.message, 'error'); }
     };
 
@@ -1331,6 +1353,7 @@ const defs = {
         status.set('Packaging all favicon PNGs, favicon.ico and site.webmanifest…', 'info');
         const pack = lastPack || await buildPack();
         const { zipSync } = await import('../../vendor/fflate.js');
+        if(pack.token!==packRevision)return;
         const enc = new TextEncoder();
         const zipped = zipSync({
           'favicon.ico': pack.icoBytes,
@@ -1341,10 +1364,10 @@ const defs = {
           'android-chrome-192x192.png': pack.pngs[192],
           'android-chrome-512x512.png': pack.pngs[512],
           'site.webmanifest': enc.encode(pack.manifest),
-          'favicon-tags.html': enc.encode(buildFaviconHtml({ themeColor: bgColor.value || '#4f46e5', siteName: siteName.value.trim() || 'My Website' })),
+          'favicon-tags.html': enc.encode(pack.html),
         });
-        downloadBlob(new Blob([zipped], { type: 'application/zip' }), `${sourceName}-favicons.zip`);
-        status.set(`Downloaded ${sourceName}-favicons.zip (${fmtBytes(zipped.byteLength)} — 9 files ready to deploy) ✓`, 'success');
+        if(!downloadBlob(new Blob([zipped], { type: 'application/zip' }), `${pack.name}-favicons.zip`))throw new Error('Could not start the download.');
+        status.set(`Download started: ${pack.name}-favicons.zip (${fmtBytes(zipped.byteLength)} — 9 files ready to deploy) ✓`, 'success');
       } catch (e) { status.set(e.message, 'error'); }
     };
 
@@ -1366,6 +1389,7 @@ const defs = {
       status,
       privacyNote('All favicon PNGs, binary .ico container and manifest are generated locally in your browser.')
     );
+    window.addEventListener('pagehide',()=>{selection++;packRevision++;},{once:true});
     syncMode();
     renderAll();
   },
@@ -1384,11 +1408,13 @@ const defs = {
       disabled: true,
       onClick: async () => {
         if (!items.length) return;
+        const token=revision, selected=[...items];
         try {
           const { zipSync } = await import('../../vendor/fflate.js');
-          const files = {};
+          const files = Object.create(null);
           const used = new Set();
-          for (const it of items) {
+          for (const it of selected) {
+            if(token!==revision)return;
             let name = it.cleanName;
             let n = 2;
             while (used.has(name)) {
@@ -1399,8 +1425,9 @@ const defs = {
             files[name] = new Uint8Array(await it.blob.arrayBuffer());
           }
           const zipped = zipSync(files, { level: 0 });
-          downloadBlob(new Blob([zipped], { type: 'application/zip' }), 'clean-photos.zip');
-          toast(`Downloaded clean-photos.zip (${items.length} files)`, 'success');
+          if(token!==revision)return;
+          if(!downloadBlob(new Blob([zipped], { type: 'application/zip' }), 'clean-photos.zip'))throw new Error('Could not start download.');
+          toast(`Download started: clean-photos.zip (${selected.length} files)`, 'success');
         } catch (e) { status.set(e.message, 'error'); }
       },
     });
@@ -1427,49 +1454,59 @@ const defs = {
         const c = document.createElement('canvas');
         c.width = img.naturalWidth || img.width;
         c.height = img.naturalHeight || img.height;
+        validateCanvasSize(c.width,c.height);
         const ctx = c.getContext('2d');
         if (!ctx) throw new Error('Canvas 2D unavailable.');
         ctx.drawImage(img, 0, 0);
-        const blob = await new Promise((res) => c.toBlob(res, mime, 0.94));
+        const blob = await canvasToBlob(c,mime,0.94);
         if (!blob) throw new Error(`Could not re-encode ${file.name}.`);
         return blob;
       } finally { URL.revokeObjectURL(url); }
     };
 
     const processFiles = async (files) => {
+      zone.clear();
       const batch = files.slice(0, 25);
       const token = ++revision;
       items = [];
       listWrap.replaceChildren();
       grid.replaceChildren();
       zipBtn.disabled = true;
+      if(files.length>25){status.set('Choose at most 25 images per batch.','error');return;}
       status.set(`Cleaning metadata from ${batch.length} image${batch.length === 1 ? '' : 's'} locally…`, 'info');
 
       let totalOrig = 0;
       let totalClean = 0;
-      let totalTags = 0;
+      let totalTags = 0, unknownTags = 0;
       const processed = [];
 
       for (const file of batch) {
         if (token !== revision) return;
         try {
+          if(file.size>100*1024*1024)throw new Error('Choose an image no larger than 100 MiB.');
           const ab = await readFile(file, 'buffer');
           if (token !== revision) return;
           const bytes = new Uint8Array(ab);
           const kind = sniffImageType(bytes);
-          let foundTags = 0;
+          // The partial metadata parser returns grouped EXIF fields, not an
+          // entries array. Don't turn unsupported or unreadable metadata into a
+          // fake zero count. PNG counts are metadata chunks, not EXIF fields.
+          let foundTags = null;
           try {
-            const meta = parseImageMetadata(bytes);
-            foundTags = Array.isArray(meta?.entries) ? meta.entries.length : 0;
-          } catch { foundTags = 0; }
+            const meta=parseImageMetadata(ab);
+            if(meta.type==='jpeg' && meta.exif)foundTags=Object.values(meta.exif).reduce((n,group)=>n+Object.keys(group).length,0);
+            else if(meta.type==='jpeg' && meta.hasExif===false)foundTags=0;
+            else if(meta.type==='png' && meta.chunks && !meta.summary.some(([k])=>k==='Note'))foundTags=meta.chunks.filter(([name])=>['tEXt','zTXt','iTXt','eXIf','tIME','iCCP','pHYs','gAMA','cHRM','sRGB'].includes(name)).length;
+          } catch { /* count unknown */ }
 
           let cleanBlob;
           let method;
           let ext = 'jpg';
           if (kind === 'jpeg') {
+            const decoded=await loadImage(file);validateCanvasSize(decoded.naturalWidth,decoded.naturalHeight);
             const stripped = stripJpegMetadata(bytes);
             cleanBlob = new Blob([stripped.bytes], { type: 'image/jpeg' });
-            method = `Lossless binary strip (${stripped.removedSegments} metadata segment${stripped.removedSegments === 1 ? '' : 's'} removed)`;
+            method = `Without pixel re-encoding (EXIF orientation/color may change); binary strip (${stripped.removedSegments} metadata segment${stripped.removedSegments === 1 ? '' : 's'} removed)`;
             ext = 'jpg';
           } else if (kind === 'png') {
             cleanBlob = await cleanViaCanvas(file, 'image/png');
@@ -1486,7 +1523,7 @@ const defs = {
           const cleanName = `${baseName(file.name)}-clean.${ext}`;
           totalOrig += bytes.byteLength;
           totalClean += cleanBlob.size;
-          totalTags += foundTags;
+          if(foundTags===null)unknownTags++;else totalTags += foundTags;
           processed.push({ name: file.name, cleanName, origSize: bytes.byteLength, cleanSize: cleanBlob.size, foundTags, method, blob: cleanBlob });
         } catch (e) {
           processed.push({ name: file.name, error: e.message });
@@ -1503,7 +1540,7 @@ const defs = {
         return h('div', { class: 'exif-item' },
           h('div', { class: 'exif-item-main' },
             h('strong', { text: it.cleanName }),
-            h('span', { class: 'exif-item-meta', text: `${fmtBytes(it.origSize)} → ${fmtBytes(it.cleanSize)} · ${it.foundTags} tag${it.foundTags === 1 ? '' : 's'} detected · ${it.method}` })),
+            h('span', { class: 'exif-item-meta', text: `${fmtBytes(it.origSize)} → ${fmtBytes(it.cleanSize)} · ${it.foundTags===null?'metadata count unavailable':`${it.foundTags} selected metadata entr${it.foundTags===1?'y':'ies'} detected`} · ${it.method}` })),
           h('div', { class: 'exif-item-actions' },
             btn({ label: 'Download', variant: 'secondary', icon: 'download', onClick: () => downloadBlob(it.blob, it.cleanName) })));
       }));
@@ -1513,11 +1550,11 @@ const defs = {
         const saved = Math.max(0, totalOrig - totalClean);
         grid.set([
           { label: 'Photos cleaned', value: String(items.length), kind: 'good' },
-          { label: 'Metadata tags found', value: String(totalTags) },
-          { label: 'Bytes stripped', value: fmtBytes(saved), kind: saved > 0 ? 'good' : '' },
+          { label: 'Selected metadata entries detected', value: unknownTags===items.length?'Not available':`${totalTags}${unknownTags?` (${unknownTags} uncounted)`:''}` },
+          { label: 'Net size reduction', value: fmtBytes(saved), kind: saved > 0 ? 'good' : '' },
           { label: 'Clean total size', value: fmtBytes(totalClean) },
         ]);
-        status.set(`Cleaned ${items.length} photo${items.length === 1 ? '' : 's'} locally — GPS, EXIF and camera metadata stripped ✓`, 'success');
+        status.set(`Processed ${items.length} of ${batch.length} photos locally. Hidden metadata removal is best-effort, not proof of anonymization. Inspect output before sharing.`,items.length===batch.length?'success':'warning');
       } else {
         status.set('No supported images could be processed.', 'error');
       }
@@ -1527,18 +1564,19 @@ const defs = {
       accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
       multiple: true,
       title: 'Drop JPG, PNG or WebP photos to strip EXIF metadata',
-      sub: 'Up to 25 photos at once · Lossless JPEG stripping · 100% browser-local',
-      onReject: () => status.set('Choose valid image files up to 200 MB each.', 'error'),
+      sub: 'Up to 25 photos at once · No JPEG pixel re-encoding · 100% browser-local',
+      onReject: () => {revision++;items=[];listWrap.replaceChildren();grid.replaceChildren();zipBtn.disabled=true;zone.clear();status.set('Choose valid image files up to 100 MiB each.','error');},
       onFiles: (files) => processFiles(files),
     });
 
+    window.addEventListener('pagehide',()=>{revision++;},{once:true});
     root.append(
       zone,
       actionsRow(zipBtn, clearBtn),
       grid,
       listWrap,
       status,
-      privacyNote('JPEGs are stripped losslessly at the binary marker level without re-compressing pixels; PNG/WebP are re-encoded cleanly via Canvas. Nothing is ever uploaded.')
+      privacyNote('JPEG pixel data is not re-compressed, but removing orientation/color metadata may change appearance. PNG/WebP are re-encoded via Canvas; quality, animation, metadata and colors can change. Review your output; not proof of anonymization. Files stay local.')
     );
   },
 };
@@ -1577,15 +1615,13 @@ export function optimizeSvg(svgText, { stripMeta = true, removeEmpty = true, pre
       return String(Number(n.toFixed(precision)));
     };
     out = out.replace(/(\b(?:d|points|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|stroke-width)=")([^"]+)(")/g, (_, pre, val, post) => {
-      const compact = val.replace(/-?\d+\.\d+/g, roundNum).replace(/\s+/g, ' ').trim();
+      const compact = /[eE][-+]?\d/.test(val) ? val : val.replace(/-?\d+\.\d+/g, roundNum);
       return `${pre}${compact}${post}`;
     });
   }
-  out = out
-    .replace(/>\s+</g, '><')
-    .replace(/\s{2,}/g, ' ')
-    .replace(/\s+\/>/g, '/>')
-    .trim();
+  // Preserve whitespace in text nodes, CDATA, styles and quoted attributes.
+  // Removing meaningful whitespace (e.g. between tspans) changes rendering.
+  out = out.trim();
 
   const originalBytes = new TextEncoder().encode(raw).length;
   const outputBytes = new TextEncoder().encode(out).length;
@@ -1651,7 +1687,7 @@ export function buildFaviconHtml({ themeColor = '#4f46e5', siteName = 'My Websit
   ].join('\n');
 }
 
-/** Losslessly strip EXIF (APP1), Photoshop/IPTC (APP13), Adobe (APP14) and COM segments from a JPEG byte stream. */
+/** Strip EXIF (APP1), Photoshop/IPTC (APP13) and other nonessential application/comment segments from a JPEG byte stream. */
 export function stripJpegMetadata(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) {
     throw new Error('Input is not a valid JPEG file.');
@@ -1660,48 +1696,54 @@ export function stripJpegMetadata(bytes) {
   let pos = 2;
   let removedSegments = 0;
   let removedBytes = 0;
-  const STRIP_MARKERS = new Set([0xE1, 0xE2, 0xED, 0xEE, 0xFE]);
-
-  while (pos < bytes.byteLength) {
-    if (bytes[pos] !== 0xFF) {
-      chunks.push(bytes.subarray(pos));
+  const STRIP_MARKERS = new Set([0xE1,0xE2,0xE3,0xE4,0xE5,0xE6,0xE7,0xE8,0xE9,0xEA,0xEB,0xEC,0xED,0xEF,0xFE]);
+  let sawEnd=false;
+  let scan=false;
+  while(pos<bytes.byteLength){
+    if(scan){
+      const start=pos;
+      while(pos<bytes.byteLength){
+        if(bytes[pos]!==0xFF){pos++;continue;}
+        let p=pos+1;
+        while(p<bytes.byteLength&&bytes[p]===0xFF)p++;
+        if(p>=bytes.byteLength)throw new Error('JPEG contains a truncated scan.');
+        const marker=bytes[p];
+        if(marker===0x00 || (marker>=0xD0&&marker<=0xD7)){pos=p+1;continue;}
+        break;
+      }
+      chunks.push(bytes.subarray(start,pos));scan=false;
+      if(pos===bytes.byteLength)throw new Error('JPEG has no end marker.');
+    }
+    if(bytes[pos]!==0xFF)throw new Error('JPEG contains an invalid marker.');
+    let markerPos=pos;
+    while(markerPos<bytes.byteLength&&bytes[markerPos]===0xFF)markerPos++;
+    if(markerPos>=bytes.byteLength)throw new Error('JPEG contains a truncated marker.');
+    const marker=bytes[markerPos];
+    if(marker===0xD9){
+      chunks.push(bytes.subarray(pos,markerPos+1));sawEnd=true;
+      const trailing=bytes.byteLength-markerPos-1;
+      if(trailing){removedSegments++;removedBytes+=trailing;}
       break;
     }
-    let markerPos = pos;
-    while (markerPos < bytes.byteLength && bytes[markerPos] === 0xFF) markerPos++;
-    if (markerPos >= bytes.byteLength) {
-      chunks.push(bytes.subarray(pos));
-      break;
+    if(marker===0x01||(marker>=0xD0&&marker<=0xD7)){
+      chunks.push(bytes.subarray(pos,markerPos+1));pos=markerPos+1;continue;
     }
-    const marker = bytes[markerPos];
-    // SOS (0xDA) or EOI (0xD9): copy remainder of entropy-coded scan verbatim
-    if (marker === 0xDA || marker === 0xD9) {
-      chunks.push(bytes.subarray(pos));
-      break;
-    }
-    // Standalone markers without length (RST0-RST7, TEM)
-    if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
-      chunks.push(bytes.subarray(pos, markerPos + 1));
-      pos = markerPos + 1;
-      continue;
-    }
-    if (markerPos + 2 >= bytes.byteLength) {
-      chunks.push(bytes.subarray(pos));
-      break;
-    }
-    const segLen = (bytes[markerPos + 1] << 8) | bytes[markerPos + 2];
-    const segEnd = markerPos + 1 + segLen;
-    if (segLen < 2 || segEnd > bytes.byteLength) {
-      throw new Error('JPEG contains a malformed or truncated marker segment.');
-    }
-    if (STRIP_MARKERS.has(marker)) {
-      removedSegments++;
-      removedBytes += segEnd - pos;
-    } else {
-      chunks.push(bytes.subarray(pos, segEnd));
-    }
-    pos = segEnd;
+    if(markerPos+2>=bytes.byteLength)throw new Error('JPEG contains a truncated marker segment.');
+    const segLen=(bytes[markerPos+1]<<8)|bytes[markerPos+2],segEnd=markerPos+1+segLen;
+    if(segLen<2||segEnd>bytes.byteLength)throw new Error('JPEG contains a malformed or truncated marker segment.');
+    // APP14 Adobe carries decoding information for CMYK, keep it. JFIF APP0
+    // is retained for compatibility; remove non-JFIF APP0 and JFIF thumbnails.
+    const payload=bytes.subarray(markerPos+3,segEnd);
+    const jfif=marker===0xE0&&payload[0]===74&&payload[1]===70&&payload[2]===73&&payload[3]===70&&payload[4]===0;
+    if(STRIP_MARKERS.has(marker)||(marker===0xE0&&!jfif)){
+      removedSegments++;removedBytes+=segEnd-pos;
+    }else if(jfif&&payload.length>14){
+      const short=Uint8Array.from([0xFF,0xE0,0,16,...payload.subarray(0,12),0,0]);
+      chunks.push(short);removedSegments++;removedBytes+=segEnd-pos-short.length;
+    }else chunks.push(bytes.subarray(pos,segEnd));
+    scan=marker===0xDA;pos=segEnd;
   }
+  if(!sawEnd)throw new Error('JPEG has no end marker.');
 
   let total = 0;
   for (const c of chunks) total += c.byteLength;
