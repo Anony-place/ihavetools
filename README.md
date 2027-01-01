@@ -1,7 +1,7 @@
 # iHaveTools
 
-**129 free online tools. No sign-up or file uploads.** Every tool runs
-in your browser. Optional share links contain inputs; YouTube thumbnails load from its CDN.
+**185 free online tools. No sign-up required.** Most processing runs locally in
+your browser. Optional share links contain inputs; external resources and sandboxed ads on discovery pages have privacy exceptions.
 
 **Live site:** https://i-have-tools.vercel.app/ (Vercel, auto-deployed from `main` on every merge)
 
@@ -60,16 +60,16 @@ scripts/
   build.mjs        ← generates every HTML page (home, categories, tools,
                      about/privacy/terms, 404), sitemap, llms.txt, sprite,
                      search index — all from registry.js
-  test-tools.mjs   ← 203 engine tests (pure logic, run in Node)
+  test-tools.mjs   ← 321 engine tests (pure logic, run in Node)
   test-dom.mjs     ← DOM tests: loads built pages into jsdom and drives real UIs
   test-chrome.mjs  ← jsdom site-chrome tests: homepage, search, theme, nav, install
   test-sw.mjs      ← service worker lifecycle, offline, privacy and cache-limit regression tests
   test-browser.mjs ← real Chromium mobile layouts, downloads, sample axe and offline checks
-  link-check.mjs   ← 20 integrity checks: dead links, sitemap↔files, SEO meta,
+  link-check.mjs   ← 29 integrity checks: dead links, sitemap↔files, SEO meta,
                      performance & trust invariants (no registry in browser…)
 ```
 
-See **PLAN.md** for the SEO/speed roadmap (what is done, what is next).
+See **PLAN.md** for the SEO/speed roadmap. The major upgrade audit covers every registered tool; see `docs/upgrade-site.md`, `docs/upgrade-media.md`, `docs/upgrade-numbers.md`, and `docs/upgrade-dev.md` for verified cases and limitations. Run `npm run test:upgrades` with Chromium available for the per-tool functionality regressions. `npm run package` creates an allowlisted public `dist/` output.
 
 - Pages are **pre-rendered at build time** (`node scripts/build.mjs`) with full
   per-page SEO: unique title/description, canonical URL, Open Graph/Twitter

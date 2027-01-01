@@ -1,13 +1,27 @@
 # iHaveTools — Pura Plan (Complete Roadmap)
 
 > **Goal:** Google par rank karne wali, lightning-fast, best-quality free tools site.
-> **Updated:** 2026-11-07 · **Live:** https://i-have-tools.vercel.app (Vercel,
-> `main` par merge = auto-deploy) · **Tools:** 133 (107 guides)
+> **Updated:** 2027-01-01 · **Live:** https://i-have-tools.vercel.app (Vercel,
+> `main` par merge = auto-deploy) · **Tools:** 185 registered routes
 >
 > **🧭 KAAM KARNE KA RULE (2026-11-01 se):** Chhote-chhote changes ke liye
 > baar-baar branch nahi banega. **Pehle ye pura plan, phir ek branch = ek
 > BADA batch = ek PR.** Har batch ke end par: `npm run check` full green →
 > PR → CI + Vercel preview pass → merge → production verify → PLAN tick.
+
+---
+
+## Major quality upgrade — January 2027
+
+One substantial PR, no intermediate production deploy. Acceptance criteria:
+
+1. [x] Inventory 185/185 tools and test representative actual outputs and invalid inputs across media, numerical, developer, data, text, web, security, color and misc engines. Preserve useful labeled examples and test fixtures; do not present them as user results.
+2. [x] Correct verified functionality and honesty defects: local Python runtime/input, invoice pagination/empty state, actual file export/signature/EXIF integrity, current and historic tax and HRA rules, stale calculation results, real data parsing and feedback, bounded workers and state handling.
+3. [x] Improve task search, small-screen layouts, keyboard/accessibility, industry-standard local fonts, accurate privacy disclosure, sandboxed discovery ads, no third-party ad scripts on tool pages and no remote root-worker code. Preserve the banner and native placements; actual ad revenue and provider behavior are not certified by local tests.
+4. [x] Validate 185/185 route mounts at 320px, 390px and 1600px using real Chromium; verify actual per-tool output tests, 321 engine tests, 272 DOM tests, 13 site-chrome tests, 30 integrity checks and service-worker checks. npm production dependency audit returned zero known vulnerabilities; this is not a complete security audit. Broad real Chromium interactions/downloads, representative light/dark axe and offline tests also passed.
+5. [ ] One final PR with automated CI check and one Vercel preview; merge once, verify exact production commit and public alias. Record final verification in PR/Activity rather than triggering a separate production deploy solely to tick documentation.
+
+Per-tool evidence and explicit limits: [media](docs/upgrade-media.md), [numbers](docs/upgrade-numbers.md), [developer tools](docs/upgrade-dev.md), [site](docs/upgrade-site.md). All files in test suites are synthetic fixtures. No claim of universal physical-device or browser compatibility.
 
 ---
 

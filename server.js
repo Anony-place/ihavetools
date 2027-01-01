@@ -72,7 +72,7 @@ const REDIRECTS = new Map([
   ['/tools/md-to-pdf/', '/tools/markdown-to-pdf/'],
 ]);
 
-const BLOCKED_PREFIXES = ['/scripts', '/node_modules', '/.'];
+const BLOCKED_PREFIXES = ['/scripts', '/node_modules', '/docs', '/dist', '/.'];
 const BLOCKED_EXACT = new Set([
   '/server.js',
   '/package.json',
@@ -93,6 +93,10 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
+  if (/^\/tools\/python-playground\/?$/.test(req.path) || req.path === '/assets/js/python-worker.js') {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+  }
   const redirectTarget = REDIRECTS.get(req.path);
   if (redirectTarget) {
     return res.redirect(301, redirectTarget);

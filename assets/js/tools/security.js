@@ -114,7 +114,7 @@ export function passwordEntropyBits(length, charsetSize) {
   return Math.log2(charsetSize) * length;
 }
 
-/* Strength analysis (offline-attack model: 1e10 guesses/sec) */
+/* Local pattern heuristic, not a breach lookup or estimate of real entropy. */
 const COMMON = new Set(['123456','password','123456789','12345678','12345','qwerty','1234567','111111','1234567890','123123','abc123','1234','password1','iloveyou','000000','qwerty123','zaq12wsx','dragon','sunshine','princess','letmein','654321','monkey','27653','1qaz2wsx','123321','qwertyuiop','superman','asdfghjkl','admin','welcome','login','master','hello','freedom','whatever','qazwsx','trustno1','batman','passw0rd','football','baseball','starwars','silver','white','whatever','cookie','flower','shadow','michael','ninja','solo','summer','winter','spring','test','abcd1234','asdf','zxcvbnm','qwerty12','987654321','123abc','file13','kittycat','9876543210','asdfgh','p@ssw0rd','passwort','pass1234','senha123','qwerty123456','1q2w3e4r','112233','121212','gamer','abcdef','aaaaaa','Password123','P@ssword1','Admin123']);
 export function analyzePassword(pw) {
   if (!pw) return null;
@@ -123,15 +123,16 @@ export function analyzePassword(pw) {
   if (/[A-Z]/.test(pw)) pool += 26;
   if (/[0-9]/.test(pw)) pool += 10;
   if (/[^A-Za-z0-9]/.test(pw)) pool += 33;
-  let bits = pw.length * Math.log2(pool || 1);
+  const length = Array.from(pw).length;
+  let bits = length * Math.log2(pool || 1);
   const issues = [];
   const lower = pw.toLowerCase();
-  const contained = [...COMMON].map(c => c.toLowerCase()).find((c) => c.length >= 6 && lower.includes(c));
+  const contained = [...COMMON].map(c => c.toLowerCase()).find(c => lower === c || (c.length >= 6 && lower.includes(c)));
   if (contained) { bits = Math.min(bits, 8); issues.push(`It contains the common password “${contained}” — dictionary attacks try these first, regardless of what surrounds them.`); }
-  if (pw.length < 8) issues.push('Shorter than 8 characters — length is the strongest predictor of strength. Aim for 14+.');
-  if (/^(.)\1+$/.test(pw)) { bits = Math.min(bits, 6); issues.push('All characters are identical.'); }
+  if (length < 14) { bits = Math.min(bits, 59); issues.push('Shorter than 14 characters. Prefer a longer, unique random password or passphrase.'); }
+  if (/^(.)\1+$/su.test(pw)) { bits = Math.min(bits, 6); issues.push('All characters are identical.'); }
   if (/^(?:012|123|234|345|456|567|678|789|abc|bcd|cde|def|qwe|wer|asd|zxc)+/i.test(pw)) { bits *= 0.6; issues.push('Starts with a keyboard or alphabet sequence (like “qwerty” or “123”).'); }
-  if (/(.)\1{2,}/.test(pw)) { bits *= 0.85; issues.push('Contains a repeated character run (like “aaa” or “111”).'); }
+  if (/(.)\1{2,}/su.test(pw)) { bits *= 0.85; issues.push('Contains a repeated character run (like “aaa” or “111”).'); }
   if (/^(19|20)\d{2}$/.test(pw) || /(19|20)\d{2}$/.test(pw)) issues.push('Ends with what looks like a year — dates are among the first patterns attackers try.');
   if (/^[A-Z][a-z]+\d+[!@#$]?$/.test(pw)) { bits *= 0.7; issues.push('Matches the very common “Word + digits + symbol” pattern.'); }
   let verdict, cls;
@@ -141,12 +142,10 @@ export function analyzePassword(pw) {
   else if (bits < 75) { verdict = 'Strong'; cls = 'good'; }
   else { verdict = 'Very strong'; cls = 'good'; }
   const advice = [];
-  if (pw.length < 14) advice.push('Make it longer — each extra character multiplies the work for an attacker.');
-  if (!/\d/.test(pw)) advice.push('Add digits.');
-  if (!/[^A-Za-z0-9]/.test(pw)) advice.push('Add symbols.');
-  if (!/[A-Z]/.test(pw) || !/[a-z]/.test(pw)) advice.push('Mix upper and lower case.');
-  if (!issues.length && !advice.length) advice.push('No listed pattern detected; this does not prove the password is strong. Use a unique random password and a password manager.');
-  return { bits, verdict, cls, issues, advice, pool };
+  if (length < 14) advice.push('Make it longer, ideally with a password manager or a randomly generated passphrase.');
+  if (issues.length) advice.push('Avoid predictable words and patterns instead of simply appending a number or symbol.');
+  advice.push('Use a unique password for each account and enable MFA where possible. A heuristic cannot guarantee security.');
+  return { bits, verdict, cls, issues, advice, pool, length };
 }
 
 const defs = {
@@ -194,7 +193,7 @@ const defs = {
   },
 
   'password-strength-checker'(root) {
-    const pw = input({ type: 'text', placeholder: 'Type a test password (not a real one!)', autocomplete: 'off', spellcheck: 'false' });
+    const pw = input({ type: 'password', maxlength: 4096, placeholder: 'Type a test password (not a real one!)', autocomplete: 'off', spellcheck: 'false' });
     const meter = h('div', { class: 'strength-meter' }, h('div'));
     const grid = statsGrid();
     const status = statusLine('Analysis happens locally — nothing you type is transmitted or stored.');
@@ -207,7 +206,7 @@ const defs = {
       grid.set([
         { label: 'Heuristic verdict', value: r.verdict, kind: r.cls },
         { label: 'Heuristic score (not entropy)', value: `${r.bits.toFixed(0)}` },
-        { label: 'Length', value: `${pw.value.length}` },
+        { label: 'Length (Unicode code points)', value: `${r.length}` },
       ]);
       details.replaceChildren(
         ...(r.issues.length ? [h('div', { class: 'error-banner' }, h('div', {}, h('strong', { text: 'Weaknesses detected' }), ...r.issues.map((i) => h('div', { text: `• ${i}` }))))] : []),
@@ -217,7 +216,9 @@ const defs = {
       status.set('Analysed locally ✓', 'success');
     };
     pw.addEventListener('input', render);
-    root.append(field({ label: 'Password to test', control: pw, hint: 'Test a pattern similar to yours — not your actual password.' }),
+    const reveal = switchChip({ label: 'Show test password' });
+    reveal.addEventListener('change', () => { pw.type = reveal.querySelector('input').checked ? 'text' : 'password'; });
+    root.append(field({ label: 'Password to test', control: pw, hint: 'Test a pattern similar to yours — not your actual password.' }),reveal,
       meter, grid, details, status,
       privacyNote('This checker runs entirely in your browser. Nothing you type is sent, logged, or stored.'));
   },
@@ -239,10 +240,10 @@ const defs = {
       digits: '0123456789', letters: buildCharset({ digits: false, symbols: false }), all: buildCharset({ symbols: true }),
     };
     const render = () => {
-      listWrap.replaceChildren(...current.map((s) => h('div', { class: 'file-row' },
+      listWrap.replaceChildren(...current.map((s, i) => h('div', { class: 'file-row' },
         h('code', { class: 'mono', text: s, style: 'overflow-wrap:anywhere;flex:1' }),
         h('span', { class: 'fr-actions' },
-          h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'aria-label': `Copy ${s}`, onclick: async () => { (await copyText(s)) ? toast('Copied', 'success') : toast('Copy failed', 'error'); } }, 'Copy')))));
+          h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'aria-label': `Copy random string ${i + 1}`, onclick: async () => { (await copyText(s)) ? toast('Copied', 'success') : toast('Copy failed', 'error'); } }, 'Copy')))));
     };
     const gen = () => {
       try {

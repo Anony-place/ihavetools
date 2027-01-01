@@ -1250,8 +1250,11 @@ const defs = {
   },
 
   'invoice-generator'(root) {
-    const today = new Date().toISOString().slice(0, 10);
-    const dueDefault = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    const dateOnly = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    const now = new Date();
+    const today = dateOnly(now);
+    const due = new Date(now); due.setDate(due.getDate() + 14);
+    const dueDefault = dateOnly(due);
 
     const currency = select({
       ariaLabel: 'Currency',
@@ -1265,55 +1268,54 @@ const defs = {
       ],
       value: '$',
     });
-    const invNum = input({ type: 'text', value: 'INV-1001', placeholder: 'INV-1001' });
+    const invNum = input({ type: 'text', value: '', maxlength: 80, placeholder: 'e.g. INV-1001' });
     const issueDate = input({ type: 'date', value: today });
     const dueDate = input({ type: 'date', value: dueDefault });
-    const fromName = input({ type: 'text', value: 'Studio North LLC', placeholder: 'Your business or name' });
-    const fromDetails = textarea({ rows: 3, mono: false, value: '120 Market Street, Suite 400\nSan Francisco, CA 94105\nbilling@studionorth.example', placeholder: 'Address, email, tax ID…' });
-    const toName = input({ type: 'text', value: 'Acme Corp', placeholder: 'Client business or name' });
-    const toDetails = textarea({ rows: 3, mono: false, value: '450 King St W\nToronto, ON M5V 1L7\naccounts@acme.example', placeholder: 'Client address & email…' });
-    const taxRate = input({ type: 'number', min: '0', max: '100', step: 'any', value: '10' });
+    const fromName = input({ type: 'text', value: '', maxlength: 200, placeholder: 'Your business or name' });
+    const fromDetails = textarea({ rows: 3, mono: false, value: '', maxlength: 2000, placeholder: 'Address, email, tax ID…' });
+    const toName = input({ type: 'text', value: '', maxlength: 200, placeholder: 'Client business or name' });
+    const toDetails = textarea({ rows: 3, mono: false, value: '', maxlength: 2000, placeholder: 'Client address & email…' });
+    const taxRate = input({ type: 'number', min: '0', max: '100', step: 'any', value: '0' });
     const discountRate = input({ type: 'number', min: '0', max: '100', step: 'any', value: '0' });
-    const notes = textarea({ rows: 2, mono: false, value: 'Payment due within 14 days via bank transfer. Thank you for your business.', placeholder: 'Payment instructions or thank-you note…' });
+    const notes = textarea({ rows: 2, mono: false, value: '', maxlength: 2000, placeholder: 'Payment instructions or thank-you note…' });
 
     const itemsWrap = h('div', { class: 'invoice-items-list' });
     const previewSheet = h('div', { class: 'invoice-preview-sheet', role: 'region', 'aria-label': 'Live invoice preview' });
-    const status = statusLine('Edit fields or line items below — your invoice preview updates live. Download a watermark-free PDF anytime.');
+    const status = statusLine('Enter your own invoice details and line items. The preview updates locally; complete all required fields before exporting.');
 
-    const stateItems = [
-      { description: 'Website UI Design & Prototyping', qty: 12, unitPrice: 95 },
-      { description: 'Frontend Performance & SEO Audit', qty: 1, unitPrice: 450 },
-    ];
+    const stateItems = [{ description: '', qty: 1, unitPrice: '' }];
+    let invoiceRevision = 0;
 
     const fmtCur = (n) => `${currency.value}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
     const collectData = () => ({
       currency: currency.value,
-      invoiceNumber: invNum.value.trim() || 'INV-1001',
-      issueDate: issueDate.value || today,
-      dueDate: dueDate.value || dueDefault,
-      fromName: fromName.value.trim() || 'Your Business',
+      invoiceNumber: invNum.value.trim(),
+      issueDate: issueDate.value,
+      dueDate: dueDate.value,
+      fromName: fromName.value.trim(),
       fromDetails: fromDetails.value.trim(),
-      toName: toName.value.trim() || 'Client Name',
+      toName: toName.value.trim(),
       toDetails: toDetails.value.trim(),
-      taxPercent: Number(taxRate.value) || 0,
-      discountPercent: Number(discountRate.value) || 0,
+      taxPercent: Number(taxRate.value),
+      discountPercent: Number(discountRate.value),
       notes: notes.value.trim(),
       items: stateItems.map((it) => ({
         description: String(it.description || '').trim(),
-        qty: Number(it.qty) || 0,
-        unitPrice: Number(it.unitPrice) || 0,
+        qty: Number(it.qty),
+        unitPrice: Number(it.unitPrice),
       })),
     });
 
     const renderPreview = () => {
+      invoiceRevision++;
       try {
         const data = collectData();
         const calc = calculateInvoice(data);
         previewSheet.replaceChildren(
           h('div', { class: 'inv-header' },
             h('div', {},
-              h('div', { class: 'inv-brand', text: data.fromName }),
+              h('div', { class: 'inv-brand', text: data.fromName || 'Your business (required)' }),
               h('pre', { class: 'inv-addr', text: data.fromDetails })),
             h('div', { class: 'inv-meta' },
               h('div', { class: 'inv-title', text: 'INVOICE' }),
@@ -1322,7 +1324,7 @@ const defs = {
               h('div', { class: 'inv-meta-row', text: `Due: ${data.dueDate}` }))),
           h('div', { class: 'inv-billto' },
             h('div', { class: 'inv-label', text: 'Bill to' }),
-            h('strong', { text: data.toName }),
+            h('strong', { text: data.toName || 'Client name (required)' }),
             h('pre', { class: 'inv-addr', text: data.toDetails })),
           h('table', { class: 'inv-table' },
             h('thead', {},
@@ -1344,7 +1346,9 @@ const defs = {
             h('div', { class: 'inv-total-row inv-grand' }, h('span', { text: 'Total due' }), h('span', { text: fmtCur(calc.total) }))),
           ...(data.notes ? [h('div', { class: 'inv-notes' }, h('div', { class: 'inv-label', text: 'Notes' }), h('p', { text: data.notes }))] : [])
         );
+        status.set('Draft preview — complete your invoice details before downloading.', 'info');
       } catch (e) {
+        previewSheet.replaceChildren(h('p', { class: 'hint', text: 'Correct the invalid invoice values to see the preview.' }));
         status.set(e.message, 'error');
       }
     };
@@ -1352,12 +1356,12 @@ const defs = {
     const renderItemsEditor = () => {
       itemsWrap.replaceChildren(
         ...stateItems.map((item, idx) => {
-          const descIn = input({ type: 'text', value: item.description, placeholder: 'Service or product description', 'aria-label': `Item ${idx + 1} description` });
+          const descIn = input({ type: 'text', value: item.description, maxlength: 1000, placeholder: 'Service or product description', 'aria-label': `Item ${idx + 1} description` });
           const qtyIn = input({ type: 'number', min: '0', step: 'any', value: String(item.qty), 'aria-label': `Item ${idx + 1} quantity` });
-          const priceIn = input({ type: 'number', min: '0', step: 'any', value: String(item.unitPrice), 'aria-label': `Item ${idx + 1} unit price` });
+          const priceIn = input({ type: 'number', min: '0', step: '0.01', value: String(item.unitPrice), 'aria-label': `Item ${idx + 1} unit price` });
           descIn.addEventListener('input', () => { item.description = descIn.value; renderPreview(); });
-          qtyIn.addEventListener('input', () => { item.qty = Number(qtyIn.value) || 0; renderPreview(); });
-          priceIn.addEventListener('input', () => { item.unitPrice = Number(priceIn.value) || 0; renderPreview(); });
+          qtyIn.addEventListener('input', () => { item.qty = qtyIn.value; renderPreview(); });
+          priceIn.addEventListener('input', () => { item.unitPrice = priceIn.value; renderPreview(); });
           const remBtn = btn({
             label: 'Remove',
             variant: 'ghost',
@@ -1375,92 +1379,105 @@ const defs = {
     };
 
     const buildPdf = async () => {
+      const revision = invoiceRevision;
       try {
         const data = collectData();
+        if (!data.invoiceNumber || !data.fromName || !data.toName || !data.issueDate || !data.dueDate) throw new Error('Enter invoice number, sender, client, issue date and due date.');
+        if (data.dueDate < data.issueDate) throw new Error('Due date cannot be earlier than issue date.');
+        if (stateItems.some(item => !String(item.description).trim() || String(item.qty).trim() === '' || Number(item.qty) <= 0 || String(item.unitPrice).trim() === '')) throw new Error('Enter a description, positive quantity and unit price for every line item.');
+        if(data.items.some(it=>Math.abs(it.unitPrice*100-Math.round(it.unitPrice*100))>1e-6))throw new Error('Use unit prices with at most two decimal places.');
         const calc = calculateInvoice(data);
-        status.set('Generating clean PDF invoice locally…', 'info');
+        status.set('Generating PDF invoice locally…', 'info');
         const PDFLib = await loadPdfLib();
         const pdf = await PDFLib.PDFDocument.create();
-        const page = pdf.addPage([595.28, 841.89]); // A4
         const font = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
         const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
         const { rgb } = PDFLib;
-        const safeText = (s) => String(s || '').replace(/[^\x20-\x7E\xA0-\xFF]/g, (ch) => (ch === '₹' ? 'INR ' : ch === '—' ? '-' : ' '));
-        const pdfCur = (n) => `${data.currency === '₹' ? 'INR ' : data.currency}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-        const margin = 48;
-        let y = 785;
-        page.drawText(safeText(data.fromName), { x: margin, y, size: 18, font: bold, color: rgb(0.09, 0.09, 0.11) });
-        page.drawText('INVOICE', { x: 430, y, size: 22, font: bold, color: rgb(0.31, 0.27, 0.9) });
-        y -= 18;
-        for (const line of data.fromDetails.split('\n').slice(0, 5)) {
-          page.drawText(safeText(line), { x: margin, y, size: 9.5, font, color: rgb(0.36, 0.38, 0.42) });
-          y -= 13;
-        }
-
-        let metaY = 763;
-        for (const row of [`Invoice #: ${data.invoiceNumber}`, `Issue date: ${data.issueDate}`, `Due date: ${data.dueDate}`]) {
-          page.drawText(safeText(row), { x: 410, y: metaY, size: 9.5, font, color: rgb(0.25, 0.27, 0.32) });
-          metaY -= 14;
-        }
-
-        y = Math.min(y, metaY) - 18;
-        page.drawText('BILL TO', { x: margin, y, size: 8.5, font: bold, color: rgb(0.42, 0.45, 0.5) });
-        y -= 14;
-        page.drawText(safeText(data.toName), { x: margin, y, size: 11.5, font: bold, color: rgb(0.09, 0.09, 0.11) });
-        y -= 14;
-        for (const line of data.toDetails.split('\n').slice(0, 5)) {
-          page.drawText(safeText(line), { x: margin, y, size: 9.5, font, color: rgb(0.36, 0.38, 0.42) });
-          y -= 13;
-        }
-
-        y -= 18;
-        page.drawRectangle({ x: margin, y: y - 6, width: 595.28 - margin * 2, height: 22, color: rgb(0.95, 0.95, 0.97) });
-        page.drawText('Description', { x: margin + 8, y, size: 9.5, font: bold, color: rgb(0.15, 0.16, 0.2) });
-        page.drawText('Qty', { x: 350, y, size: 9.5, font: bold, color: rgb(0.15, 0.16, 0.2) });
-        page.drawText('Rate', { x: 405, y, size: 9.5, font: bold, color: rgb(0.15, 0.16, 0.2) });
-        page.drawText('Amount', { x: 480, y, size: 9.5, font: bold, color: rgb(0.15, 0.16, 0.2) });
-        y -= 24;
-
-        for (const line of calc.lines.slice(0, 22)) {
-          const desc = safeText(line.description || '-').slice(0, 52);
-          page.drawText(desc, { x: margin + 8, y, size: 10, font, color: rgb(0.1, 0.1, 0.12) });
-          page.drawText(String(line.qty), { x: 350, y, size: 10, font, color: rgb(0.1, 0.1, 0.12) });
-          page.drawText(safeText(pdfCur(line.unitPrice)), { x: 405, y, size: 10, font, color: rgb(0.1, 0.1, 0.12) });
-          page.drawText(safeText(pdfCur(line.lineTotal)), { x: 480, y, size: 10, font: bold, color: rgb(0.1, 0.1, 0.12) });
-          page.drawLine({ start: { x: margin, y: y - 7 }, end: { x: 595.28 - margin, y: y - 7 }, thickness: 0.5, color: rgb(0.88, 0.89, 0.91) });
-          y -= 22;
-        }
-
-        y -= 10;
-        const drawTotalLine = (label, val, isGrand = false) => {
-          page.drawText(label, { x: 370, y, size: isGrand ? 11.5 : 10, font: isGrand ? bold : font, color: isGrand ? rgb(0.09, 0.09, 0.11) : rgb(0.36, 0.38, 0.42) });
-          page.drawText(safeText(val), { x: 475, y, size: isGrand ? 11.5 : 10, font: bold, color: isGrand ? rgb(0.31, 0.27, 0.9) : rgb(0.1, 0.1, 0.12) });
-          y -= isGrand ? 22 : 16;
+        const pdfCur = n => `${data.currency === '₹' ? 'INR ' : data.currency}${n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        const W = 595.28, H = 841.89, margin = 48, right = W - margin;
+        const ink = rgb(0.09, 0.09, 0.12), muted = rgb(0.34, 0.36, 0.42), accent = rgb(0.31, 0.27, 0.9);
+        let page, y;
+        const draw = (text, x, lineY, size = 10, face = font, color = ink) => page.drawText(pdfLatinText(text), {x, y: lineY, size, font: face, color});
+        const rightAlign = (text, x, lineY, size = 10, face = font, color = ink) => {
+          const safe = pdfLatinText(text);
+          draw(safe, x - face.widthOfTextAtSize(safe,size), lineY, size, face, color);
         };
-        drawTotalLine('Subtotal', pdfCur(calc.subtotal));
-        if (calc.discountAmount > 0) drawTotalLine(`Discount (${data.discountPercent}%)`, `-${pdfCur(calc.discountAmount)}`);
-        if (calc.taxAmount > 0) drawTotalLine(`Tax (${data.taxPercent}%)`, pdfCur(calc.taxAmount));
-        drawTotalLine('Total Due', pdfCur(calc.total), true);
-
-        if (data.notes && y > 70) {
-          y -= 12;
-          page.drawText('NOTES', { x: margin, y, size: 8.5, font: bold, color: rgb(0.42, 0.45, 0.5) });
-          y -= 14;
-          for (const nl of data.notes.split('\n').slice(0, 4)) {
-            page.drawText(safeText(nl).slice(0, 95), { x: margin, y, size: 9.5, font, color: rgb(0.36, 0.38, 0.42) });
-            y -= 13;
+        const newPage = () => {
+          page = pdf.addPage([W,H]); y = H - margin;
+          draw('INVOICE', margin, y, 19, bold, accent); y -= 24;
+          for (const line of pdfWidthLines(`Invoice #${data.invoiceNumber}`, font, 10, right - margin)) {
+            draw(line, margin, y, 10, font, muted); y -= 14;
           }
+          y -= 8;
+        };
+        const ensure = needed => { if (y - needed < margin) newPage(); };
+        const textLines = (text, x, width, size = 10, face = font, color = ink) => {
+          for (const line of String(text).split(/\r?\n/).flatMap(line => pdfWidthLines(line, face, size, width))) {
+            ensure(size+5); draw(line,x,y,size,face,color); y -= size + 5;
+          }
+        };
+        const tableHeader = () => {
+          ensure(46);
+          page.drawRectangle({x:margin,y:y-6,width:right-margin,height:21,color:rgb(0.95,0.95,0.97)});
+          draw('Description',margin+8,y,9,bold);
+          rightAlign('Qty',365,y,9,bold); rightAlign('Rate',451,y,9,bold); rightAlign('Amount',right-7,y,9,bold);
+          y -= 25;
+        };
+        newPage();
+        textLines(`Issue date: ${data.issueDate}    Due date: ${data.dueDate}`,margin,right-margin,10,font,muted);
+        y -= 10;
+        textLines('FROM',margin,right-margin,9,bold,muted);
+        textLines(data.fromName,margin,right-margin,13,bold);
+        textLines(data.fromDetails,margin,right-margin,10,font,muted);
+        y -= 8;
+        textLines('BILL TO',margin,right-margin,9,bold,muted);
+        textLines(data.toName,margin,right-margin,13,bold);
+        textLines(data.toDetails,margin,right-margin,10,font,muted);
+        y -= 8;
+        tableHeader();
+        for (const line of calc.lines) {
+          const lines = pdfWidthLines(line.description,font,10,265);
+          for (let i=0;i<lines.length;i++) {
+            if (y-19 < margin) { newPage(); tableHeader(); }
+            draw(lines[i],margin+8,y,10);
+            if (i===0) {
+              // Amounts that would collide with adjacent columns are rejected clearly.
+              for (const [value,width] of [[String(line.qty),54],[pdfCur(line.unitPrice),80],[pdfCur(line.lineTotal),88]]) {
+                if (font.widthOfTextAtSize(pdfLatinText(value),9)>width) throw new Error('A quantity or monetary amount is too wide for the invoice layout. Use smaller values.');
+              }
+              rightAlign(String(line.qty),365,y,9);
+              rightAlign(pdfCur(line.unitPrice),451,y,9);
+              rightAlign(pdfCur(line.lineTotal),right-7,y,9,bold);
+            }
+            y -= 15;
+          }
+          page.drawLine({start:{x:margin,y:y+4},end:{x:right,y:y+4},thickness:0.5,color:rgb(0.88,0.89,0.91)});
+          y -= 8;
         }
-
+        ensure(110); y -= 10;
+        const totalLine = (label, val, grand=false) => {
+          draw(label,margin,y,grand?13:10,grand?bold:font,grand?ink:muted);
+          rightAlign(val,right,y,grand?13:10,bold,grand?accent:ink);
+          y -= grand?25:18;
+        };
+        totalLine('Subtotal',pdfCur(calc.subtotal));
+        if(calc.discountAmount>0) totalLine(`Discount (${data.discountPercent}%)`,`-${pdfCur(calc.discountAmount)}`);
+        if(calc.taxAmount>0) totalLine(`Tax (${data.taxPercent}%)`,pdfCur(calc.taxAmount));
+        totalLine('Total due',pdfCur(calc.total),true);
+        if(data.notes) {
+          ensure(35); y -= 8;
+          textLines('NOTES / PAYMENT TERMS',margin,right-margin,9,bold,muted);
+          textLines(data.notes,margin,right-margin,10,font,muted);
+        }
+        const pages=pdf.getPages();
+        pages.forEach((p,i)=>p.drawText(`Page ${i+1} of ${pages.length}`,{x:margin,y:26,size:9,font,color:muted}));
         const outBytes = await pdf.save();
+        if (revision !== invoiceRevision) return;
         const safeName = data.invoiceNumber.replace(/[^a-zA-Z0-9_-]+/g, '-') || 'invoice';
-        if (!downloadBlob(new Blob([outBytes], { type: 'application/pdf' }), `${safeName}.pdf`)) {
-          throw new Error('Could not start download in this browser.');
-        }
-        status.set(`Generated ${safeName}.pdf (${fmtBytes(outBytes.byteLength)}) — download started ✓`, 'success');
+        if (!downloadBlob(new Blob([outBytes], { type: 'application/pdf' }), `${safeName}.pdf`)) throw new Error('Could not start download in this browser.');
+        status.set(`Generated ${safeName}.pdf (${pages.length} page${pages.length===1?'':'s'}, ${fmtBytes(outBytes.byteLength)}) — download started ✓`, 'success');
       } catch (e) {
-        status.set(e.message || 'Could not generate invoice PDF.', 'error');
+        if (revision === invoiceRevision) status.set(e.message || 'Could not generate invoice PDF.', 'error');
       }
     };
 
@@ -1475,7 +1492,7 @@ const defs = {
       icon: 'plus',
       onClick: () => {
         if (stateItems.length >= 25) { status.set('Maximum 25 line items supported per invoice.', 'warning'); return; }
-        stateItems.push({ description: 'New Service Item', qty: 1, unitPrice: 100 });
+        stateItems.push({ description: '', qty: 1, unitPrice: '' });
         renderItemsEditor();
         renderPreview();
       },
@@ -1542,7 +1559,7 @@ const defs = {
       value: '#111827',
     });
     const penWidth = input({ type: 'range', min: '2', max: '7', step: '1', value: '3', 'aria-label': 'Pen thickness' });
-    const typedName = input({ type: 'text', value: 'Alex Morgan', placeholder: 'Type your full name…', 'aria-label': 'Typed signature name' });
+    const typedName = input({ type: 'text', value: '', maxlength: 120, placeholder: 'Type your full name…', 'aria-label': 'Typed signature name' });
     const typedFont = select({
       ariaLabel: 'Signature style',
       options: [
@@ -1582,7 +1599,7 @@ const defs = {
 
     const padCanvas = h('canvas', { class: 'sig-pad-canvas', width: '640', height: '190', 'aria-label': 'Signature drawing canvas' });
     const padCtx = padCanvas.getContext?.('2d');
-    const typedPreview = h('div', { class: 'sig-typed-preview', text: 'Alex Morgan' });
+    const typedPreview = h('div', { class: 'sig-typed-preview', text: 'Your Signature' });
     const grid = statsGrid();
     const status = statusLine('Choose a PDF, draw or type your signature, pick placement, and click Sign PDF.');
     const dlBtn = btn({
@@ -1597,6 +1614,7 @@ const defs = {
     dlBtn.disabled = true;
 
     const invalidate = (msg) => {
+      revision++;
       outputBlob = null;
       dlBtn.disabled = true;
       grid.replaceChildren();
@@ -1647,7 +1665,7 @@ const defs = {
       currentStroke.points.push(pointFromEvent(e));
       redrawPad();
     });
-    const endStroke = () => { currentStroke = null; };
+    const endStroke = () => { currentStroke = null; invalidate(); };
     padCanvas.addEventListener('pointerup', endStroke);
     padCanvas.addEventListener('pointercancel', endStroke);
 
@@ -1687,6 +1705,9 @@ const defs = {
       invalidate();
     });
     [customPage, posSel].forEach((el) => el.addEventListener('change', () => invalidate()));
+    customPage.addEventListener('input', () => invalidate());
+    includeDate.addEventListener('change', () => invalidate());
+    window.addEventListener('pagehide', () => invalidate(), {once:true});
 
     const zone = dropzone({
       accept: 'application/pdf,.pdf',
@@ -1696,7 +1717,7 @@ const defs = {
       onReject: () => { revision++; chosen = null; totalPages = 0; info.replaceChildren(); invalidate('File must be a valid PDF up to 100 MB.'); },
       onFiles: async ([file]) => {
         if (!file) return;
-        if (file.size > 100 * 1024 * 1024) { status.set('Choose a PDF up to 100 MB.', 'error'); return; }
+        if (file.size > 100 * 1024 * 1024) { chosen=null; totalPages=0; info.replaceChildren(); invalidate(); status.set('Choose a PDF up to 100 MiB.', 'error'); return; }
         revision++;
         chosen = file;
         outputName = `${String(file.name).replace(/\.pdf$/i, '')}-signed.pdf`;
@@ -1727,14 +1748,25 @@ const defs = {
         ctx.textBaseline = 'middle';
         ctx.fillText(text, c.width / 2, c.height / 2, c.width - 40);
       }
-      const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+      // Crop transparent padding so the selected signature width refers to the ink,
+      // rather than to unused portions of a 640×190 canvas.
+      const rgba=ctx.getImageData(0,0,c.width,c.height).data;
+      let minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+      for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(rgba[(y*c.width+x)*4+3]>0){
+        minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+      }
+      if(maxX<0)throw new Error('No visible signature ink found. Draw or type your signature.');
+      minX=Math.max(0,minX-6);minY=Math.max(0,minY-6);maxX=Math.min(c.width-1,maxX+6);maxY=Math.min(c.height-1,maxY+6);
+      const trimmed=document.createElement('canvas');trimmed.width=maxX-minX+1;trimmed.height=maxY-minY+1;
+      trimmed.getContext('2d').drawImage(c,minX,minY,trimmed.width,trimmed.height,0,0,trimmed.width,trimmed.height);
+      const blob = await new Promise((res) => trimmed.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Could not encode signature PNG.');
-      return { bytes: new Uint8Array(await blob.arrayBuffer()), width: c.width, height: c.height };
+      return { bytes: new Uint8Array(await blob.arrayBuffer()), width: trimmed.width, height: trimmed.height };
     };
 
     const run = async () => {
       if (!chosen) { status.set('Choose a PDF file first.', 'warning'); return; }
-      const ver = revision;
+      const ver = ++revision;
       outputBlob = null;
       dlBtn.disabled = true;
       status.set('Embedding signature into PDF locally…', 'info');
@@ -1752,35 +1784,39 @@ const defs = {
         else if (pageChoice.value === 'last') targetIndices = [totalPages - 1];
         else if (pageChoice.value === 'all') targetIndices = doc.getPageIndices();
         else {
-          const pNum = parseInt(customPage.value, 10);
+          const pNum = Number(customPage.value);
           if (!Number.isInteger(pNum) || pNum < 1 || pNum > totalPages) {
             throw new Error(`Page number must be between 1 and ${totalPages}.`);
           }
           targetIndices = [pNum - 1];
         }
 
+        if(ver!==revision)return;
         const pngImg = await doc.embedPng(sig.bytes);
         const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
         const addDate = includeDate.querySelector('input').checked;
-        const dateStamp = `Signed ${new Date().toISOString().slice(0, 10)}`;
+        const date = new Date();
+        const dateStamp = `Signed ${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 
-        for (const idx of targetIndices) {
-          const page = doc.getPage(idx);
-          const { width: pw, height: ph } = page.getSize();
-          const rect = computeSignatureRect(pw, ph, sig.width, sig.height, {
-            position: posSel.value,
-            scalePercent: Number(scaleRange.value) || 24,
-            margin: 36,
-          });
-          page.drawImage(pngImg, { x: rect.x, y: rect.y + (addDate ? 12 : 0), width: rect.width, height: rect.height });
-          if (addDate) {
-            page.drawText(dateStamp, {
-              x: rect.x + 4,
-              y: Math.max(14, rect.y),
-              size: 8.5,
-              font,
-              color: PDFLib.rgb(0.35, 0.37, 0.42),
-            });
+        const geometry=inspectPdfPages(PDFLib,doc);
+        for(const idx of targetIndices){
+          const page=doc.getPage(idx),{crop,rotation,interpretable,userUnit}=geometry[idx];
+          if(!interpretable||userUnit!==1)throw new Error(`Page ${idx+1} has unsupported visible page geometry or UserUnit.`);
+          const angle=((rotation%360)+360)%360;
+          const pw=angle%180?crop.height:crop.width,ph=angle%180?crop.width:crop.height;
+          const rot=PDFLib.degrees(angle);
+          const point=(x,y)=>{
+            const [px,py]=angle===0?[x,y]:angle===90?[crop.width-y,x]:angle===180?[crop.width-x,crop.height-y]:[y,crop.height-x];
+            return {x:crop.x+px,y:crop.y+py};
+          };
+          const dateWidth=font.widthOfTextAtSize(dateStamp,8.5);
+          if(addDate&&(pw<dateWidth+4||ph<20))throw new Error(`Page ${idx+1} is too small for the date stamp. Disable the date stamp or choose a larger page.`);
+          const rect=computeSignatureRect(pw,ph,sig.width,sig.height,{position:posSel.value,scalePercent:Number(scaleRange.value)||24,margin:36,reservedHeight:addDate?12:0});
+          const origin=point(rect.x,rect.y+(addDate?12:0));
+          page.drawImage(pngImg,{...origin,width:rect.width,height:rect.height,rotate:rot});
+          if(addDate){
+            const dateX=Math.min(Math.max(2,rect.x),pw-dateWidth-2);
+            page.drawText(dateStamp,{...point(dateX,rect.y),size:8.5,font,rotate:rot,color:PDFLib.rgb(.35,.37,.42)});
           }
         }
 
@@ -1883,27 +1919,34 @@ Thank you for reviewing this brief.`;
     const mdArea = textarea({
       rows: 16,
       mono: true,
-      value: SAMPLE_MD,
+      value: '',
       placeholder: 'Write Markdown or plain text here…',
       'aria-label': 'Markdown document input',
     });
     const paper = h('div', { class: 'mdpdf-paper', role: 'region', 'aria-label': 'Live PDF document preview' });
     const grid = statsGrid();
-    const status = statusLine('Edit Markdown below — preview updates live. Click Download PDF to export a real multi-page vector PDF.');
+    const status = statusLine('Enter your own Markdown or load a text file. Optionally load the labeled example to try the editor.');
 
+    let markdownRevision=0;
     const fileInput = h('input', { type: 'file', accept: '.md,.markdown,.txt,text/markdown,text/plain', style: 'display:none', 'aria-label': 'Load Markdown or text file' });
     fileInput.addEventListener('change', async () => {
       const f = fileInput.files?.[0];
       if (!f) return;
-      if (f.size > 2 * 1024 * 1024) { status.set('File must be 2 MB or smaller.', 'error'); return; }
-      mdArea.value = await readFile(f, 'text');
-      titleIn.value = String(f.name).replace(/\.(md|markdown|txt)$/i, '') || 'document';
       fileInput.value = '';
-      renderPreview();
-      status.set(`Loaded ${f.name} locally ✓`, 'success');
+      const token=++markdownRevision;
+      if (f.size > 2 * 1024 * 1024) { status.set('File must be 2 MiB or smaller.', 'error'); return; }
+      try {
+        const text=await readFile(f, 'text');
+        if(token!==markdownRevision)return;
+        mdArea.value = text;
+        titleIn.value = String(f.name).replace(/\.(md|markdown|txt)$/i, '') || 'document';
+        renderPreview();
+        status.set(`Loaded ${f.name} locally ✓`, 'success');
+      } catch(e) { if(token===markdownRevision)status.set(e.message||'Could not read text file.','error'); }
     });
 
     const renderPreview = () => {
+      markdownRevision++;
       const blocks = parseMarkdownBlocks(mdArea.value);
       const nodes = [];
       for (const b of blocks) {
@@ -1926,20 +1969,15 @@ Thank you for reviewing this brief.`;
       ]);
     };
 
-    const sanitizeWinAnsi = (s) => String(s || '')
-      .replace(/[\u2018\u2019]/g, "'")
-      .replace(/[\u201C\u201D]/g, '"')
-      .replace(/[\u2013\u2014]/g, '-')
-      .replace(/\u2026/g, '...')
-      .replace(/\u2022/g, '*')
-      .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
-
     const exportPdf = async () => {
+      const token=++markdownRevision;
+      if(mdArea.value.length>2*1024*1024){status.set('Text exceeds 2 million characters.','error');return;}
       const blocks = parseMarkdownBlocks(mdArea.value);
       if (!blocks.length) { status.set('Enter some Markdown or text before exporting.', 'warning'); return; }
       status.set('Building multi-page vector PDF locally…', 'info');
       try {
         const PDFLib = await loadPdfLib();
+        if(token!==markdownRevision)return;
         const doc = await PDFLib.PDFDocument.create();
         const fontMap = {
           Helvetica: [PDFLib.StandardFonts.Helvetica, PDFLib.StandardFonts.HelveticaBold],
@@ -1969,11 +2007,8 @@ Thank you for reviewing this brief.`;
         };
 
         const drawWrapped = (text, { font = regFont, size = baseSize, color = PDFLib.rgb(0.12, 0.14, 0.2), indent = 0, lineGap = 1.42 } = {}) => {
-          const clean = sanitizeWinAnsi(text);
           const avail = Math.max(80, maxWidth - indent);
-          const avgChar = Math.max(4.5, font.widthOfTextAtSize('abcdefghijklmnopqrstuvwxyz', size) / 26);
-          const maxChars = Math.max(16, Math.floor(avail / avgChar));
-          const lines = wrapPdfLines(clean, maxChars);
+          const lines = pdfWidthLines(text,font,size,avail);
           const step = size * lineGap;
           for (const line of lines) {
             ensureSpace(step);
@@ -2003,20 +2038,20 @@ Thank you for reviewing this brief.`;
             b.items.forEach((it, idx) => drawWrapped(`${idx + 1}.  ${it}`, { indent: 12, lineGap: 1.38 }));
             y -= 6;
           } else if (b.type === 'quote') {
-            const startY = y;
+            const startY = y, quotePage=page;
             drawWrapped(b.text, { indent: 16, color: PDFLib.rgb(0.32, 0.36, 0.45), lineGap: 1.4 });
-            if (startY > y) {
+            if (quotePage===page && startY > y) {
               page.drawLine({ start: { x: marginX + 5, y: startY - 2 }, end: { x: marginX + 5, y: y + 4 }, thickness: 2.5, color: PDFLib.rgb(0.31, 0.27, 0.9) });
             }
             y -= 8;
           } else if (b.type === 'code') {
-            const codeLines = sanitizeWinAnsi(b.text).split('\n');
+            const codeLines = b.text.split('\n');
             const codeSize = Math.max(8.5, baseSize - 1.5);
             const step = codeSize * 1.4;
-            for (const ln of codeLines) {
+            for (const ln of codeLines.flatMap(line=>pdfWidthLines(line,monoFont,codeSize,maxWidth-20,{preserveWhitespace:true}))) {
               ensureSpace(step + 6);
               page.drawRectangle({ x: marginX, y: y - step, width: maxWidth, height: step + 2, color: PDFLib.rgb(0.95, 0.96, 0.98) });
-              page.drawText(ln.slice(0, 92), { x: marginX + 10, y: y - codeSize - 1, size: codeSize, font: monoFont, color: PDFLib.rgb(0.12, 0.15, 0.24) });
+              page.drawText(ln, { x: marginX + 10, y: y - codeSize - 1, size: codeSize, font: monoFont, color: PDFLib.rgb(0.12, 0.15, 0.24) });
               y -= step;
             }
             y -= 10;
@@ -2041,17 +2076,21 @@ Thank you for reviewing this brief.`;
         }
 
         const pdfBytes = await doc.save();
+        if(token!==markdownRevision)return;
         const safeName = (titleIn.value.trim() || 'document').replace(/[^a-zA-Z0-9._-]+/g, '-');
         const fname = safeName.endsWith('.pdf') ? safeName : `${safeName}.pdf`;
-        downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), fname);
-        status.set(`Exported ${fname} (${doc.getPageCount()} page${doc.getPageCount() === 1 ? '' : 's'}, ${fmtBytes(pdfBytes.byteLength)}) locally ✓`, 'success');
+        if(!downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), fname))throw new Error('Could not start download in this browser.');
+        status.set(`Download started: ${fname} (${doc.getPageCount()} page${doc.getPageCount() === 1 ? '' : 's'}, ${fmtBytes(pdfBytes.byteLength)}) locally ✓`, 'success');
       } catch (e) {
-        status.set(e.message || 'Could not generate PDF.', 'error');
+        if(token===markdownRevision)status.set(e.message || 'Could not generate PDF.', 'error');
       }
     };
 
     mdArea.addEventListener('input', renderPreview);
     pageSize.addEventListener('change', renderPreview);
+    [titleIn,fontSel,fontSizeSel,pageNums].forEach(el=>el.addEventListener('change',()=>{markdownRevision++;}));
+    titleIn.addEventListener('input',()=>{markdownRevision++;});
+    window.addEventListener('pagehide',()=>{markdownRevision++;},{once:true});
 
     root.append(
       fileInput,
@@ -2068,6 +2107,7 @@ Thank you for reviewing this brief.`;
           paper)),
       actionsRow(
         btn({ label: 'Download PDF', icon: 'download', onClick: exportPdf }),
+        btn({ label: 'Load example', variant: 'secondary', onClick:()=>{if(mdArea.value.trim()){status.set('Clear your editor before loading an example.','warning');return;}mdArea.value=SAMPLE_MD;renderPreview();status.set('Example document loaded. Replace it with your own content before use.','info');} }),
         btn({ label: 'Load .md / .txt file', variant: 'secondary', icon: 'upload', onClick: () => fileInput.click() }),
         btn({ label: 'Clear', variant: 'ghost', icon: 'x', onClick: () => { mdArea.value = ''; renderPreview(); status.set('Cleared.', 'info'); } })
       ),
@@ -2126,7 +2166,7 @@ export function parseMarkdownBlocks(raw) {
       continue;
     }
     const para = [];
-    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|```|>\s?|[-*+]\s|\d+\.\s|-{3,}$|\*{3,}$)/.test(lines[i].trim())) {
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|```|>\s?|[-*+]\s|\d+\.\s|-{3,}$|\*{3,}$|_{3,}$)/.test(lines[i].trim())) {
       para.push(stripInline(lines[i].trim()));
       i++;
     }
@@ -2165,6 +2205,33 @@ export function wrapPdfLines(text, maxChars = 75) {
   return out;
 }
 
+// Standard built-in PDF fonts support the Latin/WinAnsi repertoire only.
+// Preserve text where possible and reject unsupported content rather than silently corrupt it.
+export function pdfLatinText(value) {
+  const text=String(value ?? '').replace(/₹/g,'INR ').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/\u2022/g,'*').replace(/\t/g,'    ');
+  if (/[^\x20-\x7e\xA0-\xFF€]/u.test(text)) throw new Error('This PDF font does not support some entered characters. Use Latin text (including standard Western European accented letters) or export with a Unicode-capable PDF editor.');
+  return text;
+}
+
+export function pdfWidthLines(value,font,size,width,{preserveWhitespace=false}={}) {
+  const text=pdfLatinText(value);
+  if (!text) return [''];
+  const pieces=preserveWhitespace ? [...text] : text.split(/\s+/);
+  const lines=[]; let line='';
+  for (const piece of pieces) {
+    const next=line+(line&&!preserveWhitespace?' ':'')+piece;
+    if(font.widthOfTextAtSize(next,size)<=width){line=next;continue;}
+    if(line){lines.push(line);line='';}
+    for(const char of piece){
+      if(line && font.widthOfTextAtSize(line+char,size)>width){lines.push(line);line='';}
+      if(font.widthOfTextAtSize(char,size)>width) throw new Error('PDF text is too wide for the selected layout.');
+      line+=char;
+    }
+  }
+  if(line || !lines.length) lines.push(line);
+  return lines;
+}
+
 export function pdfCompressionStats(originalBytes, outputBytes) {
   if (!Number.isFinite(originalBytes) || originalBytes <= 0) throw new Error('Original file size must be positive.');
   if (!Number.isFinite(outputBytes) || outputBytes <= 0) throw new Error('Output file size must be positive.');
@@ -2177,38 +2244,43 @@ export function calculateInvoice({ items = [], taxPercent = 0, discountPercent =
   if (!Array.isArray(items) || !items.length) throw new Error('Add at least one invoice line item.');
   if (!Number.isFinite(taxPercent) || taxPercent < 0 || taxPercent > 100) throw new Error('Tax rate must be between 0% and 100%.');
   if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) throw new Error('Discount rate must be between 0% and 100%.');
+  const currencyRound = n => {
+    if (!Number.isFinite(n) || n<0 || n>Number.MAX_SAFE_INTEGER/100) throw new Error('Invoice amount exceeds supported currency precision.');
+    return Math.round((n+Number.EPSILON)*100)/100;
+  };
   const lines = items.map((item) => {
     const qty = Number(item.qty);
     const unitPrice = Number(item.unitPrice);
     if (!Number.isFinite(qty) || qty < 0) throw new Error('Item quantity cannot be negative.');
     if (!Number.isFinite(unitPrice) || unitPrice < 0) throw new Error('Item unit price cannot be negative.');
-    return {
-      description: String(item.description || ''),
-      qty,
-      unitPrice,
-      lineTotal: qty * unitPrice,
-    };
+    const lineTotal = currencyRound(qty * unitPrice);
+    return {description:String(item.description || ''), qty, unitPrice, lineTotal};
   });
-  const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
-  const discountAmount = subtotal * (discountPercent / 100);
-  const taxable = Math.max(0, subtotal - discountAmount);
-  const taxAmount = taxable * (taxPercent / 100);
-  const total = taxable + taxAmount;
+  const subtotal = currencyRound(lines.reduce((sum, l) => sum + l.lineTotal, 0));
+  const discountAmount = currencyRound(subtotal * (discountPercent / 100));
+  const taxable = currencyRound(Math.max(0, subtotal - discountAmount));
+  const taxAmount = currencyRound(taxable * (taxPercent / 100));
+  const total = currencyRound(taxable + taxAmount);
   return { lines, subtotal, discountAmount, taxAmount, total };
 }
 
-export function computeSignatureRect(pageW, pageH, sigW, sigH, { position = 'bottom-right', scalePercent = 24, margin = 36 } = {}) {
+export function computeSignatureRect(pageW, pageH, sigW, sigH, { position = 'bottom-right', scalePercent = 24, margin = 36, reservedHeight = 0 } = {}) {
   if (!Number.isFinite(pageW) || pageW <= 0 || !Number.isFinite(pageH) || pageH <= 0) throw new Error('Invalid PDF page dimensions.');
   if (!Number.isFinite(sigW) || sigW <= 0 || !Number.isFinite(sigH) || sigH <= 0) throw new Error('Invalid signature dimensions.');
   const pct = Math.min(60, Math.max(8, Number(scalePercent) || 24));
-  const width = Math.min(pageW - margin * 2, pageW * (pct / 100));
-  const height = width * (sigH / sigW);
+  const ratio = sigH / sigW;
+  if (!Number.isFinite(reservedHeight) || reservedHeight < 0 || pageH <= reservedHeight) throw new Error('Page is too small for signature placement.');
+  margin = Math.max(0, Math.min(Number(margin)||0, pageW*0.15, (pageH-reservedHeight)*0.15));
+  // Keep the image and optional date fully on the page, including very small
+  // pages and unusual tall signatures.
+  const width = Math.min(pageW - margin * 2, pageW * (pct / 100), (pageH-margin*2-reservedHeight)/ratio);
+  const height = width * ratio;
   let x = margin;
   let y = margin;
   if (position === 'bottom-right') { x = Math.max(margin, pageW - width - margin); y = margin; }
   else if (position === 'bottom-left') { x = margin; y = margin; }
   else if (position === 'bottom-center') { x = Math.max(margin, (pageW - width) / 2); y = margin; }
-  else if (position === 'top-right') { x = Math.max(margin, pageW - width - margin); y = Math.max(margin, pageH - height - margin); }
+  else if (position === 'top-right') { x = Math.max(margin, pageW - width - margin); y = Math.max(margin, pageH - height - margin - reservedHeight); }
   return { x, y, width, height };
 }
 

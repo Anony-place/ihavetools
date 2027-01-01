@@ -118,7 +118,7 @@ function coerce(v) {
   if (t === 'true') return true;
   if (t === 'false') return false;
   if (t === 'null') return null;
-  if (/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(t) && t.length < 16) {
+  if (/^-?(?:0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(t) && t.length < 16) {
     const n = Number(t), significand = t.split(/[eE]/)[0];
     if (Number.isFinite(n) && (!Number.isInteger(n) || Number.isSafeInteger(n)) && !(n === 0 && /[1-9]/.test(significand)) && !Object.is(n, -0)) return n;
   }
@@ -372,7 +372,7 @@ const defs = {
       h('div', { class: 'field-row', style: 'align-items:end;margin-top:12px' },
         field({ label: 'Delimiter', control: delim }),
         field({ label: 'Options', control: header }),
-        field({ label: 'Value types', control: coerceTypes, hint: 'Default preserves all CSV values as text, including leading zeroes.' })),
+        field({ label: 'Value types', control: coerceTypes, hint: 'Default preserves every value as text. Type inference also keeps leading-zero identifiers and unsafe numbers as text.' })),
       h('div', { class: 'field-row', style: 'align-items:end' },
         field({ label: 'Replacement keys (optional)', control: names, hint: 'JSON array with one unique string per source column, e.g. ["name","city"]. Blank uses the source or generated headers.' }),
         field({ label: 'Column positions (optional)', control: positions, hint: '1-based positions, e.g. 2,1 to select and reorder. Blank includes all.' })),

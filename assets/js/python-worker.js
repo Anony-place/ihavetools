@@ -1,104 +1,94 @@
-// =============================================================================
-// iHaveTools — Isolated Python 3 Web Worker powered by Pyodide WebAssembly.
-// Loaded on demand only when the user runs Python code in the playground.
-// =============================================================================
+// Real CPython 3 (Pyodide), served from the versioned, same-origin bundle.
+// A worker keeps normal calculations off the UI thread; it is not a security
+// sandbox for untrusted programs. The caller must terminate timed-out workers.
 /* global importScripts, loadPyodide */
-
-const PYODIDE_VERSION = 'v0.26.4';
-const PYODIDE_BASE = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`;
+const PYODIDE_BASE = new URL('../vendor/pyodide-0.27.7/', self.location.href).href;
 const MAX_OUTPUT_CHARS = 200000;
-
 let pyodideReady = null;
 let pyodideInstance = null;
+let active = false;
 
-async function ensurePyodide() {
+async function ensurePyodide(runId) {
   if (pyodideInstance) return pyodideInstance;
   if (!pyodideReady) {
     pyodideReady = (async () => {
-      self.postMessage({
-        type: 'status',
-        phase: 'loading',
-        message: 'Downloading Python 3 WebAssembly runtime from jsDelivr (cached by your browser after first load)…',
-      });
+      self.postMessage({ type: 'status', runId, phase: 'loading', message: 'Loading the locally hosted Python 3 WebAssembly runtime (first run may take a few seconds)…' });
       importScripts(`${PYODIDE_BASE}pyodide.js`);
       const py = await loadPyodide({ indexURL: PYODIDE_BASE });
       const version = py.runPython('import sys; f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"');
       pyodideInstance = py;
-      self.postMessage({ type: 'status', phase: 'ready', version });
+      self.postMessage({ type: 'status', runId, phase: 'ready', version });
       return py;
-    })().catch((err) => {
-      pyodideReady = null;
-      throw err;
-    });
+    })().catch(err => { pyodideReady = null; throw err; });
   }
   return pyodideReady;
 }
 
-self.onmessage = async (event) => {
-  const { type, runId, code } = event.data || {};
-  if (type !== 'run') return;
-
-  let stdout = '';
-  let stderr = '';
-  let truncated = false;
-
+self.onmessage = async event => {
+  const { type, runId, code, stdin = '', inputBuffer = null } = event.data || {};
+  if (type !== 'run' || active) return;
+  active = true;
+  let stdout = '', stderr = '', transcript = '', truncated = false, waitMs = 0;
   const appendOut = (chunk, isErr) => {
-    const text = String(chunk);
-    if (stdout.length + stderr.length >= MAX_OUTPUT_CHARS) {
-      truncated = true;
-      return;
+    const text = String(chunk), remaining = MAX_OUTPUT_CHARS - stdout.length - stderr.length;
+    if (text.length > remaining) truncated = true;
+    if (remaining > 0) {
+      const part = text.slice(0, remaining);
+      transcript += part;
+      if (isErr) stderr += part;
+      else stdout += part;
     }
-    const remaining = MAX_OUTPUT_CHARS - (stdout.length + stderr.length);
-    const slice = text.length > remaining ? (truncated = true, text.slice(0, remaining)) : text;
-    if (isErr) stderr += slice;
-    else stdout += slice;
   };
-
+  // Write raw UTF-8 chunks instead of batched lines; preserve partial prompts
+  // and print(..., end='') exactly, even with non-ASCII characters.
+  const outDecoder = new TextDecoder(), errDecoder = new TextDecoder();
+  const writeOutput = (bytes, isErr) => {
+    appendOut((isErr ? errDecoder : outDecoder).decode(bytes, { stream: true }), isErr);
+    return bytes.length;
+  };
+  const supplied = stdin === '' ? [] : stdin.replace(/\r\n?/g, '\n').split('\n');
+  let suppliedIndex = 0, reachedEof = false;
+  const shared = typeof SharedArrayBuffer !== 'undefined' && inputBuffer instanceof SharedArrayBuffer && inputBuffer.byteLength > 8;
+  const signal = shared ? new Int32Array(inputBuffer, 0, 2) : null;
+  const bytes = shared ? new Uint8Array(inputBuffer, 8) : null;
+  const readLine = () => {
+    if (reachedEof) return undefined;
+    if (suppliedIndex < supplied.length) return supplied[suppliedIndex++];
+    if (!signal) { reachedEof = true; return undefined; }
+    Atomics.store(signal, 0, 0);
+    Atomics.store(signal, 1, 0);
+    self.postMessage({ type: 'stdin', runId, stdout, stderr, transcript, truncated });
+    const started = performance.now();
+    // Atomics.wait is safe in a worker. The UI owns the timeout and can
+    // terminate this blocked worker immediately; it never blocks the UI.
+    while (Atomics.load(signal, 0) === 0) Atomics.wait(signal, 0, 0);
+    waitMs += performance.now() - started;
+    if (Atomics.load(signal, 0) !== 1) { reachedEof = true; return undefined; }
+    const length = Atomics.load(signal, 1);
+    if (length < 0 || length > bytes.length) throw new Error('Invalid input length.');
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes.slice(0, length));
+  };
+  let started = null, globals;
+  let ok = false;
   try {
-    const py = await ensurePyodide();
+    const py = await ensurePyodide(runId);
     self.postMessage({ type: 'status', phase: 'running', runId });
-
-    py.setStdout({ batched: (line) => appendOut(`${line}\n`, false) });
-    py.setStderr({ batched: (line) => appendOut(`${line}\n`, true) });
-
-    const globals = py.globals.get('dict')();
-    const t0 = performance.now();
-    try {
-      await py.runPythonAsync(String(code || ''), { globals });
-      const elapsedMs = Math.max(0, performance.now() - t0);
-      self.postMessage({
-        type: 'done',
-        runId,
-        ok: true,
-        stdout,
-        stderr,
-        truncated,
-        elapsedMs,
-      });
-    } catch (err) {
-      const elapsedMs = Math.max(0, performance.now() - t0);
-      appendOut(`${err && err.message ? err.message : String(err)}\n`, true);
-      self.postMessage({
-        type: 'done',
-        runId,
-        ok: false,
-        stdout,
-        stderr,
-        truncated,
-        elapsedMs,
-      });
-    } finally {
-      try { globals.destroy(); } catch { /* ignore */ }
-    }
+    py.setStdin({ stdin: readLine, isatty: true });
+    py.setStdout({ write: bytes => writeOutput(bytes, false), isatty: true });
+    py.setStderr({ write: bytes => writeOutput(bytes, true), isatty: true });
+    globals = py.globals.get('dict')();
+    started = performance.now();
+    await py.runPythonAsync(String(code || ''), { globals });
+    ok = true;
   } catch (err) {
-    self.postMessage({
-      type: 'done',
-      runId,
-      ok: false,
-      stdout,
-      stderr: `Could not initialize Python 3 runtime: ${err && err.message ? err.message : String(err)}\nCheck your internet connection and try again.`,
-      truncated: false,
-      elapsedMs: 0,
-    });
+    const message = err?.message || String(err);
+    appendOut(started === null ? `Could not initialize Python runtime: ${message}\n` : `${message}\n`, true);
+  } finally {
+    appendOut(outDecoder.decode(), false);
+    appendOut(errDecoder.decode(), true);
+    try { globals?.destroy(); } catch { /* ignore cleanup errors */ }
+    active = false;
+    self.postMessage({ type: 'done', runId, ok, stdout, stderr, transcript, truncated,
+      elapsedMs: started === null ? 0 : Math.max(0, performance.now() - started - waitMs) });
   }
 };

@@ -95,13 +95,16 @@ export function paletteCss(name, colors = []) {
 export function buildGradientCss({ type = 'linear', angle = 135, radialPos = 'center', stops = [] } = {}) {
   if (!['linear', 'radial', 'conic'].includes(type)) throw new Error('Gradient type must be linear, radial, or conic.');
   if (!Array.isArray(stops) || stops.length < 2) throw new Error('Add at least two color stops.');
+  if (!['center','top left','top right','bottom left','bottom right'].includes(radialPos)) throw new Error('Choose a supported gradient origin.');
   const deg = Number(angle);
   if (!Number.isFinite(deg) || deg < 0 || deg > 360) throw new Error('Angle must be between 0 and 360 degrees.');
   const normalized = stops.map((s) => {
     const rgb = hexToRgb(s.color);
-    const hex = rgbToHex(rgb).slice(0, 7).toLowerCase();
-    const pos = Math.max(0, Math.min(100, Math.round(Number(s.pos))));
-    if (!Number.isFinite(pos)) throw new Error('Stop position must be between 0% and 100%.');
+    if ((rgb.a ?? 1) !== 1) throw new Error('Gradient stops must be opaque HEX colors.');
+    const hex = rgbToHex(rgb).toLowerCase();
+    const rawPos = Number(s.pos);
+    if (s.pos === '' || !Number.isFinite(rawPos) || rawPos < 0 || rawPos > 100) throw new Error('Stop position must be between 0% and 100%.');
+    const pos = Math.round(rawPos);
     return { hex, pos };
   }).sort((a, b) => a.pos - b.pos);
   const stopList = normalized.map((s) => `${s.hex} ${s.pos}%`).join(', ');
@@ -339,6 +342,8 @@ const defs = {
       ],
     };
 
+    let revision = 0;
+    window.addEventListener('pagehide', () => { revision++; });
     const preview = h('div', { class: 'grad-preview', role: 'img', 'aria-label': 'Live CSS gradient preview' });
     const typeSeg = segControl({
       ariaLabel: 'Gradient type',
@@ -398,12 +403,9 @@ const defs = {
         const posText = h('span', { class: 'hint mono', text: `${s.pos}%` });
         picker.addEventListener('input', () => { s.color = picker.value; hexBox.value = picker.value; render(); });
         hexBox.addEventListener('input', () => {
-          try {
-            const norm = rgbToHex(hexToRgb(hexBox.value)).slice(0, 7);
-            s.color = norm;
-            picker.value = norm;
-            render();
-          } catch { /* wait until valid hex */ }
+          s.color = hexBox.value;
+          try { const rgb = hexToRgb(s.color); if (rgb.a === 1) picker.value = rgbToHex(rgb); } catch { /* render reports invalid input */ }
+          render();
         });
         posRange.addEventListener('input', () => { s.pos = Number(posRange.value); posText.textContent = `${s.pos}%`; render(); });
         const rmBtn = btn({
@@ -423,18 +425,21 @@ const defs = {
     };
 
     const render = () => {
+      revision++;
       try {
         const built = buildGradientCss(state);
         preview.style.background = built.value;
         outPanel.set(built.css);
         status.set(`Live ${state.type} gradient with ${built.stops.length} color stops ✓`, 'success');
       } catch (e) {
-        outPanel.placeholder();
+        preview.style.background = '';
+        outPanel.placeholder('Enter valid opaque HEX colors to generate CSS.');
         status.set(e.message, 'error');
       }
     };
 
     const exportPng = () => {
+      const token = ++revision;
       try {
         const built = buildGradientCss(state);
         const [w, ht] = exportSize.value.split('x').map(Number);
@@ -462,15 +467,17 @@ const defs = {
           const cy = state.radialPos.includes('top') ? 0 : state.radialPos.includes('bottom') ? ht : ht / 2;
           grad = ctx.createConicGradient(((state.angle - 90) * Math.PI) / 180, cx, cy);
         } else {
-          grad = ctx.createLinearGradient(0, 0, w, ht);
+          throw new Error('Conic PNG export is not supported by this browser. Copy the generated CSS instead.');
         }
         for (const s of built.stops) grad.addColorStop(s.pos / 100, s.hex);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, ht);
         c.toBlob((blob) => {
+          if (token !== revision) return;
           if (!blob) { status.set('Could not export PNG.', 'error'); return; }
-          downloadBlob(blob, `gradient-${w}x${ht}.png`);
-          toast(`Exported gradient-${w}x${ht}.png`, 'success');
+          const filename = `gradient-${w}x${ht}.png`;
+          if (!downloadBlob(blob, filename)) { status.set('PNG download could not start.', 'error'); return; }
+          status.set(`Download requested: ${filename}`, 'success');
         }, 'image/png');
       } catch (e) {
         status.set(e.message, 'error');

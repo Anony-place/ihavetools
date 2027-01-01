@@ -35,7 +35,7 @@ export function $(sel, root = document) { return root.querySelector(sel); }
 let toastBox = null;
 export function toast(msg, kind = '') {
   if (!document.body) return;
-  if (!toastBox) { toastBox = h('div', { class: 'toast-container', role: 'status', 'aria-live': 'polite' }); document.body.append(toastBox); }
+  if (!toastBox || !toastBox.isConnected) { toastBox = h('div', { class: 'toast-container', role: 'status', 'aria-live': 'polite' }); document.body.append(toastBox); }
   const t = h('div', { class: `toast ${kind}`.trim(), text: msg });
   toastBox.append(t);
   setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .25s'; setTimeout(() => t.remove(), 260); }, 2100);
@@ -121,15 +121,15 @@ export function input(opts = {}) {
 }
 
 export function textarea(opts = {}) {
-  const { value = '', rows = 9, mono = true, placeholder = '', spellcheck = false } = opts;
-  const ta = h('textarea', { class: `textarea${mono ? ' mono' : ''}`, rows, placeholder, spellcheck: String(spellcheck) });
+  const { value = '', rows = 9, mono = true, placeholder = '', spellcheck = false, ariaLabel, ...rest } = opts;
+  const ta = h('textarea', { class: `textarea${mono ? ' mono' : ''}`, rows, placeholder, spellcheck: String(spellcheck), 'aria-label': ariaLabel, ...rest });
   ta.value = value;
   return ta;
 }
 
 export function select(opts = {}) {
-  const { options, value, ...rest } = opts;
-  const s = h('select', { class: 'select', ...rest },
+  const { options, value, ariaLabel, ...rest } = opts;
+  const s = h('select', { class: 'select', 'aria-label': ariaLabel, ...rest },
     options.map((o) => h('option', { value: o.v, selected: String(o.v) === String(value) ? true : null, text: o.t })));
   return s;
 }
@@ -246,9 +246,12 @@ export function dropzone({ accept = '', multiple = false, onFiles, onReject, tit
   const fi = zone.querySelector('input[type=file]');
   const handle = (files) => {
     const list = [...files];
+    // Capture File objects before clearing, so selecting the same file again works.
+    fi.value = '';
     if (!list.length) return;
+    if (!multiple && list.length > 1) { onReject?.(list[0]); toast('Choose one file at a time for this tool.', 'error'); return; }
     for (const f of list) if (f.size > MAX_FILE_MB * 1024 * 1024) { onReject?.(f); toast(`"${f.name}" is larger than ${MAX_FILE_MB} MB.`, 'error'); return; }
-    onFiles(list);
+    onFiles?.(list);
   };
   fi.addEventListener('change', () => handle(fi.files));
   fi.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fi.click(); } });
@@ -259,8 +262,9 @@ export function dropzone({ accept = '', multiple = false, onFiles, onReject, tit
   return zone;
 }
 
-export function filePill(file) {
-  return h('span', { class: 'file-pill' }, h('span', { class: 'fr-name', text: file.name }), h('span', { class: 'fp-size', text: fmtBytes(file.size) }));
+export function filePill(file, onRemove) {
+  const remove = typeof onRemove === 'function' ? h('button', { type: 'button', class: 'file-pill-remove', 'aria-label': `Remove ${file.name}`, title: 'Remove file', onclick: (event) => { event.stopPropagation(); onRemove(); } }, icon('x') ? h('span', { html: icon('x'), 'aria-hidden': 'true' }) : '×') : null;
+  return h('span', { class: 'file-pill' }, h('span', { class: 'fr-name', text: file.name }), h('span', { class: 'fp-size', text: fmtBytes(file.size) }), remove);
 }
 
 export function readFile(file, as = 'text') {

@@ -17,14 +17,16 @@ import { encodeWav } from '../assets/js/tools/audio.js';
 import { tools } from '../assets/js/registry.js';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2':'font/woff2', '.wasm': 'application/wasm' };
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     let path = resolve(root, `.${decodeURIComponent(url.pathname)}`);
     if (path !== root && !path.startsWith(root + sep)) throw new Error('invalid path');
     if ((await stat(path)).isDirectory()) path = resolve(path, 'index.html');
-    res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    const headers = { 'content-type': types[extname(path)] || 'application/octet-stream', 'cache-control': 'no-store' };
+    if (/^\/tools\/python-playground\/?$/.test(url.pathname) || url.pathname === '/assets/js/python-worker.js') { headers['Cross-Origin-Opener-Policy']='same-origin'; headers['Cross-Origin-Embedder-Policy']='credentialless'; }
+    res.writeHead(200, headers);
     res.end(await readFile(path));
   } catch { res.writeHead(404); res.end('Not found'); }
 });
@@ -35,14 +37,19 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true, args: ['--no-sandbox', ...(process.env.CHROMIUM_SINGLE_PROCESS === '1' ? ['--single-process', '--no-zygote'] : [])] });
   console.log(`Chromium ${browser.version()} — ${tools.length} tool routes`);
   const context = await browser.newContext({ viewport: { width: 320, height: 720 }, serviceWorkers: 'block', acceptDownloads: true, reducedMotion: 'reduce' });
+  await context.route('https://bauval.org/**', route => route.abort());
+  await context.route('https://fonts.googleapis.com/**', route => route.abort());
+  await context.route('https://fonts.gstatic.com/**', route => route.abort()); // No artificial ad impressions during testing.
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(`${page.url()}: ${error.message}`));
   const go = async id => {
     const response = await page.goto(`${base}/tools/${id}/`, { waitUntil: 'load' });
     assert.equal(response.status(), 200, id);
-    await page.waitForSelector('#tool-app > *', { timeout: 10000 });
+    await page.waitForSelector('#tool-app > *', { state: 'attached', timeout: 10000 });
   };
+  // Independent layout sweep can be performed by test-upgrade-layout.mjs before this suite.
+  if (process.env.SKIP_LAYOUT_SWEEP !== '1') {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const tool of tools) {
@@ -65,6 +72,7 @@ try {
     assert.ok(size.scroll <= size.viewport + 1, `${tool.id} desktop overflow: ${JSON.stringify(size)}`);
   }
   console.log(`✓ ${tools.length} full-width desktop workspaces without overflow`);
+  }
   // Exercise the new workflows and their accessible controls at narrow width.
   await page.setViewportSize({width:320,height:844});
   for (const [id, button, result] of [['download-time-calculator','Calculate transfer time','80'],['uncompressed-image-size-calculator','Calculate image data size','6,220,800']]) {
@@ -847,7 +855,7 @@ try {
   await page.setViewportSize({width:1280,height:800});
   console.log('✓ scientific default angle and UUID validation');
   await go('income-tax-calculator');
-  assert.match(await page.locator('#tool-app').innerText(),/does not model Tax Year 2026/);
+  assert.match(await page.locator('#tool-app').innerText(),/TY 2026–27/);
   const taxFields=page.locator('#tool-app input[type=number]'); await taxFields.nth(0).fill('400000'); await taxFields.nth(1).fill('0'); await taxFields.nth(2).fill('0');
   await page.getByRole('button',{name:/Calculate tax/}).click(); assert.match(await page.locator('#tool-app').innerText(),/Neither \(tie\)/);
   await taxFields.nth(0).fill('500000'); assert.doesNotMatch(await page.locator('#tool-app').innerText(),/New regime tax|New regime — FY 2025-26 slabs/);

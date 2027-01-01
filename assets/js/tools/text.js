@@ -61,7 +61,7 @@ export function convertCase(text, mode) {
   switch (mode) {
     case 'upper': return text.toUpperCase();
     case 'lower': return text.toLowerCase();
-    case 'title': return text.toLowerCase().replace(/\p{L}[\p{L}'’]*/gu, (w, off, s) => {
+    case 'title': return text.toLowerCase().replace(/\p{L}[\p{L}\p{M}'’]*/gu, (w, off, s) => {
       const small = new Set(['a','an','and','as','at','but','by','for','if','in','nor','of','on','or','so','the','to','up','yet']);
       let i = off - 1;
       while (i >= 0 && /\s/u.test(s[i])) i--;
@@ -233,8 +233,8 @@ export function slugify(text, { separator = '-', lowercase = true, stripStopWord
   if (stripStopWords) {
     words = words.filter((w, i) => !(STOP.has(w.toLowerCase()) && words.length > 2 && i > 0 && i < words.length - 1));
   }
-  s = words.join(separator);
-  return lowercase ? s.toLowerCase() : s;
+  s = words.join(separator).normalize('NFC');
+  return lowercase ? s.toLowerCase().normalize('NFC') : s;
 }
 
 /** Exact-string uniqueness within this batch only; reserve natural slugs before suffixing. */
@@ -345,14 +345,14 @@ export function filterTextLines(raw, needle, mode, insensitive=false) {
   if(!term || /[\r\n]/.test(term)) throw new Error('Enter a non-empty search term without line breaks.');
   if(!['include','exclude'].includes(mode)) throw new Error('Choose include or exclude.');
   const find=insensitive?term.toLowerCase():term;
-  const lines=s.replace(/\r\n?/g,'\n').split('\n');
+  const lines=s ? s.replace(/\r\n?/g,'\n').split('\n') : [];
   const kept=lines.filter(line=>(insensitive?line.toLowerCase():line).includes(find)===(mode==='include'));
   return {text:kept.join('\n'), kept:kept.length, total:lines.length};
 }
 export function affixTextLines(raw, prefix, suffix, includeBlank=false) {
   const s=boundedText(raw), p=boundedText(prefix), q=boundedText(suffix);
   if(/[\r\n]/.test(p+q)) throw new Error('Prefix and suffix cannot contain line breaks.');
-  const lines=s.replace(/\r\n?/g,'\n').split('\n');
+  const lines=s ? s.replace(/\r\n?/g,'\n').split('\n') : [];
   // Check projected output before allocation to avoid amplification.
   const selected=includeBlank?lines.length:lines.filter(l=>l.trim()).length;
   if(s.length+selected*(p.length+q.length)>2000000) throw new Error('Result would exceed 2,000,000 characters.');

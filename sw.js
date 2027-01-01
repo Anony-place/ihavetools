@@ -1,21 +1,6 @@
 // Static, same-origin resources only. Never cache tool inputs or uploaded files.
-// Monetag Push Notifications zone. This is merged into the existing root worker
-// so the site's offline/PWA cache and Monetag can share the same service-worker scope.
-self.options = {
-  domain: '5gvci.com',
-  zoneId: 12609700,
-};
-self.lary = '';
-try {
-  importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw');
-} catch (error) {
-  // Keep the site's offline worker installable if the external Monetag script
-  // is temporarily unavailable or blocked. Monetag push delivery will retry
-  // only after a later worker update/reload.
-  console.warn('[Monetag] Service-worker script could not be loaded.', error);
-}
-
-const VERSION = 'iht-v9';
+// No remote scripts: the root service worker must have no third-party code.
+const VERSION = 'iht-v11';
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const CORE = ['/', '/offline.html', '/assets/css/styles.css', '/assets/js/icons.js',

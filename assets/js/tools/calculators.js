@@ -11,16 +11,30 @@
 import { h, field, input, textarea, select, switchChip, segControl, btn, actionsRow, resultPanel, statusLine, statsGrid, table, fmtNumber, mountTool, shareState, downloadButton } from '../ui.js';
 import { DAY_MS, parseCalendarDate, localDateISO, dateISO, addMonthsUTC } from '../calendar.js';
 
-const num = (el) => { const v = parseFloat(String(el.value).replace(/,/g, '')); return v; };
+const num = (el) => el.validity?.badInput || !String(el.value).trim() ? NaN : Number(String(el.value).replace(/,/g, ''));
+const optionalNum = (el, fallback = 0) => !el.validity?.badInput && !String(el.value).trim() ? fallback : num(el);
 const money = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const isFin = (n) => Number.isFinite(n);
 
 /* ═══════════════════════════ Pure calculations ═══════════════════════════ */
-export function pctOf(a, b) { return (a * b) / 100; }
-export function pctWhat(a, b) { if (b === 0) throw new Error('The second number cannot be zero when asking “what percent”.'); return (a / b) * 100; }
+function finitePercentResult(value) {
+  if (!Number.isFinite(value)) throw new Error('Result is outside the supported numeric range.');
+  return value;
+}
+export function pctOf(a, b) {
+  if (![a,b].every(Number.isFinite)) throw new Error('Enter two finite numbers.');
+  return finitePercentResult((Math.abs(a) > Math.abs(b) ? a / 100 * b : b / 100 * a));
+}
+export function pctWhat(a, b) {
+  if (![a,b].every(Number.isFinite)) throw new Error('Enter two finite numbers.');
+  if (b === 0) throw new Error('The second number cannot be zero when asking “what percent”.');
+  return finitePercentResult((a / b) * 100);
+}
 export function pctChange(from, to) {
   if (from === 0) throw new Error('Percentage change is undefined when the starting value is zero — use an absolute difference instead.');
-  return ((to - from) / Math.abs(from)) * 100;
+  if (![from,to].every(Number.isFinite)) throw new Error('Enter two finite numbers.');
+  const difference = to - from;
+  return finitePercentResult((Number.isFinite(difference) ? difference / Math.abs(from) : to / Math.abs(from) - Math.sign(from)) * 100);
 }
 export function reversePercentage(finalValue, rate, direction) {
   if (!Number.isFinite(finalValue) || finalValue < 0 || finalValue > 1e12) throw new Error('Final value must be between 0 and 1 trillion.');
@@ -33,6 +47,9 @@ export function reversePercentage(finalValue, rate, direction) {
   return {original,multiplier,difference:finalValue-original};
 }
 export function discountCalc(price, pcts, taxPct = 0) {
+  if (!Number.isFinite(price) || price < 0 || price > 1e12) throw new Error('Original price must be between 0 and 1 trillion.');
+  if (!Array.isArray(pcts) || !pcts.length || pcts.length > 100 || pcts.some(v => !Number.isFinite(v) || v < 0 || v > 100)) throw new Error('Discounts must be between 0% and 100%.');
+  if (!Number.isFinite(taxPct) || taxPct < 0 || taxPct > 1000) throw new Error('Tax rate must be between 0% and 1,000%.');
   let p = price;
   const steps = [];
   for (const pct of pcts) {
@@ -67,7 +84,11 @@ export function ageCalc(dobStr, atStr, leapRule = 'feb28') {
 export function bmiCalc({ cm = null, ft = null, inch = null, kg = null, lb = null }) {
   let hMeters, kgWeight;
   if (cm != null) hMeters = cm / 100;
-  else hMeters = ((ft || 0) * 12 + (inch || 0)) * 0.0254;
+  else {
+    if (ft != null && (!Number.isFinite(ft) || ft < 0 || !Number.isInteger(ft))) throw new Error('Enter non-negative whole feet.');
+    if (inch != null && (!Number.isFinite(inch) || inch < 0 || inch >= 12)) throw new Error('Inches must be at least 0 and less than 12.');
+    hMeters = ((ft || 0) * 12 + (inch || 0)) * 0.0254;
+  }
   if (kg != null) kgWeight = kg;
   else kgWeight = (lb || 0) * 0.45359237;
   if (!(hMeters > 0.5) || !(hMeters < 2.8)) throw new Error('Enter a plausible height (between about 50 cm and 2.8 m).');
@@ -79,8 +100,8 @@ export function bmiCalc({ cm = null, ft = null, inch = null, kg = null, lb = nul
   else if (bmi < 30) { category = 'Overweight'; cls = 'warn'; }
   else { category = 'Obesity'; cls = 'bad'; }
   const healthyMin = 18.5 * hMeters * hMeters;
-  const healthyMax = 24.9 * hMeters * hMeters;
-  return { bmi: Math.round(bmi * 10) / 10, category, cls, healthyMin, healthyMax };
+  const healthyMax = 25 * hMeters * hMeters; // exclusive upper threshold
+  return { bmi: Math.round(bmi * 10) / 10, rawBmi: bmi, category, cls, healthyMin, healthyMax };
 }
 export function gstCalc({ amount, rate, mode }) {
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1e12) throw new Error('Enter an amount greater than zero and at most 1 trillion.');
@@ -253,22 +274,23 @@ export function cagrCalc({ startValue, endValue, years }) {
 }
 
 export function gratuityCalc({ monthlySalary, years, months = 0 }) {
-  if (!(monthlySalary > 0)) throw new Error('Enter the last drawn monthly salary (basic + DA).');
+  if (!Number.isFinite(monthlySalary) || monthlySalary <= 0 || monthlySalary > 1e12) throw new Error('Enter last drawn eligible monthly wages greater than zero and at most 1 trillion.');
   if (!Number.isInteger(years) || years < 0 || years > 100 || !Number.isInteger(months) || months < 0 || months > 11) throw new Error('Enter service as whole years (0–100) plus 0–11 whole months.');
   if (years === 0 && months === 0) throw new Error('Service duration must be greater than zero.');
-  // Payment of Gratuity Act, 1972: gratuity = (15/26) × last drawn monthly
-  // salary (basic + DA) × years of service; a final-year fraction *over*
-  // six months counts as a full year, six months or less does not.
+  // Regular monthly-rated employees: Code on Social Security, 2020, s.53.
+  // Enter eligible wages as defined by law, not gross pay. The Ministry of
+  // Labour's Nov 2026 FAQs confirm that the ₹20 lakh statutory cap remains.
   const roundedYears = years + (months > 6 ? 1 : 0);
-  const amount = (15 / 26) * monthlySalary * roundedYears;
+  const formulaAmount = (15 / 26) * monthlySalary * roundedYears;
+  const cap = 2000000, amount = Math.min(cap, formulaAmount);
   const totalYears = years + months / 12;
-  return { amount, roundedYears, totalYears, eligible: totalYears >= 5 };
+  return { amount, formulaAmount, cap, capped: formulaAmount > cap, roundedYears, totalYears, eligible: totalYears >= 5 };
 }
 
 export function npsCalc({ currentAge, retirementAge = 60, monthlyContribution, annualReturnPct, annualStepUpPct = 0, currentCorpus = 0, annuityPct = 40, annuityRatePct = 7 } = {}) {
   if (!Number.isInteger(currentAge) || currentAge < 18 || currentAge > 74) throw new Error('Enter your current age between 18 and 74.');
   if (!Number.isInteger(retirementAge) || retirementAge <= currentAge || retirementAge > 75) throw new Error('Retirement age must be after your current age and no later than 75 for this projection.');
-  if (!(monthlyContribution >= 0) || !(currentCorpus >= 0) || (monthlyContribution === 0 && currentCorpus === 0)) throw new Error('Enter a monthly contribution or your current NPS corpus.');
+  if (![monthlyContribution,currentCorpus].every(v => Number.isFinite(v) && v >= 0 && v <= 1e12) || (monthlyContribution === 0 && currentCorpus === 0)) throw new Error('Enter a monthly contribution or your current NPS corpus.');
   if (!(annualReturnPct >= 0 && annualReturnPct <= 30)) throw new Error('Expected return must be between 0% and 30%.');
   if (!(annualStepUpPct >= 0 && annualStepUpPct <= 50)) throw new Error('Annual contribution step-up must be between 0% and 50%.');
   if (!(annuityPct >= 0 && annuityPct <= 100)) throw new Error('The annuity share must be between 0% and 100% of the corpus.');
@@ -312,13 +334,13 @@ export function npsCalc({ currentAge, retirementAge = 60, monthlyContribution, a
 }
 
 export function epfCalc({ monthlyBasicDa, years, annualSalaryGrowthPct = 5, annualInterestPct = 8.25, currentBalance = 0, employeePct = 12, employerPct = 12, epsMonthlyCap = 1250 } = {}) {
-  if (!(monthlyBasicDa > 0)) throw new Error('Enter your monthly basic salary plus DA.');
+  if (!Number.isFinite(monthlyBasicDa) || monthlyBasicDa <= 0 || monthlyBasicDa > 1e12) throw new Error('Enter your monthly basic salary plus DA.');
   if (!Number.isInteger(years) || years < 1 || years > 50) throw new Error('Enter a whole contribution period between 1 and 50 years.');
-  if (!(currentBalance >= 0)) throw new Error('Current EPF balance cannot be negative.');
+  if (!Number.isFinite(currentBalance) || currentBalance < 0 || currentBalance > 1e12) throw new Error('Current EPF balance must be between 0 and 1 trillion.');
   if (!(annualSalaryGrowthPct >= 0 && annualSalaryGrowthPct <= 30)) throw new Error('Salary growth must be between 0% and 30% a year.');
   if (!(annualInterestPct >= 0 && annualInterestPct <= 20)) throw new Error('EPF interest must be between 0% and 20%.');
   if (!(employeePct >= 0 && employeePct <= 100) || !(employerPct >= 0 && employerPct <= 100)) throw new Error('Contribution percentages must be between 0% and 100%.');
-  if (!(epsMonthlyCap >= 0)) throw new Error('The EPS cap cannot be negative.');
+  if (!Number.isFinite(epsMonthlyCap) || epsMonthlyCap < 0 || epsMonthlyCap > 1000000) throw new Error('The EPS cap must be between zero and 1,000,000.');
 
   let balance = currentBalance;
   let employeeContribution = 0;
@@ -361,8 +383,8 @@ export function epfCalc({ monthlyBasicDa, years, annualSalaryGrowthPct = 5, annu
 }
 
 export function hraCalc({ salaryBasicDaAnnual, hraReceivedAnnual, rentPaidAnnual, metro = false } = {}) {
-  if (!(salaryBasicDaAnnual > 0)) throw new Error('Enter annual basic salary plus DA.');
-  if (!(hraReceivedAnnual >= 0) || !(rentPaidAnnual >= 0)) throw new Error('HRA and rent cannot be negative.');
+  if (!Number.isFinite(salaryBasicDaAnnual) || salaryBasicDaAnnual <= 0 || salaryBasicDaAnnual > 1e12) throw new Error('Enter annual basic salary plus DA.');
+  if (![hraReceivedAnnual,rentPaidAnnual].every(v => Number.isFinite(v) && v >= 0 && v <= 1e12)) throw new Error('HRA and rent cannot be negative.');
   const limits = {
     actualHra: hraReceivedAnnual,
     rentOverTenPercent: Math.max(0, rentPaidAnnual - salaryBasicDaAnnual * 0.10),
@@ -407,14 +429,20 @@ function taxWithSurcharge(income, slabs, regime) {
   const total = Math.min(tax * (1 + rate), previous.tax + previous.surcharge + income - threshold);
   return { tax, surcharge: Math.max(0, total - tax) };
 }
-/** India income tax, FY 2025-26 (AY 2026-27), both regimes. Estimates only. */
-export function incomeTaxIndia({ grossSalary = 0, otherIncome = 0, deductionsOld = 0, deductionsNew = 0, ageGroup = 'below60' } = {}) {
+/** Resident-individual ordinary slab-rate estimates for FY25-26 (AY26-27)
+ * and TY26-27. Finance Act 2026 retains the same ordinary slabs; Income-tax
+ * Act 2025 ss.19, 156 and 202 correspond to standard deduction, rebate and
+ * new-regime rates. Detailed deductions, special incomes and statutory final
+ * rounding are excluded. Period is required to be one of these two years.
+ */
+export function incomeTaxIndia({ grossSalary = 0, otherIncome = 0, deductionsOld = 0, deductionsNew = 0, ageGroup = 'below60', taxPeriod = '2025' } = {}) {
+  if (!['2025','2026'].includes(taxPeriod)) throw new Error('Choose a supported tax period.');
   if ([grossSalary, otherIncome, deductionsOld, deductionsNew].some(v => !Number.isFinite(v) || v < 0 || v > 1e12)) throw new Error('Each income and deduction must be between zero and 1 trillion.');
   if (!['below60','60to79','80plus'].includes(ageGroup)) throw new Error('Choose a valid age group.');
   const gross = grossSalary + otherIncome;
   if (!(gross > 0)) throw new Error('Enter your salary or other income first.');
 
-  // ── New regime (Section 115BAC, FY 2025-26 slabs) ──
+  // ── New regime (s.115BAC(1A) / s.202, ordinary slabs unchanged) ──
   const stdNew = Math.min(grossSalary, 75000);
   const taxableNew = Math.max(0, gross - stdNew - deductionsNew);
   const newSlabs = [[400000, 0], [800000, 0.05], [1200000, 0.10], [1600000, 0.15], [2000000, 0.20], [2400000, 0.25], [Infinity, 0.30]];
@@ -437,8 +465,9 @@ export function incomeTaxIndia({ grossSalary = 0, otherIncome = 0, deductionsOld
   let taxOld = o.tax;
   const rebateOld = taxableOld <= 500000 ? Math.min(taxOld, 12500) : 0;
   taxOld -= rebateOld;
-  // Section 87A marginal relief: just above ₹5L, tax cannot exceed the income above ₹5L.
-  if (taxableOld > 500000) taxOld = Math.min(taxOld, taxableOld - 500000);
+  // Section 87A's marginal relief on normal slab-rate income applies only to
+  // the new regime (115BAC(1A)). Above ₹5L, the old-regime rebate ceases;
+  // surcharge marginal relief at higher thresholds is handled separately.
   const surOld = taxWithSurcharge(taxableOld, oldSlabs, 'old').surcharge;
   const cessOld = (taxOld + surOld) * 0.04;
   const totalOld = taxOld + surOld + cessOld;
@@ -623,6 +652,7 @@ const defs = {
       status.set('Use monthly take-home income. Minimum debt payments can be needs; extra debt repayment may be in savings. Avoid counting the same payment twice. This is a guideline, not financial advice.', 'info');
     } catch (e) { grid.replaceChildren(); detail.replaceChildren(); status.set(e.message,'error'); } };
     root.append(h('div',{class:'field-row'},field({label:'Monthly take-home income',control:income}),field({label:'Actual needs',control:needs}),field({label:'Actual wants',control:wants}),field({label:'Actual savings and extra debt',control:savings})),actionsRow(btn({label:'Calculate budget',icon:'calculator',onClick:run})),grid,detail,status);
+    clearOnEdit(root, status, grid,detail);
     shareState(root,[['income',income],['needs',needs],['wants',wants],['savings',savings]],run);
   },
   'emergency-fund-calculator'(root) {
@@ -630,18 +660,21 @@ const defs = {
     const grid=statsGrid(), status=statusLine('');
     const run=()=>{ try { const r=emergencyFund(num(monthly),num(months),num(saved),num(contribution)); grid.set([{label:'Fund target',value:money(r.target)},{label:'Still needed',value:money(r.gap),kind:'good'},{label:'Above target',value:money(r.surplus)},{label:'Months to reach goal',value:r.monthsToGoal === null ? 'Not reachable at zero contribution' : String(r.monthsToGoal)}]); status.set('Uses essential expenses and fixed end-of-month contributions; excludes interest, inflation, withdrawals and unexpected changes. Choose a target appropriate to your circumstances.', 'info'); } catch(e){grid.replaceChildren(); status.set(e.message,'error');} };
     root.append(h('div',{class:'field-row'},field({label:'Essential expenses per month',control:monthly}),field({label:'Target months',control:months}),field({label:'Current emergency savings',control:saved}),field({label:'Monthly contribution',control:contribution})),actionsRow(btn({label:'Calculate emergency fund',icon:'calculator',onClick:run})),grid,status);
+    clearOnEdit(root, status, grid);
     shareState(root,[['monthly',monthly],['months',months],['saved',saved],['contribution',contribution]],run);
   },
   'debt-to-income-calculator'(root) {
     const income=input({type:'number',step:'any',value:'100000'}),debts=input({type:'number',step:'any',value:'35000'}),grid=statsGrid(),status=statusLine('');
     const run=()=>{try {const r=debtToIncome(num(income),num(debts));grid.set([{label:'Debt-to-income ratio',value:`${r.ratio.toFixed(2)}%`},{label:'Income less debt payments',value:money(r.incomeAfterDebts)}]);status.set('Based on gross monthly income, before tax. Include relevant minimum monthly debt payments yourself. This is not disposable income, a lender decision or an eligibility guarantee.', 'info');}catch(e){grid.replaceChildren();status.set(e.message,'error');}};
     root.append(h('div',{class:'field-row'},field({label:'Gross monthly income',control:income}),field({label:'Monthly debt payments',control:debts})),actionsRow(btn({label:'Calculate debt ratio',icon:'calculator',onClick:run})),grid,status);
+    clearOnEdit(root, status, grid);
     shareState(root,[['income',income],['debts',debts]],run);
   },
   'break-even-calculator'(root) {
     const fixed=input({type:'number',step:'any',value:'10000'}),price=input({type:'number',step:'any',value:'100'}),variable=input({type:'number',step:'any',value:'60'}),grid=statsGrid(),status=statusLine('');
     const run=()=>{try{const r=breakEven(num(fixed),num(price),num(variable));grid.set([{label:'Contribution per unit',value:money(r.contribution)},{label:'Break-even whole units',value:r.units === null ? (num(fixed) === 0 && r.contribution === 0 ? 'Every sales volume breaks even' : num(fixed) === 0 ? 'Zero units only' : 'Not attainable') : r.units.toLocaleString('en-US')},{label:'Sales at break-even units',value:r.revenue === null ? 'Not applicable' : money(r.revenue)}]);status.set(r.units === null ? 'Price must exceed variable cost to cover fixed costs through sales. With zero fixed costs and zero contribution every sales volume breaks even; negative contribution loses money on positive sales.' : 'Uses a constant selling price and variable cost per unit. Rounded up to whole units; taxes and any omitted costs are excluded.',r.units === null ? 'warning' : 'info');}catch(e){grid.replaceChildren();status.set(e.message,'error');}};
     root.append(h('div',{class:'field-row'},field({label:'Fixed costs for period',control:fixed}),field({label:'Selling price per unit',control:price}),field({label:'Variable cost per unit',control:variable})),actionsRow(btn({label:'Calculate break-even',icon:'calculator',onClick:run})),grid,status);
+    clearOnEdit(root, status, grid);
     shareState(root,[['fixed',fixed],['price',price],['variable',variable]],run);
   },
 
@@ -706,10 +739,9 @@ const defs = {
       // fix: labels above are duplicated by field(); use fields' own labels
       actionsRow(btn({ label: 'Calculate', icon: 'percent', onClick: run })),
       grid, formula, status);
-    // replace the static labels injected by field() with dynamic ones
-    const labels = root.querySelectorAll('.field > label');
-    if (labels[0]) { const dyn = labelA; labels[0].replaceWith(dyn); }
-    if (labels[1]) { const dyn = labelB; labels[1].replaceWith(dyn); }
+    // Replace the two actual input labels; preserve the mode's group label.
+    root.querySelector('label[for="pa"]').replaceWith(labelA);
+    root.querySelector('label[for="pb"]').replaceWith(labelB);
     applyMode();
     shareState(root, [['mode', { get: () => mode.getValue(), set: (v) => { mode.setValue(v); applyMode(); } }], ['x', a], ['y', b]], run);
   },
@@ -756,12 +788,10 @@ const defs = {
     const status = statusLine('');
     const steps = h('div', {});
     const run = () => {
-      const p = num(price);
-      if (!(p >= 0)) { status.set('Enter the original price.', 'warning'); return; }
-      const pcts = [num(d1), num(d2)].filter((v) => isFin(v) && v > 0);
-      if (!pcts.length) { status.set('Enter at least one discount percentage (0–100).', 'warning'); return; }
-      if (pcts.some((v) => v > 100)) { status.set('A discount cannot exceed 100%.', 'error'); return; }
-      const t = isFin(num(tax)) && num(tax) > 0 ? num(tax) : 0;
+      grid.replaceChildren(); steps.replaceChildren();
+      const p = num(price), pcts = [d1, d2].filter(el => el.value !== '' || el.validity.badInput).map(num);
+      const t = tax.value === '' && !tax.validity.badInput ? 0 : num(tax);
+      try {
       const r = discountCalc(p, pcts, t);
       grid.set([
         { label: 'Final price', value: money(r.final), kind: 'good' },
@@ -771,10 +801,12 @@ const defs = {
       ]);
       steps.replaceChildren(table({ headers: ['Step', 'Discount', 'Amount off', 'Price after'], rows: r.steps.map((s, i) => [i + 1 === 1 ? 'Discount' : `Extra discount`, `${s.pct}%`, money(s.cut), money(s.after)]) }));
       status.set(`Original ${money(p)} → final ${money(r.final)}.`, 'success');
+      } catch (e) { status.set(e.message, 'error'); }
     };
     root.append(field({ label: 'Original price', control: price }),
       h('div', { class: 'field-row' }, field({ label: 'Discount %', control: d1 }), field({ label: 'Extra discount %', control: d2, hint: 'Applied after the first' }), field({ label: 'Tax %', control: tax, hint: 'On the discounted price' })),
       actionsRow(btn({ label: 'Calculate', icon: 'tag', onClick: run })), grid, steps, status);
+    clearOnEdit(root, status, grid, steps);
     shareState(root, [['price', price], ['off', d1], ['extra', d2], ['tax', tax]], run);
   },
 
@@ -806,6 +838,7 @@ const defs = {
         field({ label: 'Age at date', control: at, hint: 'Defaults to today' }),
         field({ label: 'February 29 birthday in non-leap years', control: leap })),
       actionsRow(btn({ label: 'Calculate age', icon: 'cake', onClick: run })), grid, status);
+    clearOnEdit(root, status, grid);
     shareState(root, [['dob', dob], ['at', at], ['leap', leap]], run);
   },
 
@@ -830,18 +863,19 @@ const defs = {
       try {
         const imperial = unit.getValue() === 'imperial';
         const r = imperial
-          ? bmiCalc({ ft: num(ft) || 0, inch: num(inch) || 0, lb: num(lb) })
+          ? bmiCalc({ ft: ft.value === '' && !ft.validity.badInput ? 0 : num(ft), inch: inch.value === '' && !inch.validity.badInput ? 0 : num(inch), lb: num(lb) })
           : bmiCalc({ cm: num(cm), kg: num(kg) });
         grid.set([
-          { label: 'Your BMI', value: r.bmi.toFixed(1), kind: r.cls },
+          { label: 'Your BMI', value: [18.5,25,30].some(t => r.rawBmi < t && r.bmi >= t) ? String(r.rawBmi) : r.bmi.toFixed(1), kind: r.cls },
           { label: 'Category', value: r.category, kind: r.cls },
-          { label: 'Healthy range', value: `${r.healthyMin.toFixed(1)}–${r.healthyMax.toFixed(1)} kg`, kind: '' },
+          { label: 'Adult healthy BMI weight interval (approx.)', value: `${r.healthyMin.toFixed(1)} to <${r.healthyMax.toFixed(1)} kg`, kind: '' },
         ]);
-        status.set('BMI calculated. BMI is a rough screen — it does not measure body fat or health directly.', 'info');
+        status.set('Adult BMI screening (ages 20+), based on unrounded BMI; not for children, pregnancy or diagnosis. BMI does not measure body fat or health directly.', 'info');
       } catch (e) { grid.replaceChildren(); status.set(e.message, 'error'); }
     };
     root.append(field({ label: 'Units', control: unit }), metricRow, imperialRow,
       actionsRow(btn({ label: 'Calculate BMI', icon: 'activity', onClick: run })), grid, status);
+    clearOnEdit(root, status, grid);
     shareState(root, [['units', { get: () => unit.getValue(), set: (v) => { unit.setValue(v); applyUnits(); } }], ['cm', cm], ['kg', kg], ['ft', ft], ['in', inch], ['lb', lb]], run);
   },
 
@@ -1023,7 +1057,7 @@ const defs = {
         const duration = num(years), annualRate = num(rate), frequency = Number(freq.value);
         const r = compoundInterest({
           principal: num(principal), annualRatePct: annualRate, years: unit.value === 'months' ? duration / 12 : duration,
-          perYear: frequency, monthlyContribution: contrib.value.trim() === '' ? 0 : num(contrib), contributionTiming: timing.value,
+          perYear: frequency, monthlyContribution: optionalNum(contrib), contributionTiming: timing.value,
         });
         const effective = Math.expm1(Math.log1p(annualRate / 100 / frequency) * frequency) * 100;
         current = r;
@@ -1195,6 +1229,9 @@ const defs = {
     const deductions = input({ type: 'number', step: 'any', placeholder: 'e.g. 150000', value: '150000' });
     const deductionsNew = input({ type: 'number', step: 'any', placeholder: 'e.g. 50000', value: '0' });
     const age = select({ options: [{ v: 'below60', t: 'Below 60 years' }, { v: '60to79', t: '60–79 years (senior)' }, { v: '80plus', t: '80+ years (super senior)' }], value: 'below60' });
+    const taxPeriod = select({options:[{v:'2026',t:'TY 2026–27 (Income-tax Act 2025)'},{v:'2025',t:'FY 2025–26 (AY 2026–27, Income-tax Act 1961)'}],value:'2026'});
+    const periodLabel=()=>taxPeriod.value==='2026'?'TY 2026–27':'FY 2025–26 (AY 2026–27)';
+    const rebateSection=()=>taxPeriod.value==='2026'?'156':'87A';
     const inr = (v) => `₹${money(v)}`;
     const grid = statsGrid();
     const status = statusLine('');
@@ -1206,7 +1243,7 @@ const defs = {
         rows: [
           ['Taxable income', inr(r.taxable)],
           ...r.rows.map((s) => [`${inr(s.from)} – ${s.to === Infinity ? 'above' : inr(s.to)} @ ${s.rate}%`, inr(s.tax)]),
-          ...(r.rebate > 0 ? [['Less: rebate u/s 87A', `− ${inr(r.rebate)}`]] : []),
+          ...(r.rebate > 0 ? [['Less: rebate u/s '+rebateSection(), `− ${inr(r.rebate)}`]] : []),
           ...(r.marginalRelief > 0 ? [['Less: marginal relief', `− ${inr(r.marginalRelief)}`]] : []),
           ...(r.surcharge > 0 ? [['Add: surcharge', inr(r.surcharge)]] : []),
           ['Add: health & education cess (4%)', inr(r.cess)],
@@ -1216,7 +1253,7 @@ const defs = {
       h('p', { class: 'hint', text: stdNote }));
     const run = () => {
       try {
-        const r = incomeTaxIndia({ grossSalary: num(salary), otherIncome: num(other), deductionsOld: num(deductions), deductionsNew: num(deductionsNew), ageGroup: age.value });
+        const r = incomeTaxIndia({ grossSalary: num(salary), otherIncome: num(other), deductionsOld: num(deductions), deductionsNew: num(deductionsNew), ageGroup: age.value, taxPeriod: taxPeriod.value });
         grid.set([
           { label: 'New regime tax', value: inr(r.newRegime.total), kind: r.saving > 0 && r.better === 'new' ? 'good' : undefined },
           { label: 'Old regime tax', value: inr(r.oldRegime.total), kind: r.saving > 0 && r.better === 'old' ? 'good' : undefined },
@@ -1224,24 +1261,25 @@ const defs = {
           { label: 'Saving', value: inr(r.saving), kind: 'good' },
         ]);
         detailWrap.replaceChildren(
-          breakdown('New regime — FY 2025-26 slabs', r.newRegime, 'Includes up to ₹75,000 standard deduction (limited to salary), your eligible new-regime deductions, 87A rebate up to ₹60,000 (taxable income up to ₹12 lakh) and marginal relief.'),
-          breakdown('Old regime', r.oldRegime, `Includes up to ₹50,000 standard deduction (limited to salary) plus your deductions of ${inr(num(deductions))}, and 87A rebate up to ₹12,500 (taxable income up to ₹5 lakh).`));
+          breakdown('New regime — '+periodLabel(), r.newRegime, 'Includes up to ₹75,000 standard deduction (limited to salary), your eligible new-regime deductions, rebate under section '+rebateSection()+' up to ₹60,000 (taxable income up to ₹12 lakh) and marginal relief.'),
+          breakdown('Old regime — '+periodLabel(), r.oldRegime, `Includes up to ₹50,000 standard deduction (limited to salary) plus your deductions of ${inr(num(deductions))}, and rebate under section ${rebateSection()} up to ₹12,500 (taxable income up to ₹5 lakh).`));
         status.set(r.saving < 0.5
           ? 'Both regimes give almost the same tax for these inputs.'
-          : `The ${r.better} regime is cheaper by ${inr(r.saving)} for FY 2025-26. Resident-individual estimate using ordinary slab-rate income only. Special-rate incomes (capital gains etc.) and other filing rules are not modelled.`, 'success');
+          : `The ${r.better} regime is cheaper by ${inr(r.saving)} for ${periodLabel()}. Resident-individual estimate using ordinary slab-rate income only. Special-rate incomes (capital gains etc.) and other filing rules are not modelled.`, 'success');
       } catch (e) { grid.replaceChildren(); detailWrap.replaceChildren(); status.set(e.message, 'error'); }
     };
     root.append(
-      h('p', { class: 'hint', text: 'Estimate for FY 2025–26 (AY 2026–27), resident individuals and ordinary slab-rate income only. This calculator does not model Tax Year 2026–27, capital gains or special-rate income. It does not check whether your deductions are eligible; verify rules before planning or filing.' }),
+      h('p', { class: 'hint' }, 'TY 2026–27 (Income-tax Act 2025) and FY 2025–26 (AY 2026–27, Income-tax Act 1961): resident individuals and ordinary slab-rate income only. Released rates checked 1 January 2027. Capital gains, special-rate income, detailed deduction eligibility and final statutory rounding are not modelled. Verify before filing using the ', h('a', {href:'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-calculator-um',target:'_blank',rel:'noopener noreferrer',text:'official Income Tax Department calculator guidance'}), '.'),
+      field({ label: 'Tax period', control: taxPeriod }),
       h('div', { class: 'field-row' },
         field({ label: 'Gross salary (yearly)', control: salary }),
         field({ label: 'Other income (yearly)', control: other, hint: 'Ordinary slab-rate taxable income only; exclude capital gains and other special-rate income.' }),
         field({ label: 'Deductions (old regime)', control: deductions, hint: 'Enter eligible deductions and exemptions only; do not include the standard deduction again. Limits and eligibility are not checked.' }),
         field({ label: 'Deductions (new regime)', control: deductionsNew, hint: 'Only deductions eligible under the new regime, such as an eligible employer NPS contribution. Do not include the standard deduction. Eligibility and limits are not checked.' }),
         field({ label: 'Age', control: age })),
-      actionsRow(btn({ label: 'Calculate tax (FY 2025-26)', icon: 'receipt', onClick: run })), grid, detailWrap, status);
+      actionsRow(btn({ label: 'Calculate tax', icon: 'receipt', onClick: run })), grid, detailWrap, status);
     clearOnEdit(root, status, grid, detailWrap);
-    shareState(root, [['salary', salary], ['other', other], ['deductions', deductions], ['deductionsNew', deductionsNew], ['age', age]], run);
+    shareState(root, [['salary', salary], ['other', other], ['deductions', deductions], ['deductionsNew', deductionsNew], ['age', age], ['taxPeriod', taxPeriod]], run);
   },
 
   'rd-calculator'(root) {
@@ -1329,23 +1367,23 @@ const defs = {
     const status = statusLine('');
     const run = () => {
       try {
-        const r = gratuityCalc({ monthlySalary: num(salary), years: Math.floor(num(years)), months: Math.floor(num(months) || 0) });
+        const r = gratuityCalc({ monthlySalary: num(salary), years: num(years), months: months.value === '' && !months.validity.badInput ? 0 : num(months) });
         grid.set([
-          { label: 'Estimated gratuity', value: inr(r.amount), kind: 'good' },
+          { label: 'Estimated statutory amount (if eligible)', value: inr(r.amount), kind: 'good' },
+          ...(r.capped ? [{ label: 'Uncapped formula amount', value: inr(r.formulaAmount) }] : []),
           { label: 'Service counted', value: `${r.roundedYears} years` },
-          { label: 'Eligibility (5+ years)', value: r.eligible ? 'Eligible ✓' : 'Not yet', kind: r.eligible ? 'good' : 'warn' },
+          { label: 'General five-year service threshold', value: r.eligible ? 'Met' : 'Not met', kind: r.eligible ? 'good' : 'warn' },
         ]);
-        status.set(r.eligible
-          ? `Formula: (15 ÷ 26) × ${inr(num(salary))} × ${r.roundedYears} years. Salary here means last drawn basic + DA; service over 6 months in the final year is counted as a full year.`
-          : 'Note: under the Payment of Gratuity Act, gratuity is generally payable only after 5 years of continuous service (exceptions such as death or disablement apply). The amount above shows what the formula gives for the service entered.', r.eligible ? 'success' : 'warning');
+        status.set(`Regular monthly-rated employee estimate: (15 ÷ 26) × ${inr(num(salary))} × ${r.roundedYears} years, capped at ₹20 lakh. Enter statutory wages under Section 2(88) of the Code on Social Security, 2020. The five-year threshold is general, not an eligibility decision; fixed-term employment, death, disability and other cases can differ. ${r.capped ? 'Statutory cap applied; better contractual terms may apply.' : ''}`, r.eligible ? 'info' : 'warning');
       } catch (e) { grid.replaceChildren(); status.set(e.message, 'error'); }
     };
     root.append(
       h('div', { class: 'field-row' },
-        field({ label: 'Last monthly salary (basic + DA)', control: salary }),
+        field({ label: 'Last monthly eligible wages (₹)', control: salary, hint: 'Use statutory wages for gratuity, not gross pay.' }),
         field({ label: 'Years of service', control: years }),
         field({ label: 'Extra months', control: months, hint: 'Over 6 counts as a full year' })),
       actionsRow(btn({ label: 'Calculate gratuity', icon: 'receipt', onClick: run })), grid, status);
+    clearOnEdit(root, status, grid);
     shareState(root, [['salary', salary], ['years', years], ['months', months]], run);
   },
 
@@ -1358,7 +1396,9 @@ const defs = {
     const scheduleWrap = h('div', {});
     const run = () => {
       try {
-        const r = compoundInterest({ principal: num(amount) || 0, annualRatePct: num(rate), years: num(years), perYear: 1 });
+        const principal = num(amount);
+        if (!Number.isFinite(principal) || principal <= 0) throw new Error('Enter a one-time investment greater than zero.');
+        const r = compoundInterest({ principal, annualRatePct: num(rate), years: num(years), perYear: 1 });
         grid.set([
           { label: 'Invested amount', value: money(num(amount)) },
           { label: 'Est. gains', value: money(r.totalInterest), kind: 'warn' },
@@ -1377,6 +1417,7 @@ const defs = {
         field({ label: 'Expected return % (p.a.)', control: rate }),
         field({ label: 'Duration (years)', control: years })),
       actionsRow(btn({ label: 'Calculate lumpsum', icon: 'coins', onClick: run })), grid, scheduleWrap, status);
+    clearOnEdit(root, status, grid, scheduleWrap);
     shareState(root, [['amount', amount], ['rate', rate], ['years', years]], run);
   },
 
@@ -1396,9 +1437,9 @@ const defs = {
     const run = () => {
       try {
         const r = npsCalc({
-          currentAge: Math.floor(num(age)), retirementAge: Math.floor(num(retire)),
-          monthlyContribution: num(monthly), currentCorpus: num(corpusNow) || 0,
-          annualReturnPct: num(rate), annualStepUpPct: num(stepUp) || 0,
+          currentAge: num(age), retirementAge: num(retire),
+          monthlyContribution: num(monthly), currentCorpus: optionalNum(corpusNow),
+          annualReturnPct: num(rate), annualStepUpPct: optionalNum(stepUp),
           annuityPct: num(annuityPct), annuityRatePct: num(annuityRate),
         });
         grid.set([
@@ -1427,6 +1468,7 @@ const defs = {
         field({ label: 'Corpus used for annuity %', control: annuityPct }),
         field({ label: 'Expected annuity rate % (p.a.)', control: annuityRate })),
       actionsRow(btn({ label: 'Calculate NPS', icon: 'bank', onClick: run })), grid, scheduleWrap, status);
+    clearOnEdit(root, status, grid, scheduleWrap);
     shareState(root, [['age', age], ['retire', retire], ['monthly', monthly], ['corpus', corpusNow], ['rate', rate], ['step', stepUp], ['annuity', annuityPct], ['annuityRate', annuityRate]], run);
   },
 
@@ -1437,17 +1479,19 @@ const defs = {
     const balanceNow = input({ type: 'number', step: 'any', value: '0' });
     const growth = input({ type: 'number', step: 'any', value: '5' });
     const rate = input({ type: 'number', step: 'any', value: '8.25' });
+    const epsCap = input({ type: 'number', step: 'any', min: 0, max: 1000000, value: '2082.50' });
     const grid = statsGrid();
     const status = statusLine('');
     const scheduleWrap = h('div', {});
     const inr = (v) => `₹${money(v)}`;
     const run = () => {
       try {
-        const years = Math.floor(num(retire)) - Math.floor(num(age));
-        if (!(years >= 1)) throw new Error('Retirement age must be after your current age.');
+        const ageValue = num(age), retireValue = num(retire);
+        if (!Number.isInteger(ageValue) || ageValue < 18 || !Number.isInteger(retireValue) || retireValue > 70 || retireValue <= ageValue) throw new Error('Enter whole current and retirement ages from 18 to 70, with retirement later.');
+        const years = retireValue - ageValue;
         const r = epfCalc({
-          monthlyBasicDa: num(basic), years, currentBalance: num(balanceNow) || 0,
-          annualSalaryGrowthPct: num(growth) || 0, annualInterestPct: num(rate),
+          monthlyBasicDa: num(basic), years, currentBalance: optionalNum(balanceNow),
+          annualSalaryGrowthPct: num(growth), annualInterestPct: num(rate), epsMonthlyCap: num(epsCap),
         });
         grid.set([
           { label: 'Projected EPF balance', value: inr(r.balance), kind: 'good' },
@@ -1459,20 +1503,22 @@ const defs = {
         scheduleWrap.replaceChildren(
           h('h3', { text: 'Year-by-year EPF projection', style: 'margin:20px 0 10px' }),
           table({ headers: ['Year', 'Employee', 'Employer EPF', 'Interest', 'Balance'], rows: r.schedule.map((y) => [String(y.year), inr(y.employeeContribution), inr(y.employerEpfContribution), inr(y.interestCredited), inr(y.balance)]) }));
-        status.set('Assumes 12% employee + 12% employer contributions on basic + DA, with the employer EPS diversion capped at ₹1,250/month. Actual EPFO crediting, exemptions and joining-date rules can change the passbook figure.', 'success');
+        status.set(`Assumes 12% employee + 12% employer contributions on the wage base you enter, with EPS diversion capped at ${inr(num(epsCap))}/month. The default EPS cap uses 8.33% of the ₹25,000 wage ceiling effective 17 Sep 2026 (before payroll rounding). 8.25% is an editable FY 2025-26 interest assumption, not a live rate. Actual EPS eligibility, wages, rounding and EPFO rules can differ; use your payslip and applicable scheme rules.`, 'info');
       } catch (e) { grid.replaceChildren(); scheduleWrap.replaceChildren(); status.set(e.message, 'error'); }
     };
     root.append(
       h('div', { class: 'field-row' },
-        field({ label: 'Monthly basic + DA (₹)', control: basic }),
+        field({ label: 'Monthly contribution wage base (₹)', control: basic, hint: 'Enter the PF wage base from your payroll.' }),
         field({ label: 'Current age', control: age }),
         field({ label: 'Retirement age', control: retire }),
         field({ label: 'Current EPF balance (₹)', control: balanceNow })),
       h('div', { class: 'field-row' },
         field({ label: 'Salary growth % (p.a.)', control: growth }),
-        field({ label: 'Expected EPF interest % (p.a.)', control: rate })),
+        field({ label: 'Expected EPF interest % (p.a.)', control: rate }),
+        field({ label: 'Monthly EPS diversion cap (₹)', control: epsCap, hint: 'Editable assumption; use 0 only if ineligible or no EPS contribution. Earlier ₹15,000 ceiling used about ₹1,250.' })),
       actionsRow(btn({ label: 'Calculate EPF', icon: 'shield', onClick: run })), grid, scheduleWrap, status);
-    shareState(root, [['basic', basic], ['age', age], ['retire', retire], ['balance', balanceNow], ['growth', growth], ['rate', rate]], run);
+    clearOnEdit(root, status, grid, scheduleWrap);
+    shareState(root, [['basic', basic], ['age', age], ['retire', retire], ['balance', balanceNow], ['growth', growth], ['rate', rate], ['epsCap', epsCap]], run);
   },
 
   'loan-prepayment-calculator'(root) {
@@ -1518,7 +1564,7 @@ const defs = {
     const run = () => { try {
       const a = num(amount), r = num(rate), y = num(years);
       const result = inflationCalc(a, r, y);
-      const secondRate = comparison.value.trim() === '' ? null : num(comparison);
+      const secondRate = optionalNum(comparison, null);
       const second = secondRate === null ? null : inflationCalc(a, secondRate, y);
       const timeline = inflationTimeline(a, r, y);
       const otherTimeline = second ? inflationTimeline(a, secondRate, y) : null;
@@ -1549,6 +1595,7 @@ const defs = {
       status.set(`${r.overnight ? 'End is earlier than start: treated as next day. ' : 'Equal times mean a zero-length shift. '}Uses clock times, not calendar dates or daylight-saving changes. Pay excludes overtime, taxes and other deductions.`, 'success');
     } catch (e) { grid.replaceChildren(); status.set(e.message, 'error'); } };
     root.append(h('div', { class: 'field-row' }, field({ label: 'Start time', control: start }), field({ label: 'End time', control: end }), field({ label: 'Unpaid break (minutes)', control: pause }), field({ label: 'Hourly rate (optional; use 0)', control: hourly })), actionsRow(btn({ label: 'Calculate work hours', icon: 'calculator', onClick: run })), grid, status);
+    clearOnEdit(root, status, grid);
     shareState(root, [['start', start], ['end', end], ['break', pause], ['hourly', hourly]], run);
   },
   'profit-margin-calculator'(root) {
@@ -1556,6 +1603,7 @@ const defs = {
     const grid = statsGrid(), status = statusLine('');
     const run = () => { try { const r = profitMarginCalc(num(cost), num(revenue)); grid.set([{ label: 'Profit / loss', value: money(r.profit), kind: r.profit < 0 ? 'bad' : 'good' }, { label: 'Profit margin', value: r.margin === null ? 'Undefined (zero sales)' : `${r.margin.toFixed(2)}%` }, { label: 'Markup on cost', value: r.markup === null ? 'Undefined (zero cost)' : `${r.markup.toFixed(2)}%` }]); status.set('Margin divides profit by selling price; markup divides profit by cost. Include all relevant costs yourself; taxes and other expenses are not added automatically.', 'success'); } catch (e) { grid.replaceChildren(); status.set(e.message, 'error'); } };
     root.append(h('div', { class: 'field-row' }, field({ label: 'Total cost', control: cost }), field({ label: 'Selling price / revenue', control: revenue })), actionsRow(btn({ label: 'Calculate profit margin', icon: 'calculator', onClick: run })), grid, status);
+    clearOnEdit(root, status, grid);
     shareState(root, [['cost', cost], ['revenue', revenue]], run);
   },
 
@@ -1623,6 +1671,7 @@ const defs = {
       status.set('Uses one flat price per kWh and a user-entered fixed charge. Real bills can include slabs, taxes, subsidies and variable appliance power.', 'success');
     } catch (e) { grid.replaceChildren(); status.set(e.message, 'error'); } };
     root.append(h('div', { class: 'field-row' }, field({ label: 'Power (watts)', control: watts }), field({ label: 'Hours per day', control: hours }), field({ label: 'Days', control: days }), field({ label: 'Price per kWh / unit', control: rate }), field({ label: 'Fixed charge for period', control: fixed })), actionsRow(btn({ label: 'Calculate electricity cost', icon: 'calculator', onClick: run })), grid, status);
+    clearOnEdit(root, status, grid);
     shareState(root, [['watts', watts], ['hours', hours], ['days', days], ['rate', rate], ['fixed', fixed]], run);
   },
   'fuel-cost-calculator'(root) {
@@ -1633,6 +1682,7 @@ const defs = {
       status.set('Trips multiplies the entered distance: use 2 for a return journey if distance is one-way. Tolls, parking and changes in mileage are excluded.', 'success');
     } catch (e) { grid.replaceChildren(); status.set(e.message, 'error'); } };
     root.append(h('div', { class: 'field-row' }, field({ label: 'Distance per trip (km)', control: distance }), field({ label: 'Mileage (km per litre)', control: mileage }), field({ label: 'Fuel price per litre', control: price }), field({ label: 'Number of trips', control: trips }), field({ label: 'People sharing', control: people })), actionsRow(btn({ label: 'Calculate fuel cost', icon: 'calculator', onClick: run })), grid, status);
+    clearOnEdit(root, status, grid);
     shareState(root, [['distance', distance], ['mileage', mileage], ['price', price], ['trips', trips], ['people', people]], run);
   },
 
@@ -1640,7 +1690,8 @@ const defs = {
     const basic = input({ type: 'number', step: 'any', value: '50000' });
     const hra = input({ type: 'number', step: 'any', value: '20000' });
     const rent = input({ type: 'number', step: 'any', value: '20000' });
-    const city = select({ options: [{ v: 'metro', t: 'Metro (Delhi, Mumbai, Kolkata, Chennai)' }, { v: 'nonmetro', t: 'Non-metro' }], value: 'metro' });
+    const year = select({ options: [{v:'2026',t:'TY 2026–27 (Income-tax Rules 2026)'},{v:'2025',t:'FY 2025–26 (AY 2026–27)'}], value:'2026' });
+    const city = select({ options: [{ v: 'metro', t: 'Delhi, Mumbai, Kolkata, Chennai' }, {v:'metro-added',t:'Hyderabad, Pune, Ahmedabad, Bengaluru'}, { v: 'nonmetro', t: 'Any other location' }], value: 'metro' });
     const grid = statsGrid();
     const status = statusLine('');
     const breakdown = h('div', {});
@@ -1648,15 +1699,18 @@ const defs = {
     const labels = {
       actualHra: 'Actual HRA received',
       rentOverTenPercent: 'Rent paid minus 10% of basic + DA',
-      salaryCap: '50% / 40% of basic + DA',
+      salaryCap: '50% / 40% of eligible salary',
     };
     const run = () => {
       try {
+        const metro = city.value === 'metro' || (city.value === 'metro-added' && year.value === '2026');
+        // Income-tax Rules 2026, r.279 adds four residential locations to the
+        // 50% calculation from 1 April 2026; FY25-26 uses the prior four.
         const r = hraCalc({
           salaryBasicDaAnnual: num(basic) * 12,
           hraReceivedAnnual: num(hra) * 12,
           rentPaidAnnual: num(rent) * 12,
-          metro: city.value === 'metro',
+          metro,
         });
         grid.set([
           { label: 'Exempt HRA (year)', value: inr(r.exempt), kind: 'good' },
@@ -1669,9 +1723,9 @@ const defs = {
           table({ headers: ['Limit', 'Annual amount', 'Result'], rows: [
             ['Actual HRA received', inr(r.actualHra), r.limitingFactor === 'actualHra' ? 'Lowest ✓' : '—'],
             ['Rent paid − 10% of basic + DA', inr(r.rentOverTenPercent), r.limitingFactor === 'rentOverTenPercent' ? 'Lowest ✓' : '—'],
-            [city.value === 'metro' ? '50% of basic + DA (metro)' : '40% of basic + DA (non-metro)', inr(r.salaryCap), r.limitingFactor === 'salaryCap' ? 'Lowest ✓' : '—'],
+            [metro ? '50% of eligible salary' : '40% of eligible salary', inr(r.salaryCap), r.limitingFactor === 'salaryCap' ? 'Lowest ✓' : '—'],
           ] }));
-        status.set('HRA exemption is an old-regime calculation and needs rent actually paid for a home you occupy. The lowest of the three limits is exempt; the rest of the HRA is taxable salary.', 'success');
+        status.set('Old-regime estimate for the selected year, assuming the entered amounts are constant over twelve months and rent is actually paid for a home you occupy. The lowest of the three limits is exempt. Adjust for actual occupation periods and the applicable statutory salary definition; no exemption in the new regime.', 'info');
       } catch (e) { grid.replaceChildren(); breakdown.replaceChildren(); status.set(e.message, 'error'); }
     };
     root.append(
@@ -1679,9 +1733,11 @@ const defs = {
         field({ label: 'Monthly basic + DA (₹)', control: basic }),
         field({ label: 'Monthly HRA received (₹)', control: hra }),
         field({ label: 'Monthly rent paid (₹)', control: rent }),
-        field({ label: 'City type', control: city })),
+        field({ label: 'City type', control: city, hint: 'Four additional locations qualify for the 50% cap from Tax Year 2026–27.' }),
+        field({ label: 'Tax period', control: year })),
       actionsRow(btn({ label: 'Calculate HRA exemption', icon: 'receipt', onClick: run })), grid, breakdown, status);
-    shareState(root, [['basic', basic], ['hra', hra], ['rent', rent], ['city', city]], run);
+    clearOnEdit(root, status, grid, breakdown);
+    shareState(root, [['basic', basic], ['hra', hra], ['rent', rent], ['city', city], ['year', year]], run);
   },
 
   'mortgage-calculator'(root) {
@@ -1723,10 +1779,10 @@ const defs = {
           downPayment: num(down),
           downPaymentMode: downMode.getValue(),
           annualRate: num(rate),
-          years: Math.round(num(years)),
-          propertyTaxAnnual: num(taxAnnual) || 0,
-          insuranceAnnual: num(insAnnual) || 0,
-          hoaMonthly: num(hoaMonthly) || 0,
+          years: num(years),
+          propertyTaxAnnual: optionalNum(taxAnnual),
+          insuranceAnnual: optionalNum(insAnnual),
+          hoaMonthly: optionalNum(hoaMonthly),
         });
         grid.set([
           { label: 'Est. monthly total', value: fmtCurr(res.monthlyTotal), kind: 'good' },
@@ -1821,7 +1877,7 @@ const defs = {
       grid, breakdownBar, status, scheduleWrap
     );
     shareState(root, [
-      ['currency', currency], ['price', price], ['down', down],
+      ['currency', currency], ['price', price], ['down', down], ['downMode', { get: () => downMode.getValue(), set: v => downMode.setValue(v) }],
       ['rate', rate], ['years', years], ['tax', taxAnnual], ['ins', insAnnual], ['hoa', hoaMonthly],
     ], run);
   },
@@ -1871,8 +1927,8 @@ const defs = {
           period: period.value,
           hoursPerWeek: num(hoursPerWeek),
           daysPerWeek: num(daysPerWeek),
-          holidaysPerYear: num(holidaysPerYear) || 0,
-          vacationDays: num(vacationDays) || 0,
+          holidaysPerYear: optionalNum(holidaysPerYear),
+          vacationDays: optionalNum(vacationDays),
         });
         grid.set([
           { label: 'Annual (unadjusted)', value: fmtCur(res.unadjusted.annual), kind: 'good' },
@@ -1939,7 +1995,7 @@ const defs = {
 export function salaryConvert({ amount, period = 'hourly', hoursPerWeek = 40, daysPerWeek = 5, holidaysPerYear = 0, vacationDays = 0 }) {
   if (!isFin(amount) || amount <= 0 || amount > 1e10) throw new Error('Enter a pay amount greater than 0.');
   if (!isFin(hoursPerWeek) || hoursPerWeek <= 0 || hoursPerWeek > 168) throw new Error('Hours per week must be between 0 and 168.');
-  if (!isFin(daysPerWeek) || daysPerWeek <= 0 || daysPerWeek > 7) throw new Error('Days per week must be between 1 and 7.');
+  if (!isFin(daysPerWeek) || daysPerWeek < 1 || daysPerWeek > 7) throw new Error('Days per week must be between 1 and 7.');
   if (!isFin(holidaysPerYear) || holidaysPerYear < 0 || !isFin(vacationDays) || vacationDays < 0) {
     throw new Error('Holidays and vacation days cannot be negative.');
   }
@@ -1948,6 +2004,7 @@ export function salaryConvert({ amount, period = 'hourly', hoursPerWeek = 40, da
   if (unpaidDaysOff >= totalWorkingDays) throw new Error('Unpaid days off must be fewer than total working days in a year.');
 
   const hoursPerDay = hoursPerWeek / daysPerWeek;
+  if (hoursPerDay > 24) throw new Error('Hours per workday cannot exceed 24.');
   const annualHours = hoursPerWeek * 52;
   let hourly;
   switch (period) {
@@ -1961,6 +2018,7 @@ export function salaryConvert({ amount, period = 'hourly', hoursPerWeek = 40, da
   }
 
   const unadjustedAnnual = hourly * annualHours;
+  if (!Number.isFinite(hourly) || !Number.isFinite(unadjustedAnnual)) throw new Error('Result is outside the supported numeric range.');
   const workingDaysAdjusted = totalWorkingDays - unpaidDaysOff;
   const ratio = workingDaysAdjusted / totalWorkingDays;
   const adjustedAnnual = unadjustedAnnual * ratio;
@@ -1999,37 +2057,24 @@ export function mortgageCalc({ homePrice, downPayment = 0, downPaymentMode = 'pe
   if (!isFin(propertyTaxAnnual) || propertyTaxAnnual < 0 || !isFin(insuranceAnnual) || insuranceAnnual < 0 || !isFin(hoaMonthly) || hoaMonthly < 0) {
     throw new Error('Property tax, home insurance and HOA fees cannot be negative.');
   }
+  if (!['percent', 'amount'].includes(downPaymentMode)) throw new Error('Select a valid down payment unit.');
   const downPaymentAmount = downPaymentMode === 'percent' ? (homePrice * downPayment) / 100 : downPayment;
   if (downPaymentAmount >= homePrice) throw new Error('Down payment must be less than the home price.');
   const loanAmount = homePrice - downPaymentAmount;
   const downPaymentPercent = (downPaymentAmount / homePrice) * 100;
   const ltvPercent = (loanAmount / homePrice) * 100;
-  const months = years * 12;
-  const r = annualRate / 100 / 12;
-  const monthlyPI = r === 0 ? loanAmount / months : (loanAmount * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+  // Share the stable EMI engine for near-zero rates and very long terms.
+  const {emi: monthlyPI, totalInterest, total: totalLoanPayments, schedule} = emiCalc(loanAmount, annualRate, years * 12);
   const monthlyTax = propertyTaxAnnual / 12;
   const monthlyInsurance = insuranceAnnual / 12;
   const monthlyHoa = hoaMonthly;
   const monthlyTotal = monthlyPI + monthlyTax + monthlyInsurance + monthlyHoa;
-
-  let balance = loanAmount;
-  let totalInterest = 0;
-  const yearlySchedule = [];
-  for (let y = 1; y <= years; y++) {
-    let yearPrincipal = 0;
-    let yearInterest = 0;
-    for (let m = 1; m <= 12; m++) {
-      const interest = balance * r;
-      let principal = monthlyPI - interest;
-      if (principal > balance) principal = balance;
-      balance = Math.max(0, balance - principal);
-      yearPrincipal += principal;
-      yearInterest += interest;
-      totalInterest += interest;
-    }
-    yearlySchedule.push({ year: y, principalPaid: yearPrincipal, interestPaid: yearInterest, endingBalance: balance });
-  }
-  const totalLoanPayments = loanAmount + totalInterest;
+  if (!Number.isFinite(monthlyTotal)) throw new Error('Payment is outside the supported numeric range.');
+  const yearlySchedule = Array.from({ length: years }, (_, i) => {
+    const payments = schedule.slice(i * 12, (i + 1) * 12);
+    return { year: i + 1, principalPaid: payments.reduce((sum, r) => sum + r.principal, 0),
+      interestPaid: payments.reduce((sum, r) => sum + r.interest, 0), endingBalance: payments.at(-1).balance };
+  });
   return {
     homePrice, downPaymentAmount, downPaymentPercent, loanAmount, ltvPercent,
     annualRate, years, monthlyPI, monthlyTax, monthlyInsurance, monthlyHoa,

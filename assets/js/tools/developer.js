@@ -494,12 +494,7 @@ export { findMatches };
 
 /* ═══════════════════════════ JWT ═══════════════════════════ */
 function b64urlToText(s) {
-  let t = s.replace(/-/g, '+').replace(/_/g, '/');
-  while (t.length % 4) t += '=';
-  const bin = atob(t);
-  const bytes = new Uint8Array(bin.length);
-  for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b64decodeBytes(s));
 }
 export function decodeJwt(token) {
   if (token.length > 1000000) throw new Error('Token exceeds the 1,000,000-character limit.');
@@ -976,7 +971,7 @@ const defs = {
     const run = (mode) => {
       try {
         const src = inp.value;
-        if (!src.trim()) { status.set('Paste something first.', 'warning'); out.placeholder(); return; }
+        if (!src.length || (mode === 'decode' && !src.trim())) { status.set('Paste something first.', 'warning'); out.placeholder(); return; }
         if (src.length > 1000000) throw new Error('Text exceeds 1,000,000 UTF-16 code units.');
         const result = mode === 'encode' ? b64encode(src, urlSafe.querySelector('input').checked) : b64decode(src);
         out.set(result);
@@ -1318,7 +1313,9 @@ const defs = {
     const indent = select({ id: 'htmlindent', options: [{ v: 2, t: '2 spaces' }, { v: 4, t: '4 spaces' }], value: '2' });
     const status = statusLine('HTML minification is unavailable because whitespace may affect page behavior. Review formatted output.');
     const out = resultPanel({ label: 'Formatted HTML', download: true, downloadName: 'formatted.html', downloadMime: 'text/html;charset=utf-8' });
-    let revision = 0; inp.addEventListener('input', () => { revision++; out.placeholder(); });
+    let revision = 0;
+    const invalidate = () => { revision++; out.placeholder(); status.set('Input or indentation changed. Format again.', 'info'); };
+    inp.addEventListener('input', invalidate); indent.addEventListener('change', invalidate);
     const run = async () => {
       const token = ++revision;
       try {
@@ -1363,7 +1360,9 @@ const defs = {
     const indent = select({ id: 'jsindent', options: [{ v: 2, t: '2 spaces' }, { v: 4, t: '4 spaces' }], value: '2' });
     const status = statusLine('Parser-based formatting; review and test the output before use.');
     const out = resultPanel({ label: 'Formatted JavaScript', download: true, downloadName: 'formatted.js', downloadMime: 'text/javascript;charset=utf-8' });
-    let revision = 0; inp.addEventListener('input', () => { revision++; out.placeholder(); });
+    let revision = 0;
+    const invalidate = () => { revision++; out.placeholder(); status.set('Input or indentation changed. Format again.', 'info'); };
+    inp.addEventListener('input', invalidate); indent.addEventListener('change', invalidate);
     const run = async () => {
       const token = ++revision;
       try {
@@ -1616,125 +1615,113 @@ const defs = {
       mono: true,
       value: templates[0].code,
       placeholder: '# Write Python 3 code here and click Run Python (Ctrl+Enter)…',
-      'aria-label': 'Python 3 code editor',
+      'aria-label': 'Python code',
     });
     const tabIndent = switchChip({ label: 'Tab inserts 4 spaces', checked: false });
-    const consoleBody = h('div', { class: 'code-console-body', role: 'log', 'aria-live': 'polite', tabindex: '0' },
+    const consoleBody = h('div', { class: 'code-console-body', role: 'region', 'aria-label': 'Python output output', 'aria-live': 'polite', tabindex: '0' },
       h('pre', { class: 'placeholder', text: 'Click “Run Python” (or press Ctrl+Enter) to execute Python 3 in your browser via Pyodide WebAssembly.' }));
     const metaSpan = h('span', { class: 'code-meta-inline', text: 'Runtime: Pyodide (on demand)' });
-    const status = statusLine('First run downloads the Python 3 WebAssembly runtime (~10 MB from jsDelivr, then cached locally by your browser). Your code stays on your device.');
-
-    let worker = null;
-    let running = false;
-    let runId = 0;
-    let timer = null;
-    let lastOutput = '';
-    let pyVersion = '';
-
+    const interactive = globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer !== 'undefined';
+    const status = statusLine('First run loads the locally hosted Python 3 WebAssembly runtime (about 13 MB). No third-party runtime download.');
+    const suppliedInput = textarea({ rows: 4, mono: false, placeholder: 'Optional: one answer per line for input()' });
+    const answer = input({ type: 'text', maxlength: 8192, autocomplete: 'off', placeholder: 'Type input() answer and press Enter' });
+    let worker = null, running = false, runId = 0, timer = null, lastOutput = '', pyVersion = '';
+    let inputBuffer = null, awaitingInput = false, remainingMs = 0, activeSince = 0;
+    const sendInput = (eof = false) => {
+      if (!awaitingInput || !inputBuffer) return;
+      const signal = new Int32Array(inputBuffer, 0, 2), bytes = new Uint8Array(inputBuffer, 8);
+      const data = new TextEncoder().encode(answer.value);
+      if (!eof && data.length > bytes.length) { status.set('Input is too large.', 'error'); return; }
+      if (!eof) bytes.set(data);
+      Atomics.store(signal, 1, eof ? 0 : data.length);
+      Atomics.store(signal, 0, eof ? 2 : 1);
+      Atomics.notify(signal, 0);
+      answer.value = '';
+      awaitingInput = false;
+      promptBox.hidden = true;
+      status.set('Running Python…', 'info');
+      armExecutionTimer();
+    };
+    const sendButton = btn({ label: 'Send input', onClick: () => sendInput() });
+    const promptBox = h('div', { hidden: true },
+      field({ label: 'Python input answer', control: answer }),
+      actionsRow(sendButton, btn({ label: 'Send EOF', variant: 'secondary', onClick: () => sendInput(true) })));
+    answer.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendInput(); } });
     const runBtn = btn({ label: 'Run Python', icon: 'play', onClick: () => runCode() });
     const stopBtn = btn({ label: 'Stop', variant: 'danger', icon: 'stop', onClick: () => stopRun('Execution stopped and Python worker reset.') });
     stopBtn.disabled = true;
-
+    const clearTimer = () => { if (timer) clearTimeout(timer); timer = null; };
+    const resetInput = () => { awaitingInput = false; inputBuffer = null; promptBox.hidden = true; answer.value = ''; };
     const killWorker = () => {
-      if (timer) { clearTimeout(timer); timer = null; }
-      if (worker) { worker.terminate(); worker = null; }
-      running = false;
-      runBtn.disabled = false;
-      stopBtn.disabled = true;
+      clearTimer(); if (worker) worker.terminate(); worker = null;
+      pyVersion = ''; running = false; runBtn.disabled = false; stopBtn.disabled = true; resetInput();
     };
-
-    const stopRun = (msg) => {
-      runId++;
-      killWorker();
-      metaSpan.textContent = 'Runtime reset';
-      status.set(msg, 'warning');
+    const stopRun = msg => { runId++; killWorker(); metaSpan.textContent = 'Runtime reset'; status.set(msg, 'warning'); };
+    const armExecutionTimer = () => {
+      clearTimer(); activeSince = performance.now();
+      const current = runId;
+      timer = setTimeout(() => {
+        if (current !== runId) return;
+        stopRun('Execution timed out. Python worker was reset.');
+        consoleBody.replaceChildren(h('pre', { class: 'console-stderr', text: 'TimeoutError: execution exceeded the chosen time limit.' }));
+      }, Math.max(0, remainingMs));
     };
-
+    const showOutput = (data, done = false) => {
+      const nodes = [];
+      const content = data.transcript || [data.stdout, data.stderr].filter(Boolean).join('');
+      if (content) nodes.push(h('pre', { class: done && !data.ok && !data.stdout ? 'console-stderr' : 'console-stdout', text: content }));
+      else nodes.push(h('pre', { class: 'placeholder', text: done ? '(Program finished with no printed output.)' : 'Python is waiting for input.' }));
+      if (data.truncated) nodes.push(h('p', { class: 'hint', text: 'Output capped at 200,000 characters to keep the browser responsive.' }));
+      lastOutput = content;
+      consoleBody.replaceChildren(...nodes);
+    };
     const ensureWorker = () => {
       if (worker) return worker;
-      worker = new Worker('/assets/js/python-worker.js');
-      worker.onmessage = ({ data }) => {
-        if (!data) return;
+      const job = new Worker('/assets/js/python-worker.js');
+      worker = job;
+      job.onmessage = ({ data }) => {
+        if (!data || worker !== job || data.runId !== runId) return;
         if (data.type === 'status') {
-          if (data.phase === 'loading') {
-            metaSpan.textContent = 'Loading Python 3…';
-            status.set(data.message, 'info');
-          } else if (data.phase === 'ready') {
-            pyVersion = data.version || '3';
-            metaSpan.textContent = `Python ${pyVersion} ready`;
-          } else if (data.phase === 'running' && data.runId === runId) {
-            metaSpan.textContent = pyVersion ? `Running Python ${pyVersion}…` : 'Running…';
-          }
+          if (data.phase === 'loading') { metaSpan.textContent = 'Loading Python 3…'; status.set(data.message, 'info'); }
+          else if (data.phase === 'ready') { pyVersion = data.version || '3'; metaSpan.textContent = `Python ${pyVersion} ready`; }
+          else if (data.phase === 'running') { metaSpan.textContent = pyVersion ? `Running Python ${pyVersion}…` : 'Running…'; status.set('Running Python…', 'info'); armExecutionTimer(); }
           return;
         }
-        if (data.type === 'done' && data.runId === runId) {
-          if (timer) { clearTimeout(timer); timer = null; }
-          running = false;
-          runBtn.disabled = false;
-          stopBtn.disabled = true;
-          const nodes = [];
-          const combined = [];
-          if (data.stdout) {
-            nodes.push(h('pre', { class: 'console-stdout', text: data.stdout }));
-            combined.push(data.stdout);
-          }
-          if (data.stderr) {
-            nodes.push(h('pre', { class: 'console-stderr', text: data.stderr }));
-            combined.push(data.stderr);
-          }
-          if (!nodes.length) {
-            nodes.push(h('pre', { class: 'placeholder', text: '(Program finished with no printed output.)' }));
-          }
-          if (data.truncated) {
-            nodes.push(h('p', { class: 'hint', text: 'Output capped at 200,000 characters to keep the browser responsive.' }));
-          }
-          lastOutput = combined.join('\n').trim();
-          consoleBody.replaceChildren(...nodes);
+        if (data.type === 'stdin') {
+          clearTimer(); remainingMs -= Math.max(0, performance.now() - activeSince);
+          showOutput(data); awaitingInput = true; promptBox.hidden = false; answer.focus();
+          status.set('Waiting for input(). Execution timeout is paused.', 'info');
+          timer = setTimeout(() => stopRun('Input wait expired after five minutes. Python worker was reset.'), 300000);
+          return;
+        }
+        if (data.type === 'done') {
+          clearTimer(); running = false; runBtn.disabled = false; stopBtn.disabled = true; resetInput(); showOutput(data, true);
           const timing = formatRunTime(data.elapsedMs);
           metaSpan.textContent = `${pyVersion ? `Python ${pyVersion} · ` : ''}${timing}`;
-          status.set(
-            data.ok ? `Executed cleanly in ${timing}.` : `Python exited with an error after ${timing}.`,
-            data.ok ? 'success' : 'error'
-          );
+          status.set(data.ok ? `Program finished in ${timing}.` : `Python exited with an error after ${timing}.`, data.ok ? 'success' : 'error');
         }
       };
-      worker.onerror = () => {
-        killWorker();
-        consoleBody.replaceChildren(h('pre', { class: 'console-stderr', text: 'Python worker could not start. Check your connection or browser Web Worker support.' }));
+      job.onerror = () => {
+        if (worker !== job) return;
+        killWorker(); consoleBody.replaceChildren(h('pre', { class: 'console-stderr', text: 'Python worker could not start. Check your browser and connection to the runtime files.' }));
         status.set('Python worker error.', 'error');
       };
-      return worker;
+      return job;
     };
-
     const runCode = () => {
       const code = editor.value;
-      if (!code.trim()) {
-        status.set('Enter some Python code before running.', 'warning');
-        return;
-      }
-      if (code.length > 200000) {
-        status.set('Code exceeds the 200,000-character editor limit.', 'error');
-        return;
-      }
-      if (typeof Worker === 'undefined') {
-        status.set('Web Workers are unavailable in this browser; isolated Python execution requires Web Worker support.', 'error');
-        return;
-      }
+      if (!code.trim()) { status.set('Enter some Python code before running.', 'warning'); return; }
+      if (code.length > 200000 || suppliedInput.value.length > 65536) { status.set('Code and supplied input must be at most 200,000 and 65,536 characters, respectively.', 'error'); return; }
+      if (typeof Worker === 'undefined') { status.set('Web Workers are unavailable in this browser.', 'error'); return; }
       if (running) stopRun('Previous run cancelled.');
-      const myRun = ++runId;
-      running = true;
-      runBtn.disabled = true;
-      stopBtn.disabled = false;
-      lastOutput = '';
-      consoleBody.replaceChildren(h('pre', { class: 'placeholder', text: pyVersion ? 'Running Python 3…' : 'Initializing Python 3 WebAssembly runtime (first run only)…' }));
-      const limitMs = Number(timeoutSel.value) || 20000;
-      const bootAllowance = pyVersion ? limitMs : limitMs + 45000;
-      timer = setTimeout(() => {
-        if (myRun !== runId) return;
-        stopRun(`Execution timed out after ${Math.round(limitMs / 1000)}s (possible infinite loop). Worker was reset.`);
-        consoleBody.replaceChildren(h('pre', { class: 'console-stderr', text: `TimeoutError: execution exceeded ${Math.round(limitMs / 1000)} seconds and was terminated.` }));
-      }, bootAllowance);
-      ensureWorker().postMessage({ type: 'run', runId: myRun, code });
+      const myRun = ++runId; running = true; runBtn.disabled = true; stopBtn.disabled = false; lastOutput = '';
+      resetInput();
+      if (interactive) inputBuffer = new SharedArrayBuffer(65536 + 8);
+      consoleBody.replaceChildren(h('pre', { class: 'placeholder', text: pyVersion ? 'Running Python 3…' : 'Initializing Python 3 WebAssembly runtime…' }));
+      remainingMs = Number(timeoutSel.value) || 20000;
+      timer = setTimeout(() => { if (myRun === runId) stopRun('Python runtime initialization timed out. Try again.'); }, 60000);
+      try { ensureWorker().postMessage({ type: 'run', runId: myRun, code, stdin: suppliedInput.value, inputBuffer }); }
+      catch (error) { killWorker(); status.set(error.message || 'Could not start Python worker.', 'error'); }
     };
 
     tmplSelect.addEventListener('change', () => {
@@ -1789,6 +1776,9 @@ const defs = {
       ),
       h('div', { class: 'switch-row', style: 'margin-bottom:12px' }, tabIndent),
       workspace,
+      field({ label: 'Pre-supplied input (optional)', control: suppliedInput, hint: interactive ? 'One answer to input() per line. Additional prompts can be answered while the program runs.' : 'Interactive input is unavailable in this browser context; provide all input() answers here, one per line. Reading beyond the provided input returns EOF.' }),
+      promptBox,
+      h('p', { class: 'hint', text: 'Run only code you trust: a Web Worker is not a security sandbox, and code can try to access browser APIs or the network. Standard library only; additional Python packages are not bundled.' }),
       status
     );
   },
@@ -1820,7 +1810,7 @@ const defs = {
     const consoleBody = h('div', { class: 'code-console-body', role: 'log', 'aria-live': 'polite', tabindex: '0' },
       h('pre', { class: 'placeholder', text: 'Click “Run JS” (or press Ctrl+Enter) to execute in an isolated Web Worker.' }));
     const metaSpan = h('span', { class: 'code-meta-inline', text: 'Isolated ES2024 Worker' });
-    const status = statusLine('Runs locally in an isolated Web Worker with zero DOM or cookie access.');
+    const status = statusLine('Runs in a local Web Worker, separate from the page DOM. Code may still call browser APIs or make network requests.');
 
     let worker = null;
     let running = false;
@@ -1894,7 +1884,7 @@ const defs = {
           nodes.push(h('pre', { class: 'placeholder', text: '(Finished with no console output.)' }));
         }
         if (data.truncated) {
-          nodes.push(h('p', { class: 'hint', text: 'Output capped at 200,000 characters.' }));
+          nodes.push(h('p', { class: 'hint', text: 'Output capped at 1,000 log entries or 200,000 characters.' }));
         }
         lastOutput = lines.join('\n').trim();
         consoleBody.replaceChildren(...nodes);
@@ -1970,6 +1960,7 @@ const defs = {
       ),
       h('div', { class: 'switch-row', style: 'margin-bottom:12px' }, tabIndent),
       workspace,
+      h('p', { class: 'hint', text: 'Only run code you trust. A Web Worker is not a security sandbox: code may access browser APIs or make network requests. Do not paste secrets.' }),
       status
     );
   },
@@ -2266,15 +2257,14 @@ function parseCronField(raw, min, max, nameMap = null, allowSeven = false) {
     if (nameMap && nameMap.includes(s)) return nameMap.indexOf(s) + (min === 1 ? 1 : 0);
     if (!/^\d+$/.test(s)) throw new Error(`Invalid value "${s}" in field "${raw}".`);
     let v = Number(s);
-    if (allowSeven && v === 7) v = 0;
-    if (v < min || v > max) throw new Error(`Value ${v} out of range (${min}–${max}) in field "${raw}".`);
+    if (v < min || v > (allowSeven ? 7 : max)) throw new Error(`Value ${v} out of range (${min}–${max}) in field "${raw}".`);
     return v;
   };
   for (const part of token.split(',')) {
     if (!part) throw new Error(`Empty list item in field "${raw}".`);
     const [base, stepStr, extra] = part.split('/');
     if (extra !== undefined) throw new Error(`Too many "/" separators in "${part}".`);
-    const step = stepStr === undefined ? 1 : Number(stepStr);
+    const step = stepStr === undefined ? 1 : (/^\d+$/.test(stepStr) ? Number(stepStr) : NaN);
     if (!Number.isInteger(step) || step < 1 || step > max - min + 1) throw new Error(`Invalid step "${stepStr}" in "${part}".`);
     let start, end;
     if (base === '*') { start = min; end = max; }
@@ -2282,11 +2272,11 @@ function parseCronField(raw, min, max, nameMap = null, allowSeven = false) {
       const [a, b, more] = base.split('-');
       if (more !== undefined || !a || !b) throw new Error(`Invalid range "${base}".`);
       start = mapVal(a);
-      end = allowSeven && b === '7' ? 7 : mapVal(b);
+      end = mapVal(b);
       if (end < start) throw new Error(`Range start exceeds end in "${base}".`);
     } else {
       start = mapVal(base);
-      end = stepStr !== undefined ? max : start;
+      end = stepStr !== undefined ? Math.max(start, max) : start;
     }
     for (let v = start; v <= end; v += step) values.add(allowSeven && v === 7 ? 0 : v);
   }

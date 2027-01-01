@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   check:
@@ -27,7 +27,6 @@ jobs:
         run: node scripts/build.mjs
 
       - name: Verify generated files are committed
-        if: github.event_name == 'pull_request'
         run: git diff --exit-code
 
       - name: Engine tests
@@ -71,15 +70,9 @@ jobs:
           grep -q "Sitemap:" robots.txt
 
 
-      - name: Commit generated site
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Major upgrade per-tool functional regressions
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html 404.html categories tools about privacy-policy terms sitemap.xml robots.txt manifest.webmanifest llms.txt sw.js assets/js/search-index.js assets/icons/sprite.svg
-          if git diff --cached --quiet; then
-            echo "No generated changes to commit."
-          else
-            git commit -m "chore: regenerate static site"
-            git push
-          fi
+          CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROMIUM_PATH"
+          command -v ffmpeg >/dev/null
+          CHROMIUM_PATH="$CHROMIUM_PATH" npm run test:upgrades

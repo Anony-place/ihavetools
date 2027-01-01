@@ -27,7 +27,7 @@ function test(name, fn) {
 
 function walk(dir, ext, out = []) {
   for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry.startsWith('.')) continue;
+    if (entry === 'node_modules' || entry === 'dist' || entry.startsWith('.')) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full, ext, out);
     else if (full.endsWith(ext)) out.push(full);
@@ -226,6 +226,12 @@ test('tool metadata retains full description, matches social tags and exposes Ja
     assert.equal(crumb.itemListElement.at(-1).item, `${site.url}/tools/${t.id}/`, `${t.id} breadcrumb`);
   }
 });
+test('fonts self-hosted; tool routes have no third-party ad scripts', () => {
+  const css=readFileSync(join(ROOT,'assets/css/styles.css'),'utf8');
+  for(const m of css.matchAll(/url\((\/assets\/fonts\/[^)]+)\)/g)) assert.ok(existsSync(join(ROOT,m[1])),m[1]);
+  assert.match(css,/Plus Jakarta Sans Variable/);
+  for(const t of tools){ const html=readFileSync(join(ROOT,'tools',t.id,'index.html'),'utf8'); assert.doesNotMatch(html,/fonts\.googleapis\.com|fonts\.gstatic\.com|bauval\.org|abscloud\.org/); }
+});
 test('privacy disclosures cover sharing, hosting, local storage and remote thumbnail requests', () => {
   const policy = readFileSync(join(ROOT, 'privacy-policy/index.html'), 'utf8');
   for (const term of ['Vercel', 'query string', 'fragment', 'i.ytimg.com', 'Favourites and recently used', 'browser history']) assert.ok(policy.includes(term), term);
@@ -247,7 +253,9 @@ test('no "coming soon", placeholder buttons or fake outputs anywhere', () => {
     const mockMarkers = rel(file).includes('lorem-ipsum-generator')
       ? /placeholder tool|lorem placeholder-button/i
       : /placeholder tool|dummy|lorem placeholder-button/i;
-    assert.ok(!mockMarkers.test(html), `${rel(file)} contains mock markers`);
+    // Search metadata can legitimately mention the Lorem Ipsum tool's dummy-text alias.
+    const visibleHtml = html.replace(/\sdata-name="[^"]*"/g, '');
+    assert.ok(!mockMarkers.test(visibleHtml), `${rel(file)} contains mock markers`);
   }
   for (const jsFile of walk(join(ROOT, 'assets', 'js'), '.js')) {
     const src = readFileSync(jsFile, 'utf8');

@@ -390,7 +390,7 @@ const defs = {
     const readLog = () => {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        return Array.isArray(raw) ? raw.slice(0, 20) : [];
+        return Array.isArray(raw) ? raw.filter(s => s && typeof s.date === 'string' && typeof s.time === 'string' && typeof s.task === 'string' && Number.isFinite(s.minutes) && s.minutes > 0 && s.minutes <= 120).slice(0, 20) : [];
       } catch { return []; }
     };
     const writeLog = (entries) => {
@@ -405,8 +405,10 @@ const defs = {
     const chimeSwitch = switchChip({ label: 'Play gentle chime when timer finishes', checked: true });
 
     const durationFor = (p) => {
-      const m = p === 'focus' ? Number(focusMins.value) : p === 'short' ? Number(shortMins.value) : Number(longMins.value);
-      return Math.max(1, Math.min(180, Number.isFinite(m) ? Math.round(m) : 25)) * 60;
+      const el = p === 'focus' ? focusMins : p === 'short' ? shortMins : longMins;
+      const minutes = Number(el.value);
+      if (!el.value || !Number.isInteger(minutes) || minutes < 1 || minutes > Number(el.max)) return null;
+      return minutes * 60;
     };
 
     const phaseCtrl = segControl({
@@ -452,7 +454,7 @@ const defs = {
     };
 
     const renderStatsAndLog = () => {
-      const todayKey = new Date().toISOString().slice(0, 10);
+      const todayKey = localDateISO(new Date());
       const todaySessions = sessions.filter((s) => s.date === todayKey);
       const todayMins = todaySessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
       grid.set([
@@ -495,7 +497,7 @@ const defs = {
         const mins = Math.round(totalSec / 60);
         const now = new Date();
         sessions = [{
-          date: now.toISOString().slice(0, 10),
+          date: localDateISO(now),
           time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           minutes: mins,
           task: taskInput.value.trim() || 'Deep focus session',
@@ -504,7 +506,7 @@ const defs = {
         renderStatsAndLog();
       }
       const next = nextPomodoroPhase(phase, completedFocus, 4);
-      switchPhase(next, false);
+      if (!switchPhase(next, false)) return;
       status.set(
         next === 'focus' ? 'Break finished — ready for your next focus block!' : `Focus block complete ✓ Time for a ${next === 'long' ? 'long' : 'short'} break.`,
         'success'
@@ -515,10 +517,12 @@ const defs = {
       stopTick();
       phase = nextPhase;
       phaseCtrl.setValue?.(nextPhase);
-      totalSec = durationFor(nextPhase);
+      totalSec = durationFor(nextPhase) ?? 0;
       remainingSec = totalSec;
       syncDisplay();
+      if (!totalSec) { status.set('Enter a whole duration within the displayed limits before starting.', 'error'); return false; }
       if (announce) status.set(`Switched to ${nextPhase === 'focus' ? 'Focus' : nextPhase === 'short' ? 'Short break' : 'Long break'} (${Math.round(totalSec / 60)} min).`, 'info');
+      return true;
     };
 
     const toggleRun = () => {
@@ -529,8 +533,10 @@ const defs = {
         status.set('Timer paused.', 'info');
         return;
       }
-      if (remainingSec <= 0) {
-        totalSec = durationFor(phase);
+      const selectedDuration = durationFor(phase);
+      if (selectedDuration == null) { status.set('Enter a whole duration within the displayed limits before starting.', 'error'); return; }
+      if (remainingSec <= 0 || totalSec !== selectedDuration) {
+        totalSec = selectedDuration;
         remainingSec = totalSec;
       }
       running = true;
@@ -548,10 +554,10 @@ const defs = {
 
     const resetTimer = () => {
       stopTick();
-      totalSec = durationFor(phase);
+      totalSec = durationFor(phase) ?? 0;
       remainingSec = totalSec;
       syncDisplay();
-      status.set('Timer reset.', 'info');
+      status.set(totalSec ? 'Timer reset.' : 'Enter a whole duration within the displayed limits before starting.', totalSec ? 'info' : 'error');
     };
 
     const startBtn = btn({ label: 'Start', icon: 'play', onClick: toggleRun });
@@ -574,7 +580,7 @@ const defs = {
     }));
 
     const onKey = (e) => {
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
+      if (document.activeElement?.closest('input,textarea,select,button,a[href],[contenteditable],[role=button]')) return;
       if (e.code === 'Space') { e.preventDefault(); toggleRun(); }
       else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); resetTimer(); }
     };
