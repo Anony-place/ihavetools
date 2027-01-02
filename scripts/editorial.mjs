@@ -1,6 +1,6 @@
 // Build-only editorial inventory; never served by the production package.
 import { readFileSync } from 'node:fs';
-import { tools, toolById } from '../assets/js/registry.js';
+import { tools, toolById, relatedTools as existingRelatedTools } from '../assets/js/registry.js';
 
 const load = name => JSON.parse(readFileSync(new URL('./editorial/' + name, import.meta.url), 'utf8'));
 const isText = x => typeof x === 'string' && x.trim().length > 0;
@@ -46,12 +46,75 @@ for (const [id,entry] of Object.entries(toolContent)) {
     if (!(isText(section.p) || (Array.isArray(section.p) && section.p.length && section.p.every(isText))) && !(Array.isArray(section.list) && section.list.length && section.list.every(isText))) throw Error('Empty tool editorial section: '+id);
   }
 }
+// One authored search identity per existing real tool. Separate metadata from
+// the detailed user-visible description (do not truncate or discard limits).
+export const SEARCH_CONTENT_REVISION = '2027-01-02';
+export const toolSearchContent = load('tool-search-content.json');
+if (!toolSearchContent || Array.isArray(toolSearchContent) || typeof toolSearchContent !== 'object') throw Error('Tool search content must be an object.');
+const normalized = value => value.trim().replace(/\s+/g, ' ').toLowerCase();
+const toolTitles = new Map(), toolDescriptions = new Map(), addedParagraphs = new Map();
+const addUnique = (map, text, label, id) => {
+  const key = normalized(text);
+  if (map.has(key)) throw Error('Duplicate ' + label + ': '+id+' and '+map.get(key));
+  map.set(key,id);
+};
+for(const id of Object.keys(toolSearchContent)) if(!toolById.has(id)) throw Error('Unknown search intent tool: '+id);
+for(const tool of tools){
+  const id=tool.id, entry=toolSearchContent[id];
+  if(!entry || typeof entry!=='object' || Array.isArray(entry)) throw Error('Missing search content: '+id);
+  for(const key of Object.keys(entry)) if(!['seoTitle','metaDescription','sections','relatedTools'].includes(key)) throw Error('Unknown search content field: '+id+' '+key);
+  requireText(entry.seoTitle,id+' search title');requireText(entry.metaDescription,id+' search description');
+  // Practical editorial bounds, not a claim about Google display character limits.
+  if(entry.seoTitle.length>90||/\|\s*iHaveTools|https?:\/\//i.test(entry.seoTitle)) throw Error('Search title too long or redundant: '+id);
+  if(entry.metaDescription.length<45||entry.metaDescription.length>240) throw Error('Search description too short/long: '+id);
+  addUnique(toolTitles,entry.seoTitle,'tool search title',id);
+  addUnique(toolDescriptions,entry.metaDescription,'tool meta description',id);
+  if(!Array.isArray(entry.sections) || entry.sections.length>3) throw Error('Invalid search guide section list: '+id);
+  const headings=new Set([...tool.guide,...(toolContent[id]?.sections||[])].map(b=>normalized(b.h)));
+  for(const section of entry.sections){
+    if(!section || Object.keys(section).some(k=>!['heading','paragraphs','bullets'].includes(k))) throw Error('Invalid search guide fields: '+id);
+    requireText(section.heading,id+' search guide heading');
+    if(headings.has(normalized(section.heading))) throw Error('Repeated guide heading: '+id+' '+section.heading);
+    headings.add(normalized(section.heading));
+    if(!Array.isArray(section.paragraphs)||!section.paragraphs.length||!section.paragraphs.every(isText)) throw Error('Missing search guide paragraphs: '+id);
+    if(section.bullets!=null&&(!Array.isArray(section.bullets)||!section.bullets.every(isText))) throw Error('Invalid search guide bullets: '+id);
+    for(const para of [...section.paragraphs,...(section.bullets||[])]) addUnique(addedParagraphs,para,'authored search guide text',id);
+  }
+  if(entry.relatedTools!=null&&(!Array.isArray(entry.relatedTools)||entry.relatedTools.length<2||entry.relatedTools.length>6||new Set(entry.relatedTools).size!==entry.relatedTools.length||entry.relatedTools.some(other=>other===id||!toolById.has(other)))) throw Error('Invalid search workflow links: '+id);
+}
+// Contextually useful guide links for four tools that were accessible through
+// home/category navigation, but had no inbound links from another tool's
+// actual workflow or guide. Keep these below the workspace, not as promoted
+// unrelated action buttons.
+export const contextualToolLinks = {
+  'html-live-preview': [['lorem-ipsum-generator','try sample text to check the layout before replacing it with real copy']],
+  'markdown-preview': [['lorem-ipsum-generator','generate labeled placeholder paragraphs to evaluate a draft layout']],
+  'scientific-calculator': [['quadratic-equation-solver','solve a quadratic equation when evaluating an expression is not enough']],
+  'right-triangle-calculator': [['quadratic-equation-solver','solve a quadratic arising from a more general algebra problem']],
+  'gcd-lcm-calculator': [['prime-factorization-calculator','inspect the prime factors behind a GCD or LCM']],
+  'fraction-calculator': [['prime-factorization-calculator','inspect common factors when simplifying fractions']],
+  'fd-calculator': [['rd-calculator','compare regular monthly deposits with one lump-sum deposit']],
+  'savings-goal-calculator': [['rd-calculator','estimate the maturity value of fixed monthly bank deposits']],
+};
+for(const [source,links] of Object.entries(contextualToolLinks)) {
+  if(!toolById.has(source)||links.some(([id,note])=>id===source||!toolById.has(id)||!isText(note))) throw Error('Invalid contextual tool link: '+source);
+}
+
 export const articlesForTool = id => articles.filter(a=>a.relatedTools.includes(id));
 export const articlesForCategory = id => articles.filter(a=>a.relatedTools.some(tool=>toolById.get(tool).categories.includes(id)));
 export const editorialTool = tool => {
-  const entry = toolContent[tool.id];
-  if (!entry) return tool;
-  return {...tool, ...(entry.description ? {description:entry.description}:{}), ...(entry.title ? {seoTitle:entry.title}:{}), ...(entry.modified ? {modified:entry.modified}:{}), guide:[...tool.guide,...entry.sections]};
+  const originalEntry=toolContent[tool.id];
+  const base=originalEntry ? {...tool,...(originalEntry.description?{description:originalEntry.description}:{}),...(originalEntry.title?{seoTitle:originalEntry.title}:{}),...(originalEntry.modified?{modified:originalEntry.modified}:{}),guide:[...tool.guide,...originalEntry.sections]} : tool;
+  const entry=toolSearchContent[tool.id];
+  // Preserve previous guide additions; render new tool-specific task advice in
+  // the same static guide below the workspace, with proper heading hierarchy.
+  const searchBlocks=entry.sections.map(section=>({h:section.heading,p:section.paragraphs,...(section.bullets?.length?{list:section.bullets}:{})}));
+  const contextualLinks=contextualToolLinks[tool.id];
+  if(contextualLinks)searchBlocks.push({h:'For a related task',links:contextualLinks.map(([id,note])=>({id,label:toolById.get(id).name,note}))});
+  return {...base,seoTitle:entry.seoTitle,searchDescription:entry.metaDescription,
+    ...(entry.relatedTools?{related:[...new Set([...entry.relatedTools,...existingRelatedTools(base,6).map(x=>x.id)])].slice(0,6)}:{}),
+    ...(searchBlocks.length?{guide:[...base.guide,...searchBlocks],modified:base.modified&&base.modified>SEARCH_CONTENT_REVISION?base.modified:SEARCH_CONTENT_REVISION}:{}),
+  };
 };
 
 // Small manual task journeys based on actual separately functioning tools.

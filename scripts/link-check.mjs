@@ -21,9 +21,21 @@ const { articles, articlesForTool, articlesForCategory, editorialTool, categoryJ
 
 let passed = 0, failed = 0;
 const failures = [];
+// Close parsed documents immediately after heavy per-page assertions. Static
+// JSDOM windows otherwise retain document graphs and overwhelm the heap for
+// the full-catalogue editorial pass.
+const activeDocuments = new Set();
+function parseDocument(html) {
+  const doc = new JSDOM(html).window.document;
+  activeDocuments.add(doc); return doc;
+}
+function closeDocument(doc) {
+  if(activeDocuments.delete(doc)) doc.defaultView?.close();
+}
 function test(name, fn) {
   try { fn(); passed++; process.stdout.write(`  ✓ ${name}\n`); }
   catch (e) { failed++; failures.push([name, e]); process.stdout.write(`  ✗ ${name}\n    ${e.message}\n`); }
+  finally { for(const doc of activeDocuments)closeDocument(doc); }
 }
 
 function walk(dir, ext, out = []) {
@@ -40,11 +52,12 @@ const htmlFiles = walk(ROOT, '.html').filter((f) => !f.includes('node_modules'))
 const rel = (f) => '/' + relative(ROOT, f).replace(/\\/g, '/');
 
 test('generated pages share inventory, readable navigation, and no fixed UUID output', () => {
- const uuid = new JSDOM(readFileSync(join(ROOT,'tools/uuid-generator/index.html'),'utf8')).window.document;
+ const uuid = parseDocument(readFileSync(join(ROOT,'tools/uuid-generator/index.html'),'utf8'));
  assert.equal(uuid.querySelector('#tool-app').children.length, 0, 'UUID output must be generated in the browser');
+ closeDocument(uuid);
  const terms = readFileSync(join(ROOT,'terms/index.html'),'utf8'); assert.match(terms,/https:\/\/github\.com\/Anony-place\/ihavetools/);
  for (const f of htmlFiles.filter(f => !['/offline.html','/assets/html-preview.html'].includes(rel(f)))) {
-   const doc = new JSDOM(readFileSync(f,'utf8')).window.document;
+   const doc = parseDocument(readFileSync(f,'utf8'));
    assert.match(doc.querySelector('.footer-brand p').textContent, new RegExp(`\\b${tools.length} tools\\b`), rel(f));
    for (const cat of categories) {
      const a=doc.querySelector(`.dropdown-panel a[href="/categories/${cat.id}/"]`);
@@ -54,6 +67,7 @@ test('generated pages share inventory, readable navigation, and no fixed UUID ou
      assert.ok(a.textContent.includes(`${cat.name} ${count}`), `${rel(f)} ${cat.id} text spacing`);
    }
    for (const meta of doc.querySelectorAll('.tool-card .card-meta')) assert.match(meta.textContent,/\sOpen →$/,rel(f));
+   closeDocument(doc);
  }
 });
 
@@ -168,13 +182,13 @@ test('tool pages have steps, FAQ and privacy note', () => {
 });
 test('curated guide links are crawlable and references remain visible without scripts', () => {
  for(const id of ['roman-numeral-converter','time-converter','attendance-calculator','robots-txt-generator']) {
-  const t=tools.find(x=>x.id===id), doc=new JSDOM(readFileSync(join(ROOT,'tools',id,'index.html'),'utf8')).window.document;
+  const t=tools.find(x=>x.id===id), doc=parseDocument(readFileSync(join(ROOT,'tools',id,'index.html'),'utf8'));
   for(const item of t.guide.flatMap(block=>block.links||[])) {
    const link=doc.querySelector(`.tool-docs a[href="/tools/${item.id}/"]`);assert.ok(link,`${id} missing guide link to ${item.id}`);assert.equal(link.textContent,item.text);
   }
  }
  for(const [id,term] of [['roman-numeral-converter','MMMCMXCIX'],['time-converter','150 minutes'],['attendance-calculator','48/64 = 75%']]) {
-  const doc=new JSDOM(readFileSync(join(ROOT,'tools',id,'index.html'),'utf8')).window.document;assert.ok(doc.querySelector('.tool-docs').textContent.includes(term),`${id} missing example`);
+  const doc=parseDocument(readFileSync(join(ROOT,'tools',id,'index.html'),'utf8'));assert.ok(doc.querySelector('.tool-docs').textContent.includes(term),`${id} missing example`);
  }
 });
 test('tool FAQs reflect visible answers and omit generated alias padding', () => {
@@ -197,7 +211,7 @@ test('prioritized guides contain practical examples and caveats in static HTML',
   }
 });
 test('static home and category pages link to every registered tool with descriptive anchors', () => {
-  const doc = file => new JSDOM(readFileSync(join(ROOT, file), 'utf8')).window.document;
+  const doc = file => parseDocument(readFileSync(join(ROOT, file), 'utf8'));
   const home = doc('index.html');
   const links = document => [...document.querySelectorAll('main a[href]')];
   for (const t of tools) {
@@ -212,21 +226,26 @@ test('static home and category pages link to every registered tool with descript
     }
   }
 });
-test('tool metadata retains full description, matches social tags and exposes JavaScript requirement', () => {
+const editorialHeadingChecks = new Map();
+test('tool metadata matches authored search description and social tags, preserves visible details, exposes JavaScript requirement', () => {
   for (const original of tools) {
     const t = editorialTool(original);
     const html = readFileSync(join(ROOT, 'tools', t.id, 'index.html'), 'utf8');
-    const doc = new JSDOM(html).window.document;
-    const desc = t.description.replace(/\s+/g, ' ').trim();
+    const doc = parseDocument(html);
+    const desc = (t.searchDescription || t.description).replace(/\s+/g, ' ').trim();
     assert.equal(doc.querySelector('meta[name="description"]').content, desc, t.id);
     assert.equal(doc.querySelector('meta[property="og:description"]').content, desc, t.id);
     assert.equal(doc.querySelector('meta[name="twitter:description"]').content, desc, t.id);
+    assert.equal(doc.querySelector('.tool-heading .lede').textContent, t.description, t.id+' detailed visible description');
     assert.match(doc.querySelector('noscript')?.textContent || '', /JavaScript is required/, t.id);
     const schemas = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(e => JSON.parse(e.textContent));
     const howto = schemas.find(o => o['@type'] === 'HowTo');
     assert.deepEqual(howto.step.map(s => s.text), t.steps.split('|'), `${t.id} HowTo schema`);
     const crumb = schemas.find(o => o['@type'] === 'BreadcrumbList');
     assert.equal(crumb.itemListElement.at(-1).item, `${site.url}/tools/${t.id}/`, `${t.id} breadcrumb`);
+    const visibleHeadings=new Set([...doc.querySelectorAll('.tool-docs h3')].map(el=>el.textContent));
+    editorialHeadingChecks.set(t.id,t.guide.slice(original.guide.length).filter(block=>!visibleHeadings.has(block.h)).map(block=>block.h));
+    closeDocument(doc);
   }
 });
 test('fonts self-hosted; tool routes have no third-party ad scripts', () => {
@@ -381,7 +400,7 @@ test('100% of tools have authored guides and custom FAQs, and all category hubs 
 });
 
 test('guide hub, article and reciprocal tool/category links are real crawlable HTML', () => {
-  const doc = p => new JSDOM(readFileSync(join(ROOT,p),'utf8')).window.document;
+  const doc = p => parseDocument(readFileSync(join(ROOT,p),'utf8'));
   const has = (p,href) => Boolean(p.querySelector(`main a[href="${href}"]`));
   const home=doc('index.html'),hub=doc('guides/index.html');
   assert.ok(articles.length > 0, 'do not release an empty guide index');
@@ -418,17 +437,17 @@ test('guide hub, article and reciprocal tool/category links are real crawlable H
   assert.deepEqual(new Set(readdirSync(join(ROOT,'guides'))),expected,'stale generated guide pages');
 });
 test('editorial tool additions are visible static HTML, not keyword-only metadata', () => {
-  for(const original of tools) {
-    const t=editorialTool(original); if(t===original)continue;
-    const page=new JSDOM(readFileSync(join(ROOT,'tools',t.id,'index.html'),'utf8')).window.document;
-    for(const block of t.guide.slice(original.guide.length)) {
-      assert.ok([...page.querySelectorAll('.tool-docs h3')].some(el=>el.textContent===block.h),t.id);
-    }
+  // Reuse the actual parsed metadata document's heading results. Re-parsing
+  // every tool a second time grew the synchronous checker beyond the heap cap.
+  assert.equal(editorialHeadingChecks.size,tools.length,'all tools checked for actual visible headings');
+  for(const t of tools){
+    assert.ok(editorialHeadingChecks.has(t.id), t.id+' editorial heading check missing');
+    assert.deepEqual(editorialHeadingChecks.get(t.id),[], t.id+' editorial heading missing in actual DOM');
   }
 });
 
 test('competitor-informed categories expose only the curated manual journeys and truthful limitations', () => {
- const doc=path=>new JSDOM(readFileSync(join(ROOT,path),'utf8')).window.document;
+ const doc=path=>parseDocument(readFileSync(join(ROOT,path),'utf8'));
  const home=doc('index.html'),guides=home.querySelector('#guides'), all=home.querySelector('#all-tools');
  assert.ok(guides.compareDocumentPosition(all)&4,'guide directory must precede the long A–Z index');
  assert.equal(home.querySelectorAll('#guides').length,1);

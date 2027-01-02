@@ -1,7 +1,7 @@
 {
   "name": "iHaveTools",
   "short_name": "iHaveTools",
-  "description": "Free online tools for everyday work — PDF utilities, image compressors, calculators, text tools, unit converters and developer helpers. Runs locally in your browser with no sign-up.",
+  "description": "Free online tools for everyday work — PDF utilities, image compressors, calculators, text tools, unit converters and developer helpers. Most processing happens locally in your browser with no sign-up.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

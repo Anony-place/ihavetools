@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="MsDOM6JlqwnItZo1uJAFNYWAEkaDQPOJvzyfIIE9Vbg">
 <title>Privacy Policy | iHaveTools</title>
-<meta name="description" content="iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, browser storage and hosting logs.">
+<meta name="description" content="iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, referenced images, browser storage and hosting logs.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://i-have-tools.vercel.app/privacy-policy/">
 <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Privacy Policy | iHaveTools">
-<meta property="og:description" content="iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, browser storage and hosting logs.">
+<meta property="og:description" content="iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, referenced images, browser storage and hosting logs.">
 <meta property="og:url" content="https://i-have-tools.vercel.app/privacy-policy/">
 <meta property="og:image" content="https://i-have-tools.vercel.app/assets/icons/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -26,13 +26,13 @@
 <meta property="og:image:alt" content="iHaveTools — free online tools">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Privacy Policy | iHaveTools">
-<meta name="twitter:description" content="iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, browser storage and hosting logs.">
+<meta name="twitter:description" content="iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, referenced images, browser storage and hosting logs.">
 <meta name="twitter:image" content="https://i-have-tools.vercel.app/assets/icons/og-image.png">
 <script>(function(){try{var t=localStorage.getItem('iht-theme');if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <link rel="stylesheet" href="/assets/css/styles.css">
 <link rel="modulepreload" href="/assets/js/site.js">
 <link rel="modulepreload" href="/assets/js/icons.js">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Privacy Policy","description":"iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, browser storage and hosting logs.","url":"https://i-have-tools.vercel.app/privacy-policy/","inLanguage":"en","isPartOf":{"@id":"https://i-have-tools.vercel.app/#site"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Privacy Policy","description":"iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, referenced images, browser storage and hosting logs.","url":"https://i-have-tools.vercel.app/privacy-policy/","inLanguage":"en","isPartOf":{"@id":"https://i-have-tools.vercel.app/#site"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://i-have-tools.vercel.app/"},{"@type":"ListItem","position":2,"name":"Privacy Policy","item":"https://i-have-tools.vercel.app/privacy-policy/"}]}</script>
 </head>
 <body class="page-static">
@@ -53,7 +53,7 @@
 <div class="container">
   <header class="page-head">
     <h1>Privacy Policy</h1>
-    <p class="lede">Most processing is local. Optional shared links, YouTube thumbnails, browser storage and hosting requests have privacy implications explained below.</p>
+    <p class="lede">Most processing is local. Optional shared links, YouTube thumbnails, referenced Markdown images, browser storage and hosting requests have privacy implications explained below.</p>
   </header>
 </div>
 <section class="section" style="padding-top:8px">
@@ -61,7 +61,7 @@
 
     <section><h2>What data the tools process</h2>
     <p>Tools run in your browser. Files you select for PDF, image, audio and video processing and text entered into text tools are processed locally rather than uploaded for processing. Browser extensions, operating-system software, screen captures, downloads and services you choose to use separately are outside our control.</p>
-    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground loads the bundled Pyodide WebAssembly runtime from this site on demand and executes code in your browser Web Worker. The external image CDN receives normal request information such as your IP address under its own policy. Code you choose to execute in a playground may access network resources; use trusted code and avoid secrets. Opening external links or QR-code actions also contacts their destinations. Code you run in the HTML, JavaScript or Python playground can load external resources or send data through available browser APIs. Only run trusted code and avoid secrets.</p></section>
+    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground loads the bundled Pyodide WebAssembly runtime from this site on demand and executes code in your browser Web Worker. The external image CDN receives normal request information such as your IP address under its own policy. Markdown preview or exported HTML containing referenced HTTP(S) images can request them from their external hosts, which receive normal request information including your IP address and requested URL. Code you choose to execute in a playground may access network resources; use trusted code and avoid secrets. Opening external links or QR-code actions also contacts their destinations. Code you run in the HTML, JavaScript or Python playground can load external resources or send data through available browser APIs. Only run trusted code and avoid secrets.</p></section>
     <section><h2>Optional calculator links</h2>
     <p>Calculator inputs are not automatically added to the address bar. If you choose “Copy link with inputs”, the resulting link contains your values in its URL fragment. Fragments are not sent in normal HTTP requests, but anyone with the link can read them; they may also remain in browser history, bookmarks, clipboard or sharing apps. Avoid sharing sensitive information. “Copy page link” excludes inputs.</p>
     <p>Older links may contain values in the query string. Opening one sends those values to the host and intermediaries as part of the request and may record them in logs or history. The tool removes known input parameters from the address bar after loading, but cannot erase earlier records or prevent the initial request.</p></section>

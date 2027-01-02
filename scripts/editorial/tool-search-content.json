@@ -1,0 +1,2050 @@
+{
+  "age-calculator": {
+    "metaDescription": "Calculate calendar age on a chosen reference date, total days and weeks, and when the next birthday occurs using your date of birth.",
+    "sections": [
+      {
+        "heading": "Check age on a deadline",
+        "paragraphs": [
+          "Set the reference date to the actual application or event deadline instead of today when verifying a future age requirement. The mathematical age does not determine eligibility for a specific institution, whose date and age rules may differ."
+        ]
+      }
+    ],
+    "seoTitle": "Age Calculator by Date of Birth - Years & Days"
+  },
+  "area-converter": {
+    "metaDescription": "Convert area units for rooms, plots and other surfaces, including square metres, square feet, acres and hectares.",
+    "sections": [],
+    "seoTitle": "Area Converter - Square Metres, Acres & Hectares"
+  },
+  "aspect-ratio-calculator": {
+    "metaDescription": "Simplify pixel width and height to an aspect ratio, then calculate proportional new dimensions using a chosen target width or height.",
+    "sections": [
+      {
+        "heading": "Check an odd-size export",
+        "paragraphs": [
+          "A 1920 by 1080 image has a 16:9 ratio. At a width of 853 pixels, an exact matching height is 479.8125 pixels, so a real pixel dimension has to be rounded. Inspect the resulting dimensions if a destination requires divisibility, cropping or padding."
+        ]
+      }
+    ],
+    "seoTitle": "Aspect Ratio Calculator - Scale Width & Height"
+  },
+  "attendance-calculator": {
+    "metaDescription": "Calculate attendance percentage, classes to attend or miss for a target, and check whether a target is reachable with planned classes remaining.",
+    "sections": [
+      {
+        "heading": "Treat timetable changes as new inputs",
+        "paragraphs": [
+          "With 60 attended out of 80 held, current attendance is 75%. If more classes are scheduled, update the held and attended counts once they happen and re-run the calculation. A timetable projection isn't a record of attendance or approval to miss class."
+        ]
+      }
+    ],
+    "seoTitle": "Attendance Calculator - Classes Needed or Can Miss"
+  },
+  "audio-speed-changer": {
+    "metaDescription": "Speed up or slow down supported audio from 0.25× to 4× and adjust gain locally. Pitch changes with speed; high gain can clip the PCM WAV.",
+    "sections": [
+      {
+        "heading": "Plan the length of a shorter listening copy",
+        "paragraphs": [
+          "At 1.5×, a three-minute recording becomes approximately two minutes. Decoded and output audio are each capped at 30 million samples; long or multichannel recordings may need to be trimmed elsewhere first. The pitch also rises, so compare the original if voices sound unnatural. Start with normal volume; increasing gain cannot recover a clipped microphone signal and may introduce additional hard clipping. Keep the source for pitch-preserving time stretching in a dedicated editor."
+        ]
+      }
+    ],
+    "seoTitle": "Change Audio Speed and Volume, Export WAV"
+  },
+  "audio-trimmer": {
+    "metaDescription": "Choose start and end times in supported audio files, preview the selected segment and export 16-bit WAV locally without uploading the recording.",
+    "sections": [
+      {
+        "heading": "Remove the countdown without changing the speaking speed",
+        "paragraphs": [
+          "If a voice note begins with three seconds of setup chatter and useful speech ends at 42 seconds, start with 3 and 42 in the trim fields and preview the full 39-second selection. Adjust boundaries to avoid cutting consonants. Trimming alone cannot remove an unwanted cough or noise inside the kept segment; use an editor for internal deletion or noise treatment."
+        ]
+      }
+    ],
+    "seoTitle": "Trim Audio Online & Export a WAV Clip"
+  },
+  "average-calculator": {
+    "metaDescription": "Calculate mean, median, modes, summary statistics, quartiles and frequency information for pasted numbers separated by standard delimiters.",
+    "sections": [
+      {
+        "heading": "Spot a skewed result",
+        "paragraphs": [
+          "Enter 15, 15, 20, 20, 200. The mean is 54, but the median is 20. If 200 is a genuine observation it should not automatically be excluded; compare the mean and median to understand what each summary represents."
+        ]
+      }
+    ],
+    "seoTitle": "Average Calculator - Mean, Median, Mode & Spread"
+  },
+  "base64-encoder": {
+    "metaDescription": "Convert Unicode text or local binary files to Base64, decode Base64 back to bytes or text and choose URL-safe encoding output.",
+    "sections": [
+      {
+        "heading": "Check an encoding round trip",
+        "paragraphs": [
+          "Encode the word café; the UTF-8 bytes should produce Y2Fmw6k=. Decode that result and confirm the accent survives. For raw bytes that are not valid text, use the file workflow instead of trying to interpret them as characters. If you received an encoded attachment, confirm the original file type with its sender before opening the result."
+        ]
+      }
+    ],
+    "seoTitle": "Base64 Encoder & Decoder for Text and Files"
+  },
+  "binomial-probability-calculator": {
+    "metaDescription": "Calculate binomial probabilities from number of trials, success chance from zero to one and count of successes, with selectable event type.",
+    "sections": [
+      {
+        "heading": "Model repeated independent trials",
+        "paragraphs": [
+          "For four independent fair coin tosses there are 16 equally likely sequences. Exactly two heads is six of them, giving 6/16 = 0.375. This calculation is not suitable for draws without replacement when the probability changes on successive trials."
+        ]
+      }
+    ],
+    "seoTitle": "Binomial Probability Calculator - Exact or Cumulative"
+  },
+  "bmi-calculator": {
+    "metaDescription": "Calculate body mass index from height and weight in cm and kg or feet, inches and pounds. Adult screening estimate, not a medical diagnosis.",
+    "sections": [],
+    "seoTitle": "Adult BMI Calculator - Metric & Imperial Units"
+  },
+  "break-even-calculator": {
+    "metaDescription": "Find contribution per unit and break-even sales volume using fixed period costs, selling price and variable cost per unit in the same currency.",
+    "sections": [
+      {
+        "heading": "When the selling price changes",
+        "paragraphs": [
+          "For a repeat comparison, leave fixed costs and variable unit cost unchanged, then test two selling prices. With fixed costs 600 and variable cost 8, a price of 20 requires 50 sales, while a price of 18 requires 60. Actual demand and discounts may change alongside price, so the volume is not a sales forecast."
+        ]
+      }
+    ],
+    "seoTitle": "Break-Even Calculator - Units Needed to Cover Costs"
+  },
+  "budget-calculator": {
+    "metaDescription": "Split monthly take-home income into needs, wants and savings, then compare your actual spending with the model and find any unallocated balance.",
+    "sections": [
+      {
+        "heading": "Check a month with irregular expenses",
+        "paragraphs": [
+          "When an annual insurance bill falls due, decide whether to use its actual cash outflow or reserve one-twelfth every month. Enter the same basis in each category; don't count the reserve again when the bill is paid. This avoids a misleading comparison between an irregular month and your normal monthly budget."
+        ]
+      }
+    ],
+    "seoTitle": "50/30/20 Budget Calculator - Compare Actual Spending"
+  },
+  "bulk-image-resizer": {
+    "metaDescription": "Resize, rotate, mirror, pad, crop or watermark multiple local images. Preview individual results and download successful outputs as a ZIP.",
+    "sections": [
+      {
+        "heading": "Create a consistent set of product thumbnails",
+        "paragraphs": [
+          "For a 600 × 600 shop grid, select exact white padding to show the complete product with a square outer image, or cover crop if the product can safely lose background edges. Use one output format and filename prefix for the batch. Review portrait and landscape examples individually for cuts or offsets, and account for photos that fail before uploading the ZIP contents."
+        ]
+      }
+    ],
+    "seoTitle": "Batch Image Resizer, Cropper & ZIP Compressor"
+  },
+  "business-day-calculator": {
+    "metaDescription": "Count business days between dates or add and subtract workdays using selected weekends and manually entered holidays; generate date schedules.",
+    "sections": [
+      {
+        "heading": "Use a verified local holiday list",
+        "paragraphs": [
+          "If your delivery schedule excludes a regional holiday, enter that date manually before calculating the deadline. If that holiday already falls on an excluded weekend, it should not be removed a second time. Check whether the start day counts under the actual agreement rather than assuming all deadlines work the same way."
+        ]
+      }
+    ],
+    "seoTitle": "Business Day Calculator - Working-Day Deadlines"
+  },
+  "cagr-calculator": {
+    "metaDescription": "Convert a starting and ending value over a specified period into a compound annual growth rate, total gain or loss and growth multiplier.",
+    "sections": [],
+    "seoTitle": "CAGR Calculator - Annualized Growth Rate"
+  },
+  "case-converter": {
+    "metaDescription": "Change pasted text or a local text file into supported letter-case styles, inspect the result and copy or download converted text.",
+    "sections": [
+      {
+        "heading": "Normalize labels without changing the source file",
+        "paragraphs": [
+          "For a draft navigation menu containing differently capitalized labels, test a consistent case on a copy. Review brand names and acronyms afterward: a mechanical title-case operation does not know that a product name deliberately uses mixed capitalization. Keep the original values unchanged if they act as case-sensitive keys or filenames."
+        ]
+      }
+    ],
+    "seoTitle": "Text Case Converter: Uppercase, Lowercase & More"
+  },
+  "cgpa-calculator": {
+    "metaDescription": "Convert between CGPA and percentage using a chosen scale and multiplier, or calculate a credit-weighted grade-point average for courses.",
+    "sections": [
+      {
+        "heading": "Match the institution's official conversion",
+        "paragraphs": [
+          "Collect the scale and conversion rule from the transcript or examination authority before interpreting a percentage. When computing credit-weighted results, enter each course's credit value as well as its grade point; otherwise a lightly weighted course may count as much as a major course."
+        ]
+      }
+    ],
+    "seoTitle": "CGPA to Percentage Calculator & Credit-Weighted GPA"
+  },
+  "character-counter": {
+    "metaDescription": "Count characters and related text-length measures, choose a custom limit and counting unit, and copy the resulting statistics.",
+    "sections": [
+      {
+        "heading": "Prepare a field with a byte limit",
+        "paragraphs": [
+          "A database or form may enforce a byte limit instead of a visible character limit. The string é has one visible character but uses two bytes in UTF-8. Choose the unit matching your destination, and leave a little room when a platform counts text differently. Approximate social-platform meters are planning aids; always confirm the destination's own counter."
+        ]
+      }
+    ],
+    "seoTitle": "Character Counter: Text Length, Bytes & Limits"
+  },
+  "circle-calculator": {
+    "metaDescription": "Find radius, diameter, circumference and area from a known measurement, with optional central angle for related circle calculations.",
+    "sections": [
+      {
+        "heading": "Don't mix length with area units",
+        "paragraphs": [
+          "If a circle has a diameter of 10 cm, its radius is 5 cm and area is 25π cm². A circumference is measured in centimetres, whereas area is measured in square centimetres; keep the input's units in mind when transferring the answer to a worksheet."
+        ]
+      }
+    ],
+    "seoTitle": "Circle Calculator - Radius, Area & Circumference"
+  },
+  "color-contrast-checker": {
+    "metaDescription": "Check WCAG AA and AAA contrast ratios for text against a solid background. See readable text samples and compare normal and large text thresholds.",
+    "sections": [
+      {
+        "heading": "Check a gray text color on a white interface",
+        "paragraphs": [
+          "For a concrete contrast test, enter #777777 for text and #ffffff for the background. The ratio is about 4.48:1, just below the AA threshold for ordinary body text. Changing the text to #767676 gives about 4.54:1. The pass indicator uses the unrounded ratio, so a rounded number alone is not a reason to assume compliance.",
+          "Compare the actual colors used by the interface. Disabled controls, large headings, normal text and non-text indicators have different WCAG considerations. For gradients or photos, check the weakest contrast behind the text rather than only the most favorable color. First composite translucent elements against their real background, because this checker requires opaque color inputs. A single passing pair is not a full accessibility audit."
+        ]
+      }
+    ],
+    "seoTitle": "WCAG Color Contrast Checker — Text and Background"
+  },
+  "color-picker": {
+    "metaDescription": "Pick an opaque color visually or enter its HEX code. Read RGB and HSL values, sample your screen where supported, and explore light and dark swatches.",
+    "sections": [
+      {
+        "heading": "Find a brand color for a website or design",
+        "paragraphs": [
+          "To match an existing logo or mockup, use the Screen eyedropper if it is available, then record the main HEX result rather than a neighboring swatch. Pick from the flat interior of a color shape rather than its anti-aliased edge, where pixels may be blended with the background.",
+          "For a precise starting color, type #3a7. It expands to #33AA77, with RGB channels 51, 170 and 119. HEX is useful for CSS design tokens and helps teammates work with the exact same color rather than relying on a screenshot.",
+          "The picker accepts opaque colors; use the color code converter when you need an alpha channel. The light and dark swatches adjust HSL lightness and are suggestions, not guaranteed accessible color pairs."
+        ]
+      }
+    ],
+    "seoTitle": "Online Color Picker: HEX, RGB and HSL"
+  },
+  "compound-interest-calculator": {
+    "metaDescription": "Estimate compound growth from an opening amount, annual rate, duration and optional regular contributions, including total interest and effective rate.",
+    "sections": [
+      {
+        "heading": "Compare compounding using a controlled example",
+        "paragraphs": [
+          "For an opening 1,000, 10% annual rate and two years with no contributions, annual compounding produces 1,210. When comparing different compounding schedules, keep the starting amount, stated annual rate and term unchanged. Actual account rules may compound or credit interest at different times."
+        ]
+      }
+    ],
+    "seoTitle": "Compound Interest Calculator - Deposits & Growth"
+  },
+  "cron-expression-parser": {
+    "metaDescription": "Decode a five-field cron schedule, edit fields or choose presets, and inspect upcoming execution times in browser local time or UTC.",
+    "sections": [
+      {
+        "heading": "Review a weekday job before enabling it",
+        "paragraphs": [
+          "Enter 0 8 * * 1-5 for a morning job on weekdays and inspect upcoming dates. Choose the preview timezone matching your actual scheduler and compare the upcoming dates with your own timezone. A valid cron expression only describes a schedule; it does not enable the job or establish that the job will run during every clock change."
+        ]
+      }
+    ],
+    "seoTitle": "Cron Expression Parser: Next Runs in Local or UTC"
+  },
+  "css-formatter": {
+    "metaDescription": "Beautify CSS with consistent indentation or compact it for review, then copy or download the transformed stylesheet locally.",
+    "sections": [
+      {
+        "heading": "Prepare a stylesheet for a pull request",
+        "paragraphs": [
+          "Format a small set of rules before reviewing a change so the selectors, declarations and nesting are easier to read. Keep format-only edits separate from behavior changes where possible. Run your application's browser tests again if the file uses custom properties, tricky selectors or unusual comments; this utility does not calculate the effect of the stylesheet on your page."
+        ]
+      }
+    ],
+    "seoTitle": "CSS Formatter & Minifier for Stylesheets"
+  },
+  "css-gradient-generator": {
+    "metaDescription": "Create CSS backgrounds with adjustable color stops, angles and origins. Preview linear, radial or conic gradients, then copy CSS or export a PNG.",
+    "sections": [
+      {
+        "heading": "Build a three-color gradient for a page hero",
+        "paragraphs": [
+          "Start in Linear mode at 90 degrees. Set a dark navy stop of #162447 at 0%, a blue stop of #5265c4 at 75%, and a pale final stop of #e5e7ff at 100%. The second position keeps the darker transition visible across most of the gradient while making the pale transition shorter. Experiment with the stop positions rather than adding unnecessary colors.",
+          "Use CSS for a background that scales with a responsive container. Use PNG when another application needs a fixed-size background image, choosing the appropriate preset aspect ratio first. Stop colors must be opaque HEX values. Conic PNG export also depends on the browser's canvas support; if unavailable, the CSS remains useful. Check the completed artwork at its intended size before placing text over it."
+        ]
+      }
+    ],
+    "seoTitle": "CSS Gradient Generator — Linear, Radial and Conic"
+  },
+  "csv-column-extractor": {
+    "metaDescription": "Extract selected column positions from CSV or TSV data, choose the delimiter, reorder fields and export the result for later use.",
+    "sections": [
+      {
+        "heading": "Select a smaller export before sharing",
+        "paragraphs": [
+          "From a synthetic table with columns name,city,notes, extract 2,1 when the recipient only needs city followed by name. Review the header and every output row before sharing; the position numbers are not field names. Keep the original file, because removing columns is not reversible from the extracted result alone. Treat any untrusted spreadsheet formulas as plain text."
+        ]
+      }
+    ],
+    "seoTitle": "CSV Column Extractor: Select and Reorder Fields"
+  },
+  "csv-to-json": {
+    "metaDescription": "Convert CSV or TSV-style input to JSON, choose delimiter and header settings, optionally infer values and copy or download the result.",
+    "sections": [
+      {
+        "heading": "Keep codes with leading zeros during conversion",
+        "paragraphs": [
+          "Try the synthetic CSV columns id,name with the record 0042,Ada. Disable optional type inference if the ID is a code rather than a quantity, and confirm that the output includes the string \"0042\". Compare several records against the source and validate the JSON afterward. Type inference should only be used when you know the intended data types."
+        ]
+      }
+    ],
+    "seoTitle": "CSV to JSON Converter with Headers and Type Options"
+  },
+  "csv-viewer": {
+    "metaDescription": "Open CSV or TSV as a paginated table, select delimiter and header mode, search or sort rows and download matches after review.",
+    "sections": [
+      {
+        "heading": "Inspect a messy export before transforming it",
+        "paragraphs": [
+          "Open a sample export that contains item codes such as 0007 and 0010. Check that the header and quoted fields appear in the intended columns and that the leading zeros are still visible. Narrow the table with a search to inspect a known item. A filtered view is not a replacement for reviewing all rows before a migration."
+        ]
+      }
+    ],
+    "seoTitle": "CSV Viewer Online: Table, Filter and Sort Rows"
+  },
+  "data-storage-converter": {
+    "metaDescription": "Convert decimal and binary digital storage units, including bytes, MB, GB, MiB and GiB. Check which unit your device or system reports.",
+    "sections": [],
+    "seoTitle": "Data Storage Converter - MB, GB, MiB & GiB"
+  },
+  "date-add-calculator": {
+    "metaDescription": "Add or subtract years, months, weeks or days from a starting calendar date, with month-end handling, resulting weekday and ISO format.",
+    "sections": [],
+    "seoTitle": "Date Add & Subtract Calculator - Find a Future Date"
+  },
+  "date-difference": {
+    "metaDescription": "Find elapsed calendar days, week count, business days and date breakdown between two dates with optional end-day inclusion and holidays.",
+    "sections": [],
+    "seoTitle": "Date Difference Calculator - Days Between Dates"
+  },
+  "debt-to-income-calculator": {
+    "metaDescription": "Calculate monthly debt payments as a share of gross monthly income and see income remaining after debt payments, without assuming lender eligibility.",
+    "sections": [
+      {
+        "heading": "Keep both inputs on a monthly basis",
+        "paragraphs": [
+          "If a payment is quarterly, divide it by three rather than entering an entire quarter against one month's income. The resulting ratio describes recurring debt relative to gross income; it does not measure the amount available after rent, tax and other living costs."
+        ]
+      }
+    ],
+    "seoTitle": "Debt-to-Income Ratio Calculator - Monthly Debt"
+  },
+  "decimal-to-fraction": {
+    "metaDescription": "Convert finite decimal strings into reduced fractions or signed fractions to decimal output, supporting high-precision inputs within limits.",
+    "sections": [
+      {
+        "heading": "Distinguish stated precision from repetition",
+        "paragraphs": [
+          "The finite input 0.333 is exactly 333/1000, rather than 1/3. A repeating decimal with infinitely many threes is a different number. Use a fraction directly when your source specifies an exact recurring value."
+        ]
+      }
+    ],
+    "seoTitle": "Decimal to Fraction Converter - Simplify Exactly"
+  },
+  "dice-roller": {
+    "metaDescription": "Roll 1 to 12 virtual dice using d4, d6, d8, d10, d12, d20 or d100 faces. Read each result, the combined total and average for your tabletop game.",
+    "relatedTools": [
+      "random-number-generator",
+      "binomial-probability-calculator"
+    ],
+    "sections": [
+      {
+        "heading": "Why two six-sided dice do not behave like one 12-sided die",
+        "paragraphs": [
+          "Choose two dice and the d6 option for a board-game move or a probability lesson. The possible totals range from 2 to 12. A total of 7 occurs in six ordered combinations out of 36 possible face pairs, while 2 occurs only when both dice show 1. Selecting one d12 instead gives each integer from 1 to 12 an equal chance, so the two choices have different distributions.",
+          "Use the individual face results when your game has a reroll or special-face rule. The tool's displayed total and average describe the current roll; it does not apply game-specific modifiers. For a custom numerical range instead of the listed dice types, use the random number generator."
+        ]
+      }
+    ],
+    "seoTitle": "Online Dice Roller — Roll D6, D20 and More"
+  },
+  "discount-calculator": {
+    "metaDescription": "Work out the final sale price after single or successive discounts, optional tax, and see the saving compared with the original price.",
+    "sections": [],
+    "seoTitle": "Discount Calculator - Final Price & Savings"
+  },
+  "download-time-calculator": {
+    "metaDescription": "Estimate file transfer duration from MB, GB, GiB or larger units, Mbps and expected throughput. Find the connection speed needed for a deadline.",
+    "sections": [
+      {
+        "heading": "Will a large project upload finish before your deadline?",
+        "paragraphs": [
+          "Suppose a project archive is 2 GiB and the upload rate is 50 Mbps. Set Effective throughput to 80% and Calculate transfer time. This scenario estimates about 429.5 seconds, or 7 minutes 9 seconds, at an effective rate of 5 MB/s. If you need the same transfer to finish in five minutes, the optional Target time field estimates roughly 71.58 Mbps nominal speed at the same 80% assumption.",
+          "Use a measured or realistic upstream rate for upload planning, particularly when your connection has faster downloads than uploads. If the target is important, calculate a slower-throughput scenario as well. This tool estimates one constant-rate transfer; simultaneous transfers, retries, and server-side processing after the upload can change the overall completion time."
+        ]
+      }
+    ],
+    "seoTitle": "Download and Upload Time Calculator — GB to Mbps"
+  },
+  "electricity-cost-calculator": {
+    "metaDescription": "Estimate appliance electricity consumption and cost from watts, daily hours, days and price per kWh, with applicable extra charges entered.",
+    "sections": [
+      {
+        "heading": "Estimate only the incremental appliance cost",
+        "paragraphs": [
+          "A 100-watt device used five hours daily for 30 days consumes 15 kWh. Multiply by the relevant per-unit price to estimate the energy charge. The device's rated maximum wattage may not reflect its actual consumption, and a utility bill can contain fixed or tiered charges."
+        ]
+      }
+    ],
+    "seoTitle": "Electricity Cost Calculator - Appliance kWh & Bill"
+  },
+  "emergency-fund-calculator": {
+    "metaDescription": "Estimate an emergency-fund target from essential monthly expenses and months of coverage, then compare current savings and monthly contributions.",
+    "sections": [
+      {
+        "heading": "Stress-test the contribution amount",
+        "paragraphs": [
+          "Run the same expenses and coverage target with two different monthly contributions. For a 60,000 gap, contributing 5,000 monthly would take 12 months before any interest; 3,000 would take 20. Use this as a planning comparison, not a universal recommendation for the length of your emergency reserve."
+        ]
+      }
+    ],
+    "seoTitle": "Emergency Fund Calculator - Savings Gap & Timeline"
+  },
+  "emi-calculator": {
+    "metaDescription": "Estimate fixed-rate loan instalments, interest and amortization from principal, annual rate and tenure; compare another rate and term.",
+    "sections": [
+      {
+        "heading": "Use the outstanding balance for an existing loan",
+        "paragraphs": [
+          "If a loan has already been partially repaid, use the current outstanding principal and remaining term when comparing a hypothetical refinance. The installment estimate excludes new lender fees or other costs; compare the complete written offers before making a decision."
+        ]
+      }
+    ],
+    "seoTitle": "Loan EMI Calculator - Monthly Payment & Schedule"
+  },
+  "energy-converter": {
+    "metaDescription": "Convert amounts of energy between joules, kilowatt-hours, calories and other supported measurement units, with source and destination selectors.",
+    "sections": [],
+    "seoTitle": "Energy Converter - Joules, kWh & Calories"
+  },
+  "epf-calculator": {
+    "metaDescription": "Model EPF contributions and interest from the wage base, ages, assumed rate and EPS diversion settings. Inspect employee and employer portions.",
+    "sections": [
+      {
+        "heading": "Use payroll's actual contribution base",
+        "paragraphs": [
+          "The monthly contribution wage base may differ from total take-home pay. Compare the employee EPF and employer EPF amounts in a payslip with the modeled figures; EPS diversion is separate from EPF balance. Use editable assumptions only after checking your actual membership and current EPFO rules."
+        ]
+      }
+    ],
+    "seoTitle": "EPF Calculator - Contributions & Retirement Balance"
+  },
+  "extract-audio": {
+    "metaDescription": "Extract browser-decodable audio from MP4, WebM or MOV video, and export 16-bit PCM WAV. Codec support and available device memory apply.",
+    "sections": [
+      {
+        "heading": "Prepare a meeting recording for an audio editor",
+        "paragraphs": [
+          "If your own short screen recording contains a useful discussion, export the WAV first and play the beginning and end before importing it into your audio editor. A locally decoded WAV is a useful editing intermediate, not a way to improve the source recording. Input is limited to 100 MiB and 30 million decoded samples. Keep the video for reference in case you need to verify a visual cue or re-export."
+        ]
+      }
+    ],
+    "seoTitle": "Extract Audio from Video to WAV Locally"
+  },
+  "favicon-generator": {
+    "metaDescription": "Generate a multi-size ICO and PNG website icon package from an image or monogram, with web manifest and HTML tags to download locally.",
+    "sections": [
+      {
+        "heading": "Check a tiny tab icon before publishing",
+        "paragraphs": [
+          "A detailed logo that looks great at 512 px may become unreadable at 16 px. Try a simplified monogram or a source with fewer tiny details, and inspect the smallest preview first. Confirm contrast against light and dark browser chrome. Keep the full brand logo separately; the favicon is a compact site marker, not a substitute for a header logo."
+        ]
+      }
+    ],
+    "seoTitle": "Favicon Generator: ICO, PNG & Web App Icons"
+  },
+  "fd-calculator": {
+    "metaDescription": "Estimate fixed deposit interest, maturity value and effective annual yield using deposit amount, interest rate, term and available compounding choices.",
+    "sections": [
+      {
+        "heading": "Compare quoted rates on equivalent terms",
+        "paragraphs": [
+          "Take two deposit offers for the same term and principal and use their stated compounding conventions. A projected gross maturity amount excludes any withholding tax, early withdrawal penalty or specific product condition unless entered separately."
+        ]
+      }
+    ],
+    "seoTitle": "FD Calculator - Fixed Deposit Maturity & Interest"
+  },
+  "final-grade-calculator": {
+    "metaDescription": "Find the final exam score needed for a target grade or model the weighted course total using current results, exam weight and an assumed score.",
+    "sections": [
+      {
+        "heading": "Check how the current grade is defined",
+        "paragraphs": [
+          "If you enter a current grade of 80%, verify that it represents the already completed work on the same scale, not points out of the entire course. A different gradebook weighting convention can change the required exam mark. Confirm your syllabus before using the estimate."
+        ]
+      }
+    ],
+    "seoTitle": "Final Grade Calculator - Exam Score Needed"
+  },
+  "fraction-calculator": {
+    "metaDescription": "Calculate with fractions and mixed numbers using four operations, and see simplified fractional, mixed-number and approximate decimal results.",
+    "sections": [
+      {
+        "heading": "Verify division with its inverse",
+        "paragraphs": [
+          "Dividing 3/5 by 9/10 gives 2/3. Multiplying 2/3 by 9/10 should recover 3/5. Keep the fraction output when checking exact equality, because a rounded decimal approximation can introduce a small difference."
+        ]
+      }
+    ],
+    "seoTitle": "Fraction Calculator - Add, Subtract, Multiply, Divide"
+  },
+  "fuel-cost-calculator": {
+    "metaDescription": "Estimate trip fuel use and cost from distance, fuel economy in km per litre, fuel price and trip count. Compare costs using your own inputs.",
+    "sections": [
+      {
+        "heading": "Use the mileage of the actual route",
+        "paragraphs": [
+          "Long highway travel and urban stop-start traffic can produce different fuel economy. Run two mileage values for the same distance and price to understand the range of modeled costs. Parking, tolls, maintenance and other trip costs are separate."
+        ]
+      }
+    ],
+    "seoTitle": "Fuel Cost Calculator - Trip Litres & Total Cost"
+  },
+  "fuel-economy-converter": {
+    "metaDescription": "Convert fuel economy between miles per US or Imperial gallon, litres per 100 km and kilometres per litre using the correct reciprocal units.",
+    "sections": [],
+    "seoTitle": "Fuel Economy Converter - MPG to L/100 km"
+  },
+  "gcd-lcm-calculator": {
+    "metaDescription": "Calculate the greatest common divisor and least common multiple for two or more non-zero integers and inspect related calculation details.",
+    "sections": [
+      {
+        "heading": "Use LCM to align two repeating intervals",
+        "paragraphs": [
+          "If two independent events repeat every 12 and 18 minutes and begin together, the first positive time they coincide again is 36 minutes. If their starting times differ, the LCM is still their repeating coincidence interval when a coincidence exists, but doesn't identify its first occurrence by itself."
+        ]
+      }
+    ],
+    "seoTitle": "GCD & LCM Calculator - Greatest Common Divisor"
+  },
+  "gratuity-calculator": {
+    "metaDescription": "Estimate gratuity from eligible monthly wages and service duration using the modeled statutory formula and service count. Confirm actual eligibility.",
+    "sections": [],
+    "seoTitle": "Gratuity Calculator India - Service & Wage Estimate"
+  },
+  "gst-calculator": {
+    "metaDescription": "Apply a chosen GST rate to a net amount or remove it from an inclusive total, with the modeled tax amount and split shown separately.",
+    "sections": [
+      {
+        "heading": "Match the invoice's price basis",
+        "paragraphs": [
+          "When comparing two quotations, first check whether each is stated before or after tax. Enter the corresponding add or remove mode and use the rate applicable to that particular supply. The split displayed is an arithmetic illustration, not a determination of the legal tax treatment or classification."
+        ]
+      }
+    ],
+    "seoTitle": "GST Calculator - Add or Remove Tax from Price"
+  },
+  "hash-generator": {
+    "metaDescription": "Calculate supported SHA digests for text or a local file, select an output format and compare hexadecimal checksums with a trusted value.",
+    "sections": [
+      {
+        "heading": "Compare a file with the publisher’s checksum",
+        "paragraphs": [
+          "Select the algorithm named beside the publisher's checksum and choose hexadecimal output for comparison. Hash the downloaded file itself, rather than its filename or text copied out of the document. A matching trusted digest supports integrity of the bytes; a mismatch means you should investigate the download. A checksum found on an untrusted mirror does not establish authenticity. Choose a modern trusted digest such as SHA-256 for security-sensitive integrity comparisons, not legacy SHA-1."
+        ]
+      }
+    ],
+    "seoTitle": "File & Text Hash Generator: SHA Checksums"
+  },
+  "hex-rgb-converter": {
+    "metaDescription": "Convert CSS color codes between HEX, RGB and HSL, including alpha transparency. Edit any format, see the swatch, and copy the resulting color codes.",
+    "sections": [
+      {
+        "heading": "Convert a semi-transparent CSS color without losing its meaning",
+        "paragraphs": [
+          "Enter rgb(51 170 119 / 0.5) in the RGB field. The corresponding HEX value is #33aa7780. The final 80 represents the nearest 8-bit alpha value, so the color is approximately half opaque, not a lighter solid green. Place it over different backgrounds and the visible color will change.",
+          "For exact byte-valued colors, keep the HEX or integer RGB representation when copying between tools. HSL results are displayed as rounded values, and a round-trip through the displayed HSL numbers can change channels slightly. This converter handles the numeric HEX, RGB and HSL notations, not every CSS color space or named color."
+        ]
+      }
+    ],
+    "seoTitle": "HEX to RGB, RGB to HEX and HSL Converter"
+  },
+  "hra-calculator": {
+    "metaDescription": "Estimate annual and monthly HRA exemption and taxable HRA based on supplied eligible salary, rent, HRA, city type and supported tax period.",
+    "sections": [],
+    "seoTitle": "HRA Calculator India - Exempt & Taxable Estimate"
+  },
+  "html-entity-converter": {
+    "metaDescription": "Convert ordinary text to supported HTML entities or decode entity references locally, then copy or download the transformed text.",
+    "sections": [
+      {
+        "heading": "Show markup as text in a tutorial",
+        "paragraphs": [
+          "A tutorial may need to display the literal text <h1> rather than create a heading. Encode the characters before placing the example in an HTML text context, and inspect that it displays as text. Escaping is context dependent: the same output is not automatically safe inside scripts, CSS or attributes. Do not use this converter as an HTML sanitizer."
+        ]
+      }
+    ],
+    "seoTitle": "HTML Entity Encoder & Decoder Online"
+  },
+  "html-formatter": {
+    "metaDescription": "Format HTML with selectable indentation and copy or download the cleaned markup without executing scripts inside the formatter.",
+    "sections": [
+      {
+        "heading": "Review nested markup in a component",
+        "paragraphs": [
+          "Paste a compact fragment such as <section><h2>Overview</h2><p>Draft</p></section>. Indentation makes the parent-child structure more apparent before a manual edit. Compare the result in the actual page, particularly if spaces or line breaks are part of the display. A formatter is not an accessibility checker or sanitizer for markup obtained from someone else."
+        ]
+      }
+    ],
+    "seoTitle": "HTML Formatter & Beautifier Online"
+  },
+  "html-live-preview": {
+    "metaDescription": "Edit HTML, CSS and JavaScript in a live sandbox preview. Pause automatic updates or open the synchronized preview in a separate browser tab.",
+    "sections": [
+      {
+        "heading": "Prototype a responsive component",
+        "paragraphs": [
+          "Start with a tiny page containing a heading, a button and a style block. Make the window narrow to check whether long button labels wrap; then try a larger viewport. Keep the editor tab open if using the separate synchronized preview. This is useful for a visual prototype, not a substitute for testing the same component in its actual application."
+        ]
+      }
+    ],
+    "seoTitle": "Online HTML Editor with Live CSS & JS Preview"
+  },
+  "image-compressor": {
+    "metaDescription": "Reduce image file size with selectable quality, width and JPEG/WebP target KiB. Compare real output sizes and appearance before downloading.",
+    "sections": [
+      {
+        "heading": "Read a file limit in the unit the form uses",
+        "paragraphs": [
+          "A form that accepts up to 50,000 bytes may not accept a file at 50 KiB (51,200 bytes). If aiming for that limit here, use a target of 48 KiB (49,152 bytes) or lower, then verify the final byte count in your file manager. Inspect text and faces at actual display size before upload. The size search can fail if no tested quality meets the target."
+        ]
+      }
+    ],
+    "seoTitle": "Compress JPG, PNG & WebP Images Locally"
+  },
+  "image-converter": {
+    "metaDescription": "Convert browser-supported images to PNG, JPEG or WebP. Choose a JPEG transparency background and quality for lossy outputs. Files stay local.",
+    "sections": [
+      {
+        "heading": "Prepare a logo for a document that accepts JPEG",
+        "paragraphs": [
+          "If the logo has a transparent background but the receiving document requires JPEG, select its actual page background color rather than a default that may clash. Inspect the thin curves and edges at the intended display size. If the destination supports transparency, keep PNG or WebP instead; retain the original logo master for later changes."
+        ]
+      }
+    ],
+    "seoTitle": "Image Converter: Convert to JPEG, PNG or WebP"
+  },
+  "image-cropper": {
+    "metaDescription": "Crop a photo using a drag selection or numeric pixel coordinates, choose aspect presets, and export PNG, JPEG or WebP locally.",
+    "sections": [
+      {
+        "heading": "Crop a profile image without distorting faces",
+        "paragraphs": [
+          "For a square avatar, select a 1:1 aspect preset and move the crop to frame the face rather than stretching the picture. Center selection helps position a crop, but check headroom and shoulders; the tool does not detect faces. If the crop must also be exactly 300 × 300 pixels, use the Image Resizer afterward when the selected square has a different size."
+        ]
+      }
+    ],
+    "seoTitle": "Crop Image to Exact Pixels or Aspect Ratio"
+  },
+  "image-exif-remover": {
+    "metaDescription": "Strip supported JPEG metadata or re-encode PNG and WebP, review per-file results and download individually or in a ZIP. No anonymity guarantee.",
+    "sections": [
+      {
+        "heading": "Check orientation and visible information on a sharing copy",
+        "paragraphs": [
+          "A phone portrait may rely on an orientation tag, so compare the cleaned copy upright against the original before sending. If the photograph visibly shows an address, document number or reflection, metadata removal alone cannot hide it. Use a deliberately cropped or otherwise appropriate sharing copy and preserve the source privately."
+        ]
+      }
+    ],
+    "seoTitle": "Remove Image EXIF and Supported Metadata Locally"
+  },
+  "image-metadata-viewer": {
+    "metaDescription": "Inspect selected EXIF tags in JPEG images and PNG chunks locally. Read available image metadata without modifying or removing it.",
+    "sections": [
+      {
+        "heading": "Compare two copies of the same photo",
+        "paragraphs": [
+          "Open the original photo and a copy exported by a messaging or photo app, then compare their reported dimensions and available metadata. A missing timestamp in one copy can be caused by re-encoding, stripping or unsupported fields. The viewer is intentionally partial; use a more comprehensive inspection when privacy requires checking all hidden information."
+        ]
+      }
+    ],
+    "seoTitle": "Image Metadata Viewer: JPEG EXIF & PNG Chunks"
+  },
+  "image-resizer": {
+    "metaDescription": "Set image width and height or scale by percentage, preserve aspect ratio or stretch, and export JPEG, PNG or WebP with local processing.",
+    "sections": [
+      {
+        "heading": "Resize a banner for high-density screens",
+        "paragraphs": [
+          "A banner displayed at 600 × 200 CSS pixels may benefit from an image of 1200 × 400 pixels when the source has that detail. With ratio locked, check both computed dimensions; if the ratio differs, crop in the Image Cropper before resizing rather than stretching. Inspect bytes and visible sharpness instead of enlarging a small file blindly."
+        ]
+      }
+    ],
+    "seoTitle": "Resize Image in Pixels or Percent Online"
+  },
+  "image-rotator": {
+    "metaDescription": "Rotate pictures by 90, 180 or 270 degrees and flip horizontally or vertically. Choose PNG, JPEG or WebP output without uploading.",
+    "sections": [
+      {
+        "heading": "Fix a sideways portrait without mirroring text",
+        "paragraphs": [
+          "A sideways portrait photo may only require a quarter-turn; a mirrored camera preview needs a horizontal flip instead. Check any readable labels or lettering after the operation. Choose the output format based on whether you need transparency and retain the original if its camera metadata matters. Rotation changes orientation, not the subject's proportions."
+        ]
+      }
+    ],
+    "seoTitle": "Rotate and Flip Images Online in 90° Steps"
+  },
+  "image-to-pdf": {
+    "metaDescription": "Turn several browser-supported images into one PDF. Arrange pages, choose A4, Letter or image-sized layout, and adjust orientation or margins.",
+    "sections": [
+      {
+        "heading": "Combine portrait receipts and wide screenshots",
+        "paragraphs": [
+          "If the same PDF includes narrow receipts and landscape screenshots, choose a fixed A4 page size with automatic orientation and modest margins. Check each wide screenshot at normal reading scale and make sure the narrow receipt remains legible. Output contains one image per page; it will not automatically remove blank photo borders or turn receipt text into searchable records."
+        ]
+      }
+    ],
+    "seoTitle": "Image to PDF: Combine Photos in Order Locally"
+  },
+  "income-tax-calculator": {
+    "metaDescription": "Compare illustrative Indian income tax under supported periods and both regimes from ordinary income and deductions. Check scope before relying on estimates.",
+    "sections": [],
+    "seoTitle": "India Income Tax Calculator - Old vs New Regime"
+  },
+  "inflation-calculator": {
+    "metaDescription": "Estimate future cost and purchasing power from an amount, assumed annual inflation and years, including another scenario where supplied.",
+    "sections": [
+      {
+        "heading": "Budget in comparable price units",
+        "paragraphs": [
+          "If an item costs 1,000 now, one year at a modeled 5% inflation rate would make its equivalent cost 1,050. That is a scenario, not a price prediction: individual goods and your own spending mix can move differently from an aggregate inflation index."
+        ]
+      }
+    ],
+    "seoTitle": "Inflation Calculator - Future Cost & Buying Power"
+  },
+  "invoice-generator": {
+    "metaDescription": "Create an A4 invoice from your own sender, customer and line items. Review arithmetic totals, discount, currency and tax, then download locally.",
+    "sections": [
+      {
+        "heading": "Make line items easy for a customer to approve",
+        "paragraphs": [
+          "Instead of entering one vague charge for a project, split the agreed work into distinct deliverables, with the quantity and price matching the agreement. Check the due date and payment notes against the contract. If the customer requires a tax registration number, special tax wording or another mandatory detail, verify whether the exported PDF includes it before sending; no calculator establishes legal compliance."
+        ]
+      }
+    ],
+    "seoTitle": "PDF Invoice Generator with Discounts and Tax"
+  },
+  "iso-week-calculator": {
+    "metaDescription": "Calculate ISO week number and weekday from a date, and view the Monday and Sunday of that week for supported calendar dates.",
+    "sections": [],
+    "seoTitle": "ISO Week Number Calculator - Week Year & Dates"
+  },
+  "javascript-playground": {
+    "metaDescription": "Run trusted JavaScript snippets in a browser worker with console output, async support and timeout controls, then copy output or save code.",
+    "sections": [
+      {
+        "heading": "Experiment with array transformations",
+        "paragraphs": [
+          "Try console.log([2, 4, 6].map(n => n * 3)); and inspect the resulting values. Modify the transformation without involving your main application. This worker environment is appropriate for computation and supported APIs, but not a direct DOM preview. For code that changes page elements, use a small trusted HTML prototype and apply the normal application tests."
+        ]
+      }
+    ],
+    "seoTitle": "JavaScript Playground: Run Code in a Worker"
+  },
+  "jpg-to-png": {
+    "metaDescription": "Convert JPG or JPEG to PNG in your browser. Keep the decoded canvas dimensions, compare file sizes and review the still PNG before downloading.",
+    "sections": [
+      {
+        "heading": "Prepare an intermediate file for annotation",
+        "paragraphs": [
+          "If an editor will add arrows or highlights to a JPEG screenshot, export PNG first, then use an editor that supports it. This can avoid another lossy JPEG compression pass while you annotate. It cannot undo artifacts already in the source. Compare the export on the intended application before deleting anything."
+        ]
+      }
+    ],
+    "seoTitle": "JPG to PNG Converter: Still Image Export"
+  },
+  "jpg-to-webp": {
+    "metaDescription": "Convert JPEG photos to WebP in your browser. Adjust quality, compare actual bytes and inspect the output before publishing or downloading.",
+    "sections": [
+      {
+        "heading": "Evaluate a web photo at its final display size",
+        "paragraphs": [
+          "For an already resized website photograph, compare the original JPEG and a WebP result at the same displayed dimensions. Start with a moderate quality setting and retry if foliage or skin details look poor. Keep the smaller acceptable file; if your actual result is larger, the original JPEG may be the better choice. Retain an editing master."
+        ]
+      }
+    ],
+    "seoTitle": "JPG to WebP Converter with Quality Controls"
+  },
+  "js-formatter": {
+    "metaDescription": "Format JavaScript source with selectable indentation and copy the cleaned result back to your editor without running the snippet.",
+    "sections": [
+      {
+        "heading": "Clean a snippet before sharing it",
+        "paragraphs": [
+          "Start with a short object or function copied from your own project. Format it, inspect the line breaks and compare it to the original in your editor. Formatting should clarify structure; it does not establish that a function returns the right value. Run your normal syntax, lint and behavior checks after editing, especially for code relying on automatic semicolon insertion."
+        ]
+      }
+    ],
+    "seoTitle": "JavaScript Formatter & Code Beautifier"
+  },
+  "json-compare": {
+    "metaDescription": "Compare two JSON documents independent of whitespace and object key order, identify added, removed or changed values and review paths.",
+    "sections": [
+      {
+        "heading": "Review a configuration update before deployment",
+        "paragraphs": [
+          "Compare a saved test configuration {\"enabled\":false,\"items\":[\"a\",\"b\"]} with the revision {\"items\":[\"a\",\"c\"],\"enabled\":true}. The meaningful changes are the second array item and enabled flag, not the rearranged object keys. Check the review report and separately run application validation; a structural difference does not establish whether the new configuration is correct."
+        ]
+      }
+    ],
+    "seoTitle": "Structural JSON Compare: Added and Changed Values"
+  },
+  "json-formatter": {
+    "metaDescription": "Beautify or compact JSON, choose indentation, inspect a read-only tree and locate syntax errors without changing string or numeric tokens.",
+    "sections": [
+      {
+        "heading": "Review large numeric IDs safely",
+        "paragraphs": [
+          "Try formatting {\"orderId\":9007199254740993,\"postalCode\":\"00420\"} with two spaces. Both the large integer token and the leading zeros inside the quoted postal code must remain intact. Compare the output as text before using it in another program: a downstream parser may round large integers even when the formatter preserves them. Use tree view to inspect paths, rather than assuming it converts JSON to a typed application model."
+        ]
+      }
+    ],
+    "seoTitle": "JSON Formatter & Beautifier with Tree View"
+  },
+  "json-lines-converter": {
+    "metaDescription": "Convert JSON arrays and line-delimited JSON in either direction, load supported local files and download the matching file format.",
+    "sections": [
+      {
+        "heading": "Prepare a small stream of independent records",
+        "paragraphs": [
+          "For a sample with two objects, use array-to-lines conversion to produce one object per line without the surrounding array. Convert back and verify the count and values before using it in a larger processing pipeline. Do not assume a visually wrapped line from an editor is a record boundary; actual newline separation matters for JSON Lines."
+        ]
+      }
+    ],
+    "seoTitle": "JSON to JSONL and NDJSON Converter"
+  },
+  "json-minifier": {
+    "metaDescription": "Remove redundant whitespace from valid JSON, preserve string and numeric tokens, and see the UTF-8 byte reduction before downloading.",
+    "sections": [
+      {
+        "heading": "Minify an API fixture without losing text",
+        "paragraphs": [
+          "Suppose a test fixture contains {\"label\":\"North  Wing\",\"active\":true} formatted over several lines. Minification removes indentation and line breaks around the values but must retain both spaces in North  Wing. Keep the human-readable fixture separately and compare the before/after byte count to determine whether compacting it is worth the loss of readability."
+        ]
+      }
+    ],
+    "seoTitle": "JSON Minifier: Compact JSON & Measure Bytes"
+  },
+  "json-pointer-lookup": {
+    "metaDescription": "Select a value from valid JSON using a plain JSON Pointer, including escaped keys and array indexes, and copy or download the original token.",
+    "sections": [
+      {
+        "heading": "Extract one record from a nested response",
+        "paragraphs": [
+          "For {\"items\":[{\"code\":\"A01\"},{\"code\":\"B02\"}]}, enter /items/1/code to select the second item's code. The result is the original JSON string token, including its enclosing quotes. Copy it as JSON if you need to embed the value in a new document; do not mistake it for a raw unquoted text field."
+        ]
+      }
+    ],
+    "seoTitle": "JSON Pointer Lookup: Extract a Value by Path"
+  },
+  "json-string-escape": {
+    "metaDescription": "Encode plain text as one quoted JSON string or decode a valid JSON string literal back to text, including escapes and Unicode.",
+    "sections": [
+      {
+        "heading": "Preserve a quote inside a JSON field",
+        "paragraphs": [
+          "Take the text She said \"hello\". Encode it to produce a quoted JSON string with escaped inner quotation marks. You can use that literal as a value in an object, then validate the complete document separately. If you are pasting an entire object or array rather than one string value, use the JSON formatter instead."
+        ]
+      }
+    ],
+    "seoTitle": "JSON String Escape & Unescape Tool"
+  },
+  "json-to-csv": {
+    "metaDescription": "Convert a JSON array of objects to delimited data, select columns and header output, then copy or download the file after reviewing it.",
+    "sections": [
+      {
+        "heading": "Export selected fields for a review spreadsheet",
+        "paragraphs": [
+          "Try [{\"item\":\"Chair\",\"qty\":2,\"note\":\"reserved\"}] and select item and qty as output columns when notes are not needed. Check the headings and exported row before opening the file. If the JSON comes from an outside source, import untrusted spreadsheet cells as text rather than permitting formulas to execute. Nested data may need a separate transformation."
+        ]
+      }
+    ],
+    "seoTitle": "JSON to CSV Converter: Select Output Columns"
+  },
+  "json-to-typescript": {
+    "metaDescription": "Generate TypeScript type declarations from a pasted JSON sample or local JSON file and review the inferred shapes before copying.",
+    "sections": [
+      {
+        "heading": "Infer a response shape from representative samples",
+        "paragraphs": [
+          "Try a sample array containing {\"name\":\"A\",\"active\":true} and {\"name\":\"B\",\"active\":false} to see the common properties inferred. Before using the type in your application, consider whether a field might be absent, null, or have a different type in other responses. An inferred declaration documents the sample; it does not validate unknown values at runtime."
+        ]
+      }
+    ],
+    "seoTitle": "JSON to TypeScript Type Generator"
+  },
+  "json-validator": {
+    "metaDescription": "Check pasted JSON or a local JSON file for syntax problems, locate the first error and inspect duplicate object-key warnings.",
+    "sections": [
+      {
+        "heading": "Catch accidental duplicate configuration fields",
+        "paragraphs": [
+          "Consider {\"port\":3000,\"port\":8000}. This is syntactically valid JSON, but its meaning can differ between parsers. The duplicate-key warning is particularly helpful when reviewing copied configuration files. Decide which value is intended, remove the unwanted property and validate again. Then run the configuration through its actual schema or application tests before deployment."
+        ]
+      }
+    ],
+    "seoTitle": "JSON Validator with Line and Column Errors"
+  },
+  "jwt-decoder": {
+    "metaDescription": "Inspect a JWT header and payload as JSON, review supported time claims and expiry status locally without treating decoding as verification.",
+    "sections": [
+      {
+        "heading": "Read expiry information during a test login",
+        "paragraphs": [
+          "Use a synthetic token issued for a test account, not an active production credential. The expiry claim is a timestamp, not a guarantee that a server will still accept the token. Token validity also depends on server-side signature and claim verification, account state and application policy. Use the displayed expiry only as a clue for your own application's login troubleshooting."
+        ]
+      }
+    ],
+    "seoTitle": "JWT Decoder: Read Header, Payload & Expiry"
+  },
+  "keyword-density-checker": {
+    "metaDescription": "Count word or phrase occurrences, compare up to 20 target phrases, apply filters and export frequency or target tables for review.",
+    "sections": [
+      {
+        "heading": "Use frequency to find repetitive wording",
+        "paragraphs": [
+          "Paste your draft and enter two distinct target phrases you expect to discuss. Compare the counts, then look at the actual sentences containing an unusually repeated phrase. Revise awkward wording for clarity rather than trying to reach a predetermined percentage. The tool measures text patterns, not topical authority, reader usefulness or Google ranking probability."
+        ]
+      }
+    ],
+    "seoTitle": "Keyword Frequency & Density Checker for Text"
+  },
+  "length-converter": {
+    "metaDescription": "Convert lengths between metric and customary units, including centimetres, metres, kilometres, inches and feet with selectable conversion units.",
+    "sections": [
+      {
+        "heading": "Keep measurements on the same unit scale",
+        "paragraphs": [
+          "A part 2.54 centimetres wide is exactly 1 inch. If several measured dimensions have been supplied in different units, convert each separately before adding or comparing them. Measurement accuracy still depends on your original ruler or specification."
+        ]
+      }
+    ],
+    "seoTitle": "Length Converter - cm, Inches, Metres & Feet"
+  },
+  "line-counter": {
+    "metaDescription": "Count total, blank and nonblank lines in text or local TXT and Markdown files and inspect line-length statistics in your browser.",
+    "sections": [
+      {
+        "heading": "Check a plain-text import before loading it",
+        "paragraphs": [
+          "If a list should contain ten product IDs, counting nonblank lines can reveal whether copied data lost an entry or includes separators. Headers still count as lines; they are not removed automatically. A quoted CSV field can span multiple physical lines, so use a CSV-specific tool instead when you need records rather than textual line breaks."
+        ]
+      }
+    ],
+    "seoTitle": "Line Counter for Text Files and Pasted Lists"
+  },
+  "line-filter": {
+    "metaDescription": "Filter a pasted list by a literal search term, choose matching or nonmatching lines, then review the count and save the result.",
+    "sections": [
+      {
+        "heading": "Separate a marked subset of items",
+        "paragraphs": [
+          "A packing list may contain the lines Shirt - packed, Socks - pending and Jacket - packed. Enter the literal marker - pending and keep matching lines to isolate the remaining item. If words occur within other words, search for a more specific marker rather than a short letter sequence. This utility filters lines, not individual fields inside a CSV document."
+        ]
+      }
+    ],
+    "seoTitle": "Line Filter: Keep or Remove Lines by Text"
+  },
+  "line-numbering": {
+    "metaDescription": "Number lines with a chosen starting value, increment and separator, control whether blank lines consume a number, and export the result.",
+    "sections": [
+      {
+        "heading": "Create numbered review notes",
+        "paragraphs": [
+          "For a checklist copied out of a document, use a starting value of 10 and an increment of 10 to leave space for inserting additional items later. Choose a separator that remains readable beside the number. If blank lines separate chapters, set their treatment before numbering so the numbering reflects the intended list."
+        ]
+      }
+    ],
+    "seoTitle": "Number Text Lines: Add Custom Line Numbers"
+  },
+  "line-prefix-suffix": {
+    "metaDescription": "Add a custom prefix and suffix to pasted text lines, control whether blank lines are included and copy or download the result.",
+    "sections": [
+      {
+        "heading": "Turn plain labels into a checklist",
+        "paragraphs": [
+          "For a list containing Apples and Pears on separate lines, use the prefix - [ ] followed by a space and leave the suffix empty. The result is a Markdown-style checklist you can paste into a compatible editor. Keep blank lines unchanged if they mark groups of items; review the result before transferring it to the next tool."
+        ]
+      }
+    ],
+    "seoTitle": "Add Prefix or Suffix to Every Line"
+  },
+  "list-comparison": {
+    "metaDescription": "Compare lists line by line as sets, select common items or those only in list A or B and control case matching.",
+    "sections": [
+      {
+        "heading": "Find records missing from a second list",
+        "paragraphs": [
+          "For a synthetic inventory, place Camera, Tripod and Light in list A and Tripod and Bag in list B. Common items should contain Tripod; only A shows what is absent from B. If you need to track quantities, duplicates or item order, use a different comparison method because this operation compares unique membership rather than individual occurrences."
+        ]
+      }
+    ],
+    "seoTitle": "Compare Two Lists: Common and Unique Items"
+  },
+  "loan-prepayment-calculator": {
+    "metaDescription": "Compare a current loan balance under fixed monthly payments with additional or one-off prepayments; review modeled schedule and interest saved.",
+    "sections": [
+      {
+        "heading": "Check whether extra payment reaches principal",
+        "paragraphs": [
+          "The scenario assumes additional payments reduce the loan as modeled. Confirm whether the lender allocates extra money to principal, charges fees, or changes the scheduled payment rather than the term. Those terms can make a real result differ from the fixed-payment comparison."
+        ]
+      }
+    ],
+    "seoTitle": "Loan Prepayment Calculator - Interest & Time Saved"
+  },
+  "lorem-ipsum-generator": {
+    "metaDescription": "Generate placeholder Lorem Ipsum text by word, sentence or paragraph count and copy it into a layout for design testing.",
+    "sections": [
+      {
+        "heading": "Stress-test a two-column layout",
+        "paragraphs": [
+          "Fill a draft card with two short paragraphs, then generate a longer passage and check how the action buttons align with neighboring cards. Test narrow screen widths as well: longer text often reveals clipping or awkward wrapping. Replace every placeholder with the real copy before approving the layout for publication."
+        ]
+      }
+    ],
+    "seoTitle": "Lorem Ipsum Generator: Words, Sentences, Paragraphs"
+  },
+  "lumpsum-calculator": {
+    "metaDescription": "Project hypothetical compound growth from a one-time investment, assumed annual return and investment period, with estimated gain and growth multiple.",
+    "sections": [
+      {
+        "heading": "Hold the time period constant",
+        "paragraphs": [
+          "To see how sensitive the projection is to a return assumption, change only the annual return while keeping initial amount and term fixed. The difference is the effect of your assumption, not a prediction that one investment will outperform another."
+        ]
+      }
+    ],
+    "seoTitle": "Lump Sum Investment Calculator - Projected Value"
+  },
+  "markdown-preview": {
+    "metaDescription": "Write Markdown with a side-by-side preview, formatting tools and text statistics; copy or export the Markdown or generated HTML.",
+    "sections": [
+      {
+        "heading": "Draft a README before committing it",
+        "paragraphs": [
+          "Create a heading, an ordered installation outline and a fenced command example. Inspect the preview to see whether the list and code block are separated as intended. Save Markdown when your repository needs the source; export HTML only when the destination accepts rendered markup. Platform renderers differ, so preview the final document on the destination."
+        ]
+      }
+    ],
+    "seoTitle": "Markdown Editor & Live HTML Preview Online"
+  },
+  "markdown-to-pdf": {
+    "metaDescription": "Turn Markdown or text into a multi-page PDF with selectable supported text. Choose A4 or Letter, font size and optional page numbering.",
+    "sections": [
+      {
+        "heading": "Export a small release note for customers",
+        "paragraphs": [
+          "Use a descriptive heading for the release, a short list of changes and a fenced block for command examples. Preview line wraps and page breaks, then download and select a line of exported text to confirm it is readable. If your note contains unsupported writing systems or emoji, the standard-font export can reject them; use a Unicode-capable PDF workflow rather than silently changing customer-facing text."
+        ]
+      }
+    ],
+    "seoTitle": "Convert Markdown and Plain Text to PDF Locally"
+  },
+  "meta-tag-generator": {
+    "metaDescription": "Create HTML title, description, canonical, robots and social sharing tags for a specific page, then copy them into its document head.",
+    "sections": [
+      {
+        "heading": "Prepare metadata for two distinct service pages",
+        "paragraphs": [
+          "Write a title and summary for each individual page describing only what a visitor can actually do there. Choose the self-referencing canonical URL for each distinct page rather than pointing everything to the homepage. Generate the tags, then inspect the deployed HTML for duplicate title, robots or canonical elements. Search engines may choose other result text."
+        ]
+      }
+    ],
+    "seoTitle": "SEO Meta Tag Generator: Titles, Robots & Social Tags"
+  },
+  "morse-code-translator": {
+    "metaDescription": "Convert supported text into Morse code or decode spaced dots and dashes, then play the generated sound to practice listening.",
+    "sections": [
+      {
+        "heading": "Practice a short phrase in both directions",
+        "paragraphs": [
+          "Encode the word TEST and inspect the separators between individual letters. Try to decode the output without looking at the original, then play the sound and listen for the timing. Use clearly separated symbols for each letter when decoding; the translator cannot reliably infer the intended message from an unspaced stream of dots and dashes."
+        ]
+      }
+    ],
+    "seoTitle": "Morse Code Translator: Text, Dots & Dashes"
+  },
+  "mortgage-calculator": {
+    "metaDescription": "Estimate fixed-rate mortgage principal and interest, plus entered taxes, insurance and other housing costs, with an amortization view.",
+    "sections": [
+      {
+        "heading": "Compare total housing payment, not only interest",
+        "paragraphs": [
+          "When comparing two properties, keep mortgage amount, term and rate distinct from taxes, insurance and any recurring association or other entered expenses. A lower loan payment does not necessarily imply a lower overall monthly housing cost; actual lender terms and variable expenses can change."
+        ]
+      }
+    ],
+    "seoTitle": "Mortgage Calculator - Monthly Payment & Loan Costs"
+  },
+  "mp4-inspector": {
+    "metaDescription": "Inspect supported video container headers, track dimensions, codec, duration, average bitrate and top-level boxes without changing the video.",
+    "sections": [
+      {
+        "heading": "Find why two clips differ in size",
+        "paragraphs": [
+          "Inspect two short exports with the same visual dimensions and duration. Compare the reported codec and overall average bitrate rather than judging by file extension: MP4 can contain different codecs, and a higher overall bitrate generally means more bytes per second. The report does not measure perceptual quality or identify the encoder's exact settings."
+        ]
+      }
+    ],
+    "seoTitle": "MP4, MOV & M4V File Inspector: Codec and Bitrate"
+  },
+  "nps-calculator": {
+    "metaDescription": "Project NPS contributions, hypothetical growth, retirement corpus, lump sum and illustrative annuity income using user-selected assumptions.",
+    "sections": [],
+    "seoTitle": "NPS Calculator - Retirement Corpus & Pension Estimate"
+  },
+  "number-base-converter": {
+    "metaDescription": "Convert whole-number values between binary, octal, decimal and hexadecimal, select the input base and review all representations together.",
+    "sections": [
+      {
+        "heading": "Check a numeric example from a programming lesson",
+        "paragraphs": [
+          "Choose decimal and enter 42. Its representations are binary 101010, octal 52 and hexadecimal 2A. Convert one of those back by selecting its own input base to verify the relationship. This is numeric conversion; encoding the two text characters 4 and 2 as UTF-8 bytes produces a different result."
+        ]
+      }
+    ],
+    "seoTitle": "Binary, Octal, Decimal & Hex Number Converter"
+  },
+  "open-graph-preview": {
+    "metaDescription": "Compose a sample social share card from title, description and optional local preview image, then copy the generated Open Graph tags.",
+    "sections": [
+      {
+        "heading": "Prepare a readable share image",
+        "paragraphs": [
+          "Select a local image to see an illustrative card and check whether important text is legible at a small size. For production, separately supply the intended public image URL; the local file previews on your device and is not uploaded for other people to see. Verify the published page and platform-specific preview rather than assuming the illustration is exact."
+        ]
+      }
+    ],
+    "seoTitle": "Open Graph Preview & Social Meta Tag Generator"
+  },
+  "palette-generator": {
+    "metaDescription": "Make complementary, analogous, triadic, split, tetradic and monochromatic color schemes from a base color. Copy HEX swatches or CSS variables.",
+    "sections": [
+      {
+        "heading": "Make a palette for an existing brand",
+        "paragraphs": [
+          "If a company already has a recognizable brand color, begin with that exact color instead of randomizing the whole scheme. Try monochromatic swatches for a product dashboard with a restrained feel, and compare the complementary set when you need a separate accent color. Select one harmony before copying its HEX list or CSS variables.",
+          "The palette uses hue relationships and variations in lightness; it does not extract colors from an uploaded photo or design a finished theme. Very light, dark or gray base colors can yield swatches that look similar. Adjust the base toward a more useful saturation or lightness, then inspect the real interface rather than judging from the palette alone."
+        ]
+      }
+    ],
+    "seoTitle": "Color Palette Generator — Color Schemes and CSS"
+  },
+  "password-generator": {
+    "metaDescription": "Generate random passwords locally with selected character sets, optional exclusions and compatibility rules, then copy your chosen password.",
+    "sections": [
+      {
+        "heading": "Set a unique password within a site's rules",
+        "paragraphs": [
+          "Choose a length and character sets supported by the website. If it rejects a symbol, configure the exclusion rather than repeatedly editing the generated password by hand. Store the accepted value in a password manager and use a different value for each account. Do not send your generated passwords to other people or place them in shared notes."
+        ]
+      }
+    ],
+    "seoTitle": "Random Password Generator with Custom Length"
+  },
+  "password-strength-checker": {
+    "metaDescription": "Review a sample password pattern with a local strength estimate and weakness suggestions; the result is not a breach check or safety guarantee.",
+    "sections": [
+      {
+        "heading": "Compare example patterns safely",
+        "paragraphs": [
+          "Use made-up strings, not credentials you actually use. Compare a repetitive short pattern with a longer randomly generated pattern and observe what the score notices. This can demonstrate why predictable patterns are discouraged, but a high score alone does not protect against reuse, credential theft or compromised account recovery. Prefer unique generated passwords and multifactor authentication."
+        ]
+      }
+    ],
+    "seoTitle": "Password Strength Checker: Local Heuristic Test"
+  },
+  "pdf-compress": {
+    "metaDescription": "Optimize PDF structure or rasterize pages to reduce scan-heavy files. Compare actual byte counts, readability and retained document features.",
+    "sections": [
+      {
+        "heading": "Keep a digital original and a submission copy",
+        "paragraphs": [
+          "If a portal refuses a large report, duplicate the document and try structural optimization first. If that does not meet the limit and the destination allows a non-searchable copy, consider raster mode. For an invoice or official record that must remain selectable or signed, do not sacrifice those requirements simply to meet a size cap; use the accepted document format or ask the recipient."
+        ]
+      }
+    ],
+    "seoTitle": "Compress PDF Locally: Structure or Raster Mode"
+  },
+  "pdf-merge": {
+    "metaDescription": "Combine two or more PDF files locally, reorder the queue and optionally select page ranges from each. Inspect the merged document before sharing.",
+    "sections": [
+      {
+        "heading": "Assemble only the required pages of an application",
+        "paragraphs": [
+          "Suppose an application form needs pages 1–2 of one document and page 4 of an appendix. Add both files, put the form first, enter 1-2 and 4 in their respective fields, then merge. The expected result contains three pages in that order. Confirm any personal information on those retained pages is intended for the recipient."
+        ]
+      }
+    ],
+    "seoTitle": "Merge PDF Files in Order with Page Selection"
+  },
+  "pdf-metadata-viewer": {
+    "metaDescription": "Read selected PDF metadata fields, page count and dates locally without altering the original. Missing fields do not establish anonymity or authenticity.",
+    "sections": [
+      {
+        "heading": "Check the document properties of a final export",
+        "paragraphs": [
+          "Compare the title and author on two versions of a proposal before sending the latest one. A blank title may be harmless; a stale project title is a signal to edit properties in the originating application, re-export and inspect the new copy. If the producer or date changes between exports, that can reflect the software that generated the file rather than a change in who wrote it."
+        ]
+      }
+    ],
+    "seoTitle": "PDF Metadata Viewer: Author, Dates & Page Count"
+  },
+  "pdf-organizer": {
+    "metaDescription": "Reorder or remove PDF pages, rotate selected pages and add output page numbers. Export a new document locally after reviewing the page list.",
+    "sections": [
+      {
+        "heading": "Move an appendix to the front and renumber output",
+        "paragraphs": [
+          "Imagine a report with the cover on page 1 and an executive summary on page 6. Move original page 6 directly after the cover, remove any unwanted pages, then enable output numbering with the cover left unnumbered if needed. Check that visible page numbers in the export match the final order; old page numbers printed in the artwork may remain."
+        ]
+      }
+    ],
+    "seoTitle": "Organize PDF Pages: Reorder, Delete and Number"
+  },
+  "pdf-page-size-inspector": {
+    "metaDescription": "Inspect PDF page dimensions, crop and media boxes, rotation and UserUnit. Compare reported sizes and download a read-only geometry report.",
+    "sections": [
+      {
+        "heading": "Find a mismatched paper size before printing",
+        "paragraphs": [
+          "For a combined report, compare the displayed millimetres across every page. A4 is nominally 210 × 297 mm and US Letter is 215.9 × 279.4 mm. A page with the sides reversed may be landscape rather than a different paper format. Use the actual crop dimensions to flag unusual pages, then check your print dialog's paper and scaling options."
+        ]
+      }
+    ],
+    "seoTitle": "PDF Page Size Checker: Dimensions & Rotation"
+  },
+  "pdf-rotate": {
+    "metaDescription": "Rotate chosen original PDF pages by 90, 180 or 270 degrees while retaining existing rotations. Export a new local PDF and verify orientation.",
+    "sections": [
+      {
+        "heading": "Correct one landscape chart among portrait pages",
+        "paragraphs": [
+          "If page 7 opens sideways but the other pages are correct, choose the range containing only page 7, apply a quarter-turn and inspect it along with pages 6 and 8. If the turn is wrong, reopen the original file and apply the opposite rotation instead of stacking uncertain changes. A rotated page may still use a different physical paper size."
+        ]
+      }
+    ],
+    "seoTitle": "Rotate PDF Pages: All, Odd, Even or Selected"
+  },
+  "pdf-sign": {
+    "metaDescription": "Place a drawn or typed visual signature on chosen PDF pages, adjust its location and width, optionally add a date, and export locally.",
+    "sections": [
+      {
+        "heading": "Fit a signature into an existing form box",
+        "paragraphs": [
+          "Before adding a signature, note the location and size of the form's intended field. Choose the closest placement offered here, reduce the width if it overlaps lines, and inspect the exported form at normal zoom. If the required box is not in a supported placement location, use a PDF editor with exact positioning. Keep the unsigned original and check the recipient's signature requirements."
+        ]
+      }
+    ],
+    "seoTitle": "Sign PDF Online with Drawn or Typed Signature"
+  },
+  "pdf-split": {
+    "metaDescription": "Extract selected pages into a PDF or separate pages and page groups into a ZIP. Choose individual, equal or custom groups without uploading.",
+    "sections": [
+      {
+        "heading": "Separate a combined batch into individual case files",
+        "paragraphs": [
+          "For a packet where pages 1–2 belong to one case, pages 3–5 to another and pages 6–8 to a third, choose Custom groups and enter 1-2; 3-5; 6-8 to define three groups by original page numbers. Extract and inspect all three files from the ZIP against the original page boundaries. Use simple range extraction if you need just one report instead."
+        ]
+      }
+    ],
+    "seoTitle": "Split PDF into Pages, Ranges or Groups Locally"
+  },
+  "pdf-text-extractor": {
+    "metaDescription": "Extract the existing text layer from selected pages of an unencrypted PDF. Review and copy plain text; scanned image pages require OCR.",
+    "sections": [
+      {
+        "heading": "Check extracted reference numbers before reusing them",
+        "paragraphs": [
+          "For a report with tables of IDs or invoice numbers, extract a small section first and compare the copied values against the page. Preserve leading zeros and signs; visually similar characters such as O and 0 can be confused in the original text layer. Do not use the extracted report as an authoritative structured spreadsheet without validating rows and totals."
+        ]
+      }
+    ],
+    "seoTitle": "Extract Text from PDF Pages Without Uploading"
+  },
+  "pdf-text-watermark": {
+    "metaDescription": "Add centered black text to selected PDF pages, adjusting font size and opacity. Process the unencrypted document locally and inspect the export.",
+    "sections": [
+      {
+        "heading": "Label a draft without touching the final copy",
+        "paragraphs": [
+          "For a three-page proposal that has not been approved, enter DRAFT, select all three pages, start with a small font and lower opacity, then open the exported PDF. Check the darkest and busiest page for readability. Name the export proposal-draft.pdf on your device and keep the approved original separately. This label does not stop people editing or copying the file."
+        ]
+      }
+    ],
+    "seoTitle": "Add a Text Watermark to PDF Pages"
+  },
+  "pdf-to-image": {
+    "metaDescription": "Render selected PDF pages to PNG or JPEG. Adjust resolution, rotation or grayscale, preview one page and export up to 20 pages in a ZIP.",
+    "sections": [
+      {
+        "heading": "Make a readable chart image from a PDF appendix",
+        "paragraphs": [
+          "If a chart sits on a PDF page that you need in a slide deck, render that page and inspect labels at the final slide size. PNG is a useful starting point for text and sharp lines. Crop the chart in the Image Cropper if you only need part of the page. Keep the PDF as the editable or high-quality reference; raster exports cannot contain selectable text."
+        ]
+      }
+    ],
+    "seoTitle": "Convert PDF Pages to PNG or JPG Images Locally"
+  },
+  "percentage-calculator": {
+    "metaDescription": "Find a percentage of a number, one number as a percentage of another, or percentage change between two values with the formula shown.",
+    "sections": [
+      {
+        "heading": "Check a partial allocation",
+        "paragraphs": [
+          "If a total of 800 has already been divided into shares of 35% and 25%, the remaining share is 40%, or 320. Use the percent-of mode for each share and check that all amounts add back to the original total. Rounding separate shares can produce a small discrepancy."
+        ]
+      }
+    ],
+    "seoTitle": "Percentage Calculator - Percent Of, Share & Change"
+  },
+  "percentage-change": {
+    "metaDescription": "Compare a starting value with a new value and see signed percentage change, absolute difference, multiplier and the reverse change where defined.",
+    "sections": [],
+    "seoTitle": "Percentage Change Calculator - Increase & Decrease"
+  },
+  "permutation-combination-calculator": {
+    "metaDescription": "Count ordered selections or unordered groups of distinct items without replacement, with nPr, nCr and related counting results.",
+    "sections": [],
+    "seoTitle": "Permutation & Combination Calculator - nPr and nCr"
+  },
+  "pixels-to-inches-converter": {
+    "metaDescription": "Convert pixels and inches using a chosen pixels-per-inch value, with centimetres and millimetres shown for the calculated physical size.",
+    "sections": [
+      {
+        "heading": "Check the intended print dimensions",
+        "paragraphs": [
+          "An image 1,800 pixels wide at 300 PPI corresponds to 6 inches. At 150 PPI, the same number of pixels corresponds to 12 inches. This calculation doesn't add pixels, alter image metadata or guarantee print quality; use the appropriate resolution for your output."
+        ]
+      }
+    ],
+    "seoTitle": "Pixels to Inches Converter - Enter Your PPI"
+  },
+  "png-to-jpg": {
+    "metaDescription": "Convert PNG to JPEG locally. Select a solid color behind transparency and adjust quality, then inspect the resulting image and file size.",
+    "sections": [
+      {
+        "heading": "Send a transparent design to a print service",
+        "paragraphs": [
+          "If a printer accepts JPG but your PNG artwork has transparent edges, confirm the intended paper or background color and choose it in the converter. Preview at print scale for pale fringes or unexpected solid backgrounds. For a service that accepts transparent files, send the original PNG rather than permanently flattening a design that needs transparency."
+        ]
+      }
+    ],
+    "seoTitle": "PNG to JPG Converter with Background Color"
+  },
+  "pomodoro-timer": {
+    "metaDescription": "Start a 25-minute focus timer with short and long breaks, or set custom durations. Use a live countdown, optional chime and local focus session log.",
+    "sections": [
+      {
+        "heading": "Plan a focused study session around a real deadline",
+        "paragraphs": [
+          "A default four-block study cycle gives 100 focused minutes, plus three five-minute breaks and one 15-minute long break for a total of 130 minutes. If you have less time, shorten the work and break settings to fit your schedule. Write a concrete task such as 'draft the methods section' in the optional task field so that the completed focus log is useful later.",
+          "The timer selects the next phase at completion; press Start to begin it, and pause when an interruption needs your attention. Recent completed focus sessions are stored on the current browser when local storage is available, but this is not a cloud-synced timesheet. Keep the page open: suspended tabs or a sleeping device can delay the optional chime, and browser audio permissions can block it."
+        ]
+      }
+    ],
+    "seoTitle": "Online Pomodoro Timer — Focus and Study Breaks"
+  },
+  "power-converter": {
+    "metaDescription": "Convert power ratings between watts, kilowatts and supported types of horsepower. Select the original rating's unit and desired unit.",
+    "sections": [],
+    "seoTitle": "Power Converter - Watts, kW & Horsepower"
+  },
+  "ppf-calculator": {
+    "metaDescription": "Project Public Provident Fund balances from yearly deposits, opening balance, timing and an assumed annual interest rate over full financial years.",
+    "sections": [],
+    "seoTitle": "PPF Calculator - Deposit and Balance Projection"
+  },
+  "pressure-converter": {
+    "metaDescription": "Convert pressure between bar, psi, pascal, kilopascal and other supported units. Use the same measurement reference when comparing readings.",
+    "sections": [],
+    "seoTitle": "Pressure Converter - Bar, PSI, Pascal & kPa"
+  },
+  "prime-factorization-calculator": {
+    "metaDescription": "Analyze a positive whole number for prime factors and related factorization results, with support for integers up to one billion.",
+    "sections": [],
+    "seoTitle": "Prime Factorization Calculator - Factors of Integers"
+  },
+  "profit-margin-calculator": {
+    "metaDescription": "Calculate profit or loss from cost and selling price, with profit margin and markup where defined. Compare figures using a consistent currency.",
+    "sections": [
+      {
+        "heading": "Separate revenue from money collected for others",
+        "paragraphs": [
+          "When comparing sales, use a revenue and cost basis that includes or excludes taxes consistently. A merchant collecting tax for remittance may not count that collection as revenue. The tool's result is arithmetic on entered amounts, not a financial reporting determination."
+        ]
+      }
+    ],
+    "seoTitle": "Profit Margin Calculator - Margin, Markup & Profit"
+  },
+  "python-playground": {
+    "metaDescription": "Run trusted Python scripts in a genuine browser-based runtime, use console input, inspect stdout or stderr and download your code.",
+    "sections": [
+      {
+        "heading": "Practice a small data calculation",
+        "paragraphs": [
+          "Enter print(sum([12, 8, 5])) and run it to see 25 in the output. Change one number and compare the result, then save the script if you need it later. Use synthetic data and small examples while learning. The browser runtime may need to load on its first use and is not a replacement for a production Python environment."
+        ]
+      }
+    ],
+    "seoTitle": "Online Python 3 Playground: Run Code in Browser"
+  },
+  "qr-code-generator": {
+    "metaDescription": "Create QR codes for text, URLs or Wi-Fi details, adjust colors and error correction, then download PNG or SVG after a test scan.",
+    "sections": [
+      {
+        "heading": "Create a scannable event poster link",
+        "paragraphs": [
+          "Use the final public event address, choose high-contrast colors and download SVG for printing where appropriate. Test the code on a phone at the intended printed size, including enough margin around it. If the event address changes later, the printed static QR code will still encode the old text. Avoid encoding credentials in a public poster."
+        ]
+      }
+    ],
+    "seoTitle": "QR Code Generator for Links, Text & Wi-Fi"
+  },
+  "qr-code-scanner": {
+    "metaDescription": "Decode a QR code from an uploaded screenshot, photo or camera when supported; inspect and copy the payload before choosing an action.",
+    "sections": [
+      {
+        "heading": "Review a printed link before opening it",
+        "paragraphs": [
+          "For a QR code on your own poster, take a clear picture and decode it. Compare the displayed URL with the address you intended to publish, including its domain. The scanner does not automatically make a destination trustworthy; inspect the entire payload before choosing an action. If the code contains Wi-Fi credentials or personal information, avoid sharing the decoded text."
+        ]
+      }
+    ],
+    "seoTitle": "QR Code Scanner Online: Photo, Image or Camera"
+  },
+  "quadratic-equation-solver": {
+    "metaDescription": "Solve quadratic equations in the form ax²+bx+c=0 from decimal coefficients, including real and complex roots and discriminant.",
+    "sections": [
+      {
+        "heading": "Verify a root by substitution",
+        "paragraphs": [
+          "For x²−5x+6=0, substituting x=2 gives 4−10+6=0 and x=3 also gives zero. If a displayed root is rounded, substitution may produce a small residual rather than exactly zero; use sufficient precision when checking."
+        ]
+      }
+    ],
+    "seoTitle": "Quadratic Equation Solver - Roots & Discriminant"
+  },
+  "random-number-generator": {
+    "metaDescription": "Draw 1 to 1,000 whole numbers between an inclusive minimum and maximum. Allow or exclude duplicates and keep, sort ascending, or sort descending.",
+    "sections": [
+      {
+        "heading": "Choose distinct row numbers or generate repeated samples",
+        "paragraphs": [
+          "To select five worksheet rows from 1 through 30, set Minimum to 1, Maximum to 30, How many to 5, and enable No repeats. Leave Keep draw order enabled if the selection order matters; choose Sort ascending to check the selected rows more easily. Sorting changes the presentation of a draw, not the sampling probabilities; changing the settings requires generating again.",
+          "If a simulation needs repeated draws, disable No repeats: the same whole number can then occur more than once. Both endpoints are included. A range from 17 to 19 contains exactly three possible integers, so a request for four unique numbers cannot succeed. This is a sampling utility for ordinary tasks, not a certified lottery system or an account-security code generator."
+        ]
+      }
+    ],
+    "seoTitle": "Random Number Generator — Draw Unique Integers"
+  },
+  "random-string-generator": {
+    "metaDescription": "Generate one or more random strings with configurable length and preset or custom characters using browser cryptographic randomness.",
+    "sections": [
+      {
+        "heading": "Create distinct synthetic fixture identifiers",
+        "paragraphs": [
+          "When building a sample data table, choose a character set accepted by the app's identifier field and a length that fits its display. Generate a batch, then verify uniqueness in your fixture rather than assuming collisions are impossible. For a system security token, follow that system's own documented entropy and encoding requirements."
+        ]
+      }
+    ],
+    "seoTitle": "Random String Generator: Custom Alphabet and Length"
+  },
+  "ratio-calculator": {
+    "metaDescription": "Simplify a positive ratio a:b, view its decimal factor and solve a proportion a:b=c:x by entering an optional third value.",
+    "sections": [
+      {
+        "heading": "Scale a mixture proportionally",
+        "paragraphs": [
+          "A mixture of 3 parts concentrate to 7 parts water scales to 9 parts concentrate and 21 parts water. Enter the two original numbers and 9 as the third term to solve for the water quantity. Both ingredients should use comparable units."
+        ]
+      }
+    ],
+    "seoTitle": "Ratio Calculator - Simplify and Solve Proportions"
+  },
+  "rd-calculator": {
+    "metaDescription": "Project a recurring deposit from monthly amount, assumed annual rate and tenure. See deposit total, estimated interest, maturity and number of months.",
+    "sections": [
+      {
+        "heading": "Check the payment schedule first",
+        "paragraphs": [
+          "A recurring deposit normally requires repeated payments. For 2,000 each month over 12 months, the amount deposited is 24,000 before interest. Check your bank's actual compounding, installment timing and missed-payment terms before comparing its quoted amount to the projection."
+        ]
+      }
+    ],
+    "seoTitle": "RD Calculator - Recurring Deposit Maturity"
+  },
+  "regex-tester": {
+    "metaDescription": "Test a JavaScript regular expression with selectable flags, highlight matches and inspect capture groups in a sample text.",
+    "sections": [
+      {
+        "heading": "Test a pattern against matching and nonmatching cases",
+        "paragraphs": [
+          "Enter a pattern such as ^[A-Z]{2}-[0-9]{3}$ and try the synthetic reference AB-123. Next test A-123 and AB-1234, which should not match. Add the multiline flag only if your requirement is to match separate lines within a longer string. Small positive and negative fixtures are more useful than a single successful match; other regex engines may implement different syntax."
+        ]
+      }
+    ],
+    "seoTitle": "JavaScript Regex Tester with Match and Group Results"
+  },
+  "remove-duplicate-lines": {
+    "metaDescription": "Deduplicate pasted or local text lines, choose comparison options and first or last occurrence, and save the revised list.",
+    "sections": [
+      {
+        "heading": "Clean copied contact labels",
+        "paragraphs": [
+          "A copied list may contain Entry A twice, with other entries in between. Choose first occurrence to preserve the first position of each matching value and decide whether spacing or case should distinguish them. Review the count before saving. If two records have the same label but different unseen details, deduplication by label can discard a legitimate record."
+        ]
+      }
+    ],
+    "seoTitle": "Remove Duplicate Lines from Text or Lists"
+  },
+  "reverse-percentage-calculator": {
+    "metaDescription": "Recover an original value from its final amount after a known percentage increase or decrease. Choose the direction and see the underlying calculation.",
+    "sections": [],
+    "seoTitle": "Reverse Percentage Calculator - Find Original Value"
+  },
+  "right-triangle-calculator": {
+    "metaDescription": "Find missing sides, angles and area of a right triangle using two known side lengths. Choose two legs or a leg and hypotenuse.",
+    "sections": [
+      {
+        "heading": "Use the longest side correctly",
+        "paragraphs": [
+          "In a 6-8-10 triangle, 10 is the hypotenuse, which lies opposite the right angle. If you select the leg-plus-hypotenuse mode, enter 10 in the hypotenuse field. The side labels describe a mathematical right triangle, not a general three-sided shape."
+        ]
+      }
+    ],
+    "seoTitle": "Right Triangle Calculator - Sides, Angles & Area"
+  },
+  "robots-txt-generator": {
+    "metaDescription": "Build robots.txt user-agent rules, add sitemap URLs and test example URL paths against the generated file before downloading.",
+    "sections": [
+      {
+        "heading": "Check rules before a website release",
+        "paragraphs": [
+          "Create a small fixture list with one public article, one style asset and an administrative path. Test with the relevant crawler rule set to spot a broad exclusion affecting public resources. Use robots.txt to manage crawling, not access: protect private files with authentication. After publishing, fetch the real root robots.txt to confirm the intended rules are present."
+        ]
+      }
+    ],
+    "seoTitle": "Robots.txt Generator & URL Rule Tester"
+  },
+  "roman-numeral-converter": {
+    "metaDescription": "Convert integers and Roman numerals in both directions, including supported batch, range and calendar-date component options.",
+    "sections": [],
+    "seoTitle": "Roman Numeral Converter - Numbers, Dates & Batch"
+  },
+  "salary-calculator": {
+    "metaDescription": "Convert a gross pay rate between hourly, daily, weekly, biweekly, monthly and annual periods using the specified hours and work schedule.",
+    "sections": [],
+    "seoTitle": "Salary Calculator - Convert Hourly, Monthly & Annual"
+  },
+  "savings-goal-calculator": {
+    "metaDescription": "Estimate the monthly amount needed to reach a savings target, given starting savings, expected return and time horizon, with projected balance.",
+    "sections": [],
+    "seoTitle": "Savings Goal Calculator - Monthly Amount Needed"
+  },
+  "scientific-calculator": {
+    "metaDescription": "Evaluate mathematical expressions with powers, roots, factorials, logarithms, trigonometry and common constants in degree or radian mode.",
+    "sections": [
+      {
+        "heading": "Keep angle units visible in your notes",
+        "paragraphs": [
+          "sin(30) in degree mode returns 0.5. In radian mode, using sin(pi/6) gives the same value. When transcribing a result into homework, write its unit convention and parentheses, especially in nested expressions."
+        ]
+      }
+    ],
+    "seoTitle": "Scientific Calculator Online - DEG & RAD Mode"
+  },
+  "simple-interest-calculator": {
+    "metaDescription": "Calculate non-compounding interest and the final amount using principal, annual rate and time, with interest per year shown where defined.",
+    "sections": [
+      {
+        "heading": "Compare the same time period",
+        "paragraphs": [
+          "For 1,000 at 6% simple annual interest for six months, the interest is 30. Enter the correct time unit or equivalent half-year, not six years. Actual borrowing contracts may use a different day-count convention or include fees."
+        ]
+      }
+    ],
+    "seoTitle": "Simple Interest Calculator - Principal, Rate & Time"
+  },
+  "sip-calculator": {
+    "metaDescription": "Model a regular monthly investment with an assumed annual return and duration, and compare contributed amount with projected growth and value.",
+    "sections": [],
+    "seoTitle": "SIP Calculator - Monthly Investment Projection"
+  },
+  "sitemap-generator": {
+    "metaDescription": "Create sitemap.xml from a list of absolute URLs with optional modification dates, check rejected entries and download the generated XML.",
+    "sections": [
+      {
+        "heading": "Build a sitemap for public article pages",
+        "paragraphs": [
+          "Collect the canonical, public URLs for a small article collection. Exclude temporary previews and redirected paths, and check each final address in a browser. Supply per-page modification dates only when known; leave them unspecified if uncertain. Generate the XML and review that each URL appears once. A sitemap assists discovery, not indexing or ranking guarantees."
+        ]
+      }
+    ],
+    "seoTitle": "XML Sitemap Generator for Website URLs"
+  },
+  "slow-motion-calculator": {
+    "metaDescription": "Calculate clip duration, frame count and playback speed when conforming footage from a capture frame rate to a new playback frame rate.",
+    "sections": [
+      {
+        "heading": "Plan shots for a fixed-length montage",
+        "paragraphs": [
+          "You need an eight-second slow-motion shot on a 30 fps timeline using footage recorded at 120 fps. Record about two seconds of the action to get roughly 240 frames, and check that the calculator predicts eight seconds. Leave extra footage for edit handles. Merely placing a 120 fps clip on a 30 fps timeline may not slow it down; conform or interpret the footage in your editor."
+        ]
+      }
+    ],
+    "seoTitle": "Slow Motion Calculator: Capture & Playback FPS"
+  },
+  "slug-generator": {
+    "metaDescription": "Generate URL-friendly slugs from one or many titles, choose the separator and duplicate handling, then review and export the results.",
+    "sections": [
+      {
+        "heading": "Plan paths for several website articles",
+        "paragraphs": [
+          "Try a list such as Spring Workshop, Spring Workshop and Autumn Workshop. Enable duplicate handling if each title needs its own proposed path, then review the output for meaning. Keep an inventory of existing live URLs before publishing. A slug generator cannot know whether a proposed path is already used elsewhere on your website."
+        ]
+      }
+    ],
+    "seoTitle": "URL Slug Generator: Convert Titles to Slugs"
+  },
+  "speed-converter": {
+    "metaDescription": "Convert a speed reading between kilometres per hour, miles per hour and other supported speed units without changing the actual travelled distance.",
+    "sections": [
+      {
+        "heading": "Check the unit before estimating travel time",
+        "paragraphs": [
+          "A vehicle travelling at 72 km/h is moving at 20 m/s. Neither figure changes its actual motion. To estimate distance or time, keep the speed unit consistent with the distance and time units used in your separate calculation."
+        ]
+      }
+    ],
+    "seoTitle": "Speed Converter - km/h, mph and Metres per Second"
+  },
+  "spin-wheel": {
+    "metaDescription": "Enter up to 100 names or options, shuffle or sort the list, and spin for a random choice. View recent winners and remove one entry between draws.",
+    "sections": [
+      {
+        "heading": "Use a random wheel to choose the next class activity",
+        "paragraphs": [
+          "Replace the example names with one activity per line: vocabulary quiz, a reading exercise, or a group demonstration, for example. Empty lines are ignored, and leading and trailing whitespace is removed. Each remaining line has one chance; review the list before pressing Spin the wheel.",
+          "Long labels are shortened on the wheel itself, but the result shows the complete selected entry. If you are selecting groups in sequence, remove a selected winner to avoid drawing that line again. With two choices left, the removal button is disabled; record the final unselected entry manually after the last draw. The history holds the latest 20 selections in the current tab, newest first, so write down a longer sequence separately."
+        ]
+      }
+    ],
+    "seoTitle": "Spin the Wheel — Random Name and Choice Picker"
+  },
+  "sql-formatter": {
+    "metaDescription": "Format or compact SQL text, choose keyword casing and indentation and download the revised query after inspecting the result.",
+    "sections": [
+      {
+        "heading": "Make a reporting query easier to read",
+        "paragraphs": [
+          "Start from a synthetic query such as select name, count(*) from orders group by name. Format with the casing used by your team and inspect how its clauses are separated. Save the result for code review; the utility does not connect to a database, check whether tables exist or prove that the query will execute as intended."
+        ]
+      }
+    ],
+    "seoTitle": "SQL Formatter & Minifier: Format Database Queries"
+  },
+  "subtitle-converter": {
+    "metaDescription": "Convert plain-text SRT and WebVTT subtitles or shift every cue by a fixed number of seconds. Preview and download the caption file locally.",
+    "sections": [
+      {
+        "heading": "Prepare captions for a browser video player",
+        "paragraphs": [
+          "If your video player expects .vtt but an editor exported .srt, first convert at a zero-second offset. This keeps the cue timing unchanged while changing the format. Check a cue near the beginning and end in the player before publishing. Use an actual subtitle editor for line styling, positioning or timings that need individual adjustments."
+        ]
+      }
+    ],
+    "seoTitle": "SRT to VTT Converter & Subtitle Time Shift"
+  },
+  "svg-optimizer": {
+    "metaDescription": "Remove selected SVG metadata or empty wrappers and round coordinates. Compare sandboxed preview and byte savings, then copy SVG or CSS data URI.",
+    "sections": [
+      {
+        "heading": "Optimize a small icon intended for a button",
+        "paragraphs": [
+          "For a 24 px UI icon, save your original SVG and try metadata cleanup first. Compare the exported icon at its actual button size, especially narrow strokes and curved corners after coordinate rounding. Test any referenced gradients, masks or IDs in the destination site; a matching preview here is not proof that all external references or behaviors survived."
+        ]
+      }
+    ],
+    "seoTitle": "SVG Optimizer: Clean Markup and Reduce Bytes"
+  },
+  "swp-calculator": {
+    "metaDescription": "Model regular withdrawals from a starting corpus under an assumed annual return and duration, with total withdrawn and projected remaining balance.",
+    "sections": [],
+    "seoTitle": "SWP Calculator - Monthly Withdrawal Projection"
+  },
+  "temperature-converter": {
+    "metaDescription": "Convert temperature readings between Celsius, Fahrenheit and Kelvin using the correct scale formulas for supported units.",
+    "sections": [
+      {
+        "heading": "Distinguish a temperature from a temperature change",
+        "paragraphs": [
+          "A reading of 20°C corresponds to 68°F. A change of 20 Celsius degrees, however, is a change of 36 Fahrenheit degrees; the offset belongs to absolute scale readings, not differences. Convert the two readings separately when checking a change."
+        ]
+      }
+    ],
+    "seoTitle": "Temperature Converter - Celsius, Fahrenheit & Kelvin"
+  },
+  "text-cleaner": {
+    "metaDescription": "Clean pasted text with the selected whitespace or blank-line operation and copy or download the revised content for your next task.",
+    "sections": [
+      {
+        "heading": "Tidy copied survey responses",
+        "paragraphs": [
+          "When copied notes contain empty lines between entries, clean the blank lines first rather than flattening all the text. Review the output against the original, especially where empty lines separate sections or indentation conveys meaning. Apply one operation at a time; it is easier to see exactly what changed and avoid discarding a useful separator."
+        ]
+      }
+    ],
+    "seoTitle": "Text Cleaner: Remove Whitespace and Blank Lines"
+  },
+  "text-diff": {
+    "metaDescription": "Compare original and revised pasted text or local UTF-8 files, control comparison options and review line-by-line differences or export a report.",
+    "sections": [
+      {
+        "heading": "Check edits to a short specification",
+        "paragraphs": [
+          "Paste the earlier specification on the left and the revision on the right. Review removed and added lines before changing comparison settings: ignoring spaces can hide a meaningful indentation change in code. Use the exported report to support a review, not as an automatic patch. For object fields in machine-generated JSON, use structural JSON comparison instead."
+        ]
+      }
+    ],
+    "seoTitle": "Text Diff Online: Compare Two Text Files"
+  },
+  "text-find-replace": {
+    "metaDescription": "Replace literal text across pasted content, review the number of matches and copy or download the edited result, including multiline text.",
+    "sections": [
+      {
+        "heading": "Change a standard heading in several notes",
+        "paragraphs": [
+          "Paste a copy of the notes and search for the full heading rather than a short term likely to appear elsewhere. Enter the new heading, replace and review the match count. Search the result again for unexpected leftovers, including alternative capitalization or spelling. This works on literal text, not a structured document's styles or fields."
+        ]
+      }
+    ],
+    "seoTitle": "Find and Replace Text Online: Literal Search"
+  },
+  "text-hex-converter": {
+    "metaDescription": "Encode text into UTF-8 hexadecimal bytes or decode hexadecimal byte pairs to readable text, then copy or download the result.",
+    "sections": [
+      {
+        "heading": "Read the bytes behind a currency symbol",
+        "paragraphs": [
+          "Encoding the character € gives the three UTF-8 bytes e2 82 ac, even though it is displayed as one symbol. Decode the same bytes to confirm the round trip. This distinction matters when checking bytes in a text fixture. Use the number-base converter if your input is a single numeric value rather than a sequence of UTF-8 bytes."
+        ]
+      }
+    ],
+    "seoTitle": "Text to Hex & Hex to Text Converter"
+  },
+  "text-sorter": {
+    "metaDescription": "Sort pasted or local text lists with selectable separators, ordering and comparison options, then copy or download the sorted result.",
+    "sections": [
+      {
+        "heading": "Sort numbered labels in human order",
+        "paragraphs": [
+          "A list with Item 2 and Item 10 can appear in an unexpected order when compared character by character. Use the natural sorting mode when the numeric portion should determine order, then inspect item 1, item 2 and item 10 in the result. If original order represents chronology, save a separate sorted copy rather than overwriting it."
+        ]
+      }
+    ],
+    "seoTitle": "Sort Text Online: Alphabetical, Natural & Lists"
+  },
+  "time-converter": {
+    "metaDescription": "Convert durations between units such as seconds, minutes, hours and days by selecting the original unit and destination unit.",
+    "sections": [
+      {
+        "heading": "Convert a decimal hour into minutes",
+        "paragraphs": [
+          "For a duration of 1.25 hours choose hours as the input unit and minutes as the output: the result is 75 minutes. That does not represent a clock reading of 1:25; the decimal fraction encodes part of an hour."
+        ]
+      }
+    ],
+    "seoTitle": "Time Unit Converter - Seconds, Minutes, Hours & Days"
+  },
+  "time-duration-calculator": {
+    "metaDescription": "Combine hours, minutes and seconds across multiple duration rows using addition or subtraction, and see total seconds and decimal hours.",
+    "sections": [
+      {
+        "heading": "Separate durations from timestamps",
+        "paragraphs": [
+          "Subtracting 25 minutes of editing from a 2-hour recording leaves a duration of 1 hour 35 minutes. This is arithmetic on lengths of time; it does not determine a clock's time zone, calendar date or daylight-saving change."
+        ]
+      }
+    ],
+    "seoTitle": "Time Duration Calculator - Add & Subtract Times"
+  },
+  "time-zone-converter": {
+    "metaDescription": "Convert a local date and time between supported time zones, showing both local times, UTC offsets and UTC with clock-transition checks.",
+    "sections": [
+      {
+        "heading": "Check both date and time before sending an invitation",
+        "paragraphs": [
+          "Converting late-evening time may produce a local time on the next calendar date elsewhere. Confirm the full source date, not just the hours, and use the target date displayed. Ambiguous clock-transition times require an unambiguous source value; conversion depends on your browser's zone data."
+        ]
+      }
+    ],
+    "seoTitle": "Time Zone Converter - Local Times Across Cities"
+  },
+  "timestamp-converter": {
+    "metaDescription": "Convert Unix seconds or milliseconds to readable UTC, local time and ISO 8601; convert an explicit date-time back to epoch values.",
+    "sections": [
+      {
+        "heading": "Compare events from different log sources",
+        "paragraphs": [
+          "One log may display a UTC date and another an integer epoch. Convert both into the same unit before comparing them. For an event one and a half seconds after the Unix epoch, choose milliseconds and enter 1500. The UTC representation preserves the fractional second; the whole-second output is 1. Keep that distinction in mind when matching two closely timed events."
+        ]
+      }
+    ],
+    "seoTitle": "Unix Timestamp Converter: Epoch to UTC & Local Date"
+  },
+  "tip-calculator": {
+    "metaDescription": "Choose a tip rate, divide the bill among diners and calculate tip, total payment and per-person amounts, with optional rounding controls.",
+    "sections": [
+      {
+        "heading": "Reconcile a rounded bill split",
+        "paragraphs": [
+          "When everyone pays the same rounded amount, multiply that displayed amount by the number of diners and compare it with the desired bill total. A difference of a few smallest currency units can arise from rounding; settle the remainder separately."
+        ]
+      }
+    ],
+    "seoTitle": "Tip Calculator - Split Bill and Tip Per Person"
+  },
+  "tone-generator": {
+    "metaDescription": "Generate sine, square, triangle or sawtooth test tones. Set frequency, duration and volume, preview at a safe level and export a PCM WAV file.",
+    "sections": [
+      {
+        "heading": "Make a quiet reference signal for an audio workflow",
+        "paragraphs": [
+          "To check basic audio routing, choose a 440 Hz sine wave, a short duration and low volume. Lower your system volume before previewing. Save a WAV only if you need a repeatable signal in another application, and stop playback if uncomfortable. This is a signal source, not calibrated hearing equipment or a health test."
+        ]
+      }
+    ],
+    "seoTitle": "Online Tone Generator: Frequency to WAV"
+  },
+  "typing-speed-test": {
+    "metaDescription": "Measure typing speed with 30-second, one-minute or two-minute practice. See net and gross WPM, accuracy, progress and feedback on typed characters.",
+    "sections": [
+      {
+        "heading": "Run a repeatable one-minute typing practice",
+        "paragraphs": [
+          "For a week of personal practice, use the one-minute setting on the same keyboard each day. Record net WPM and accuracy after each attempt; choose a two-minute test when you want to see whether you can maintain your pace for longer. The timer starts when you type, so reading the passage first does not reduce the countdown.",
+          "Scoring compares your current characters with the target at the same positions. A missing space can therefore shift the rest of the text out of alignment until you correct it. Watch the feedback as you type rather than simply trying to complete more characters. This is useful for personal practice, not an independently verified typing certificate or employment assessment."
+        ]
+      }
+    ],
+    "seoTitle": "Online Typing Speed Test — 30s, 1min or 2min WPM"
+  },
+  "uncompressed-image-size-calculator": {
+    "metaDescription": "Calculate packed pixel data from width, height, channel count and bits per channel. Compare bytes, MB and MiB for RGB, RGBA and grayscale images.",
+    "sections": [
+      {
+        "heading": "Compare RGB and RGBA storage for a 4K image",
+        "paragraphs": [
+          "Set the width to 3840 pixels, height to 2160, and bits per channel to 8. With three RGB channels the estimate is 24,883,200 bytes (about 23.73 MiB). Choosing RGBA instead gives 33,177,600 bytes (about 31.64 MiB), because every pixel stores one additional alpha byte. Comparing these scenarios helps you budget theoretical storage while deciding whether transparency is necessary.",
+          "The estimate describes the tightly packed data and rounds partial bytes upward. It is not a promise about browser memory use or the size of a compressed texture. Some applications store RGB pixels internally with padding or expand the data. If you need to meet a particular image upload limit, export the real image and use the image compressor instead."
+        ]
+      }
+    ],
+    "seoTitle": "Uncompressed Image Size Calculator — Pixels to Bytes"
+  },
+  "url-encoder": {
+    "metaDescription": "Percent-encode query values or full URI strings, decode escaped text, handle plus-as-space when appropriate and convert multiple lines.",
+    "sections": [
+      {
+        "heading": "Encode a search parameter, not the whole address",
+        "paragraphs": [
+          "A search value such as tea & cake contains an ampersand that would otherwise separate query parameters. In Component mode it becomes tea%20%26%20cake; append that after the q= part of the destination URL. Do not encode an already encoded value a second time: %20 can become %2520 and then decode to the wrong text."
+        ]
+      }
+    ],
+    "seoTitle": "URL Encoder & Decoder: Components or Full URLs"
+  },
+  "url-extractor": {
+    "metaDescription": "Find HTTP and HTTPS URLs inside pasted text, keep all matches or remove exact duplicates, and copy or download the extracted links.",
+    "sections": [
+      {
+        "heading": "Make a citation list from a draft",
+        "paragraphs": [
+          "Paste a draft containing source URLs and choose the duplicate policy that suits your bibliography. Keep all matches if repeated references matter, or remove exact duplicates to build a simple checklist of URLs. Inspect punctuation and destinations before publishing. Extraction does not visit webpages or establish that the linked content is accurate."
+        ]
+      }
+    ],
+    "seoTitle": "Extract URLs from Text: HTTP and HTTPS Links"
+  },
+  "url-parser": {
+    "metaDescription": "Break a full URL into protocol, hostname, path and other components; inspect decoded query parameters and copy each value separately.",
+    "sections": [
+      {
+        "heading": "Diagnose a malformed tracking link",
+        "paragraphs": [
+          "For example, inspect https://example.com/news?topic=music%20theory&ref=mail#summary and locate the path /news, the decoded topic and the fragment summary. Check that a copied URL has the expected hostname before sharing it. Parsing shows the URL structure; it neither confirms that the server exists nor that the destination is safe."
+        ]
+      }
+    ],
+    "seoTitle": "URL Parser: Inspect Query, Path & URL Components"
+  },
+  "uuid-decoder": {
+    "metaDescription": "Inspect a hyphenated or dash-free UUID, see its version and variant, recognize special values and read the embedded v7 timestamp in UTC.",
+    "sections": [
+      {
+        "heading": "Identify a legacy identifier before migrating it",
+        "paragraphs": [
+          "Paste the sample value 123e4567-e89b-42d3-a456-426614174000 to inspect version 4 and its variant. Repeat with the dash-free form to check that normalization yields the same value. This helps identify the format a data migration must preserve, but cannot confirm where a UUID came from or whether it is safe to expose."
+        ]
+      }
+    ],
+    "seoTitle": "UUID Decoder: Inspect Version, Variant & v7 Time"
+  },
+  "uuid-generator": {
+    "metaDescription": "Generate up to 500 UUID v4 or v7 values, choose uppercase or dash-free display and copy individual identifiers or the whole batch.",
+    "sections": [
+      {
+        "heading": "Choose an ID for a sample dataset",
+        "paragraphs": [
+          "When building synthetic records for a user interface test, choose v4 if you do not want the identifier to embed generation time. Use v7 when sorting by creation time across different milliseconds is convenient, with the clock and ordering caveats above. Keep the UUID version and display convention consistent across your fixture and parser; do not use any UUID as an access permission."
+        ]
+      }
+    ],
+    "seoTitle": "UUID Generator Online: Bulk UUID v4 and v7"
+  },
+  "video-bitrate-calculator": {
+    "metaDescription": "Estimate video file size from duration and video/audio bitrate, or calculate the video bitrate budget for a target file size before encoding.",
+    "sections": [
+      {
+        "heading": "Allow for a strict attachment limit",
+        "paragraphs": [
+          "For a 200 MB attachment allowance, budget 190 MB for the media as an illustrative cushion. A 120-second video with 192 kbps audio leaves about 12.475 Mbps video bitrate on that budget. The remaining 10 MB is not guaranteed to cover overhead. Enter your actual limit and duration, encode elsewhere, and inspect the exported bytes before sending."
+        ]
+      }
+    ],
+    "seoTitle": "Video Bitrate Calculator for Size and Duration"
+  },
+  "voice-recorder": {
+    "metaDescription": "Record microphone audio locally for up to five active minutes, pause and resume, listen back and download WAV or the supported native format.",
+    "sections": [
+      {
+        "heading": "Record a short voiceover in repeatable takes",
+        "paragraphs": [
+          "Record a brief test sentence at your normal speaking volume, stop and listen for fan noise, echo or distortion before making the full take. Pause between sections if needed, but review the joins after recording because abrupt changes may sound distracting. Download and verify the file before closing the tab; select a native fallback format if WAV conversion is unavailable."
+        ]
+      }
+    ],
+    "seoTitle": "Online Voice Recorder with Pause, Preview and WAV"
+  },
+  "volume-converter": {
+    "metaDescription": "Convert liquid and cubic volume units including litres, millilitres and US or Imperial gallons. Choose the precise source unit.",
+    "sections": [
+      {
+        "heading": "Read the gallon label carefully",
+        "paragraphs": [
+          "A US gallon and an Imperial gallon describe different quantities, approximately 3.785 litres and 4.546 litres respectively. For a container or recipe, use the country-specific unit stated by the source rather than assuming the word gallon is unambiguous."
+        ]
+      }
+    ],
+    "seoTitle": "Volume Converter - Litres, Gallons & Millilitres"
+  },
+  "webp-to-png": {
+    "metaDescription": "Convert WebP files to still PNG locally and compare original and output size. Transparency can be retained; animation and metadata may change.",
+    "sections": [
+      {
+        "heading": "Use a WebP icon in an older design application",
+        "paragraphs": [
+          "If an app cannot open a saved WebP illustration, create a PNG and import it at the original pixel dimensions. Check that transparent areas and edge colors look as expected. If the WebP is animated, this converter outputs only a still image; use an animation-capable editor if the motion matters."
+        ]
+      }
+    ],
+    "seoTitle": "WebP to PNG Converter for Compatibility"
+  },
+  "weight-converter": {
+    "metaDescription": "Convert mass between supported metric and customary units, including kilograms and pounds. Choose source and destination units for the result.",
+    "sections": [
+      {
+        "heading": "Check tare weight before converting",
+        "paragraphs": [
+          "If the total package mass includes its packaging, subtract the package's tare on the same unit scale before converting the contents. Unit conversion changes the reported number, not the scale's precision or whether the measurement is net or gross."
+        ]
+      }
+    ],
+    "seoTitle": "Weight Converter - Kilograms, Grams & Pounds"
+  },
+  "weighted-average-calculator": {
+    "metaDescription": "Calculate a weighted mean from pairs of values and non-negative weights, with total weight and weighted sum shown for checking.",
+    "sections": [],
+    "seoTitle": "Weighted Average Calculator - Values and Weights"
+  },
+  "word-counter": {
+    "metaDescription": "Count words in pasted text or a local TXT or Markdown file, track a word goal and estimate reading and speaking time at chosen paces.",
+    "sections": [
+      {
+        "heading": "Estimate a script before recording it",
+        "paragraphs": [
+          "A 600-word script at 150 words per minute takes about four minutes before pauses or demonstrations. Set your speaking pace to match your own delivery and compare the estimate with a timed practice read. A reading-time estimate is useful for planning, but it does not include silence, slides or emphasis during a recorded tutorial."
+        ]
+      }
+    ],
+    "seoTitle": "Online Word Counter with Reading & Speaking Time"
+  },
+  "work-hours-calculator": {
+    "metaDescription": "Calculate paid shift hours from start and end times, subtract unpaid breaks, convert to decimal hours and estimate gross pay if a rate is supplied.",
+    "sections": [
+      {
+        "heading": "Distinguish clock time from decimal payroll time",
+        "paragraphs": [
+          "A paid time of 7 hours 30 minutes is 7.5 decimal hours, not 7.30. At a rate of 20 per hour, the straight-time arithmetic is 150. Overtime rules, shift premiums and payroll rounding may produce different payslip values."
+        ]
+      }
+    ],
+    "seoTitle": "Work Hours Calculator - Breaks, Time & Gross Pay"
+  },
+  "yaml-to-json": {
+    "metaDescription": "Convert supported YAML mappings and sequences into JSON or convert JSON back to YAML, choose indentation and download the result.",
+    "sections": [
+      {
+        "heading": "Inspect a small configuration in both notations",
+        "paragraphs": [
+          "Convert a synthetic YAML file containing a service mapping and a list of labels to JSON, then compare nesting and quoted values. Do not expect comments or the original formatting to reappear after a round trip through JSON. Review unsupported YAML constructs or errors before replacing a configuration; use the consuming application to validate the final file."
+        ]
+      }
+    ],
+    "seoTitle": "YAML to JSON and JSON to YAML Converter"
+  },
+  "youtube-thumbnail-downloader": {
+    "metaDescription": "View available thumbnail image sizes from a YouTube video URL or ID, copy the image URL or download an available JPG.",
+    "sections": [
+      {
+        "heading": "Save an image for your own video archive",
+        "paragraphs": [
+          "Paste the URL of a video you own and inspect the available sizes before selecting a download. A higher-resolution option may be unavailable for a particular upload; use an available size and check the actual image after saving. Do not reuse someone else's artwork without the necessary rights, even if a public thumbnail can be viewed."
+        ]
+      }
+    ],
+    "seoTitle": "YouTube Thumbnail Downloader & Image Size Preview"
+  },
+  "youtube-timestamp-link": {
+    "metaDescription": "Create a share link starting at a specific moment in a YouTube video using a video URL or ID and a seconds, M:SS or H:MM:SS time.",
+    "sections": [
+      {
+        "heading": "Share a chapter from your own tutorial",
+        "paragraphs": [
+          "Suppose the relevant explanation begins 4 minutes and 25 seconds into a tutorial. Enter 4:25 or 265 seconds and copy the resulting link. Open it in YouTube to confirm that the correct video and moment load. This is better than asking a recipient to scroll through the whole video; it does not create a clip or check whether the video is accessible."
+        ]
+      }
+    ],
+    "seoTitle": "YouTube Timestamp Link Generator"
+  }
+}

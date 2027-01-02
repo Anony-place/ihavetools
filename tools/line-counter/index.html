@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="MsDOM6JlqwnItZo1uJAFNYWAEkaDQPOJvzyfIIE9Vbg">
-<title>Line Counter — Free &amp; Online | iHaveTools</title>
-<meta name="description" content="Count the lines in any text — total, non-empty and blank — and see the longest line length. Handy for logs, CSVs and code.">
+<title>Line Counter for Text Files and Pasted Lists | iHaveTools</title>
+<meta name="description" content="Count total, blank and nonblank lines in text or local TXT and Markdown files and inspect line-length statistics in your browser.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://i-have-tools.vercel.app/tools/line-counter/">
 <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
@@ -17,16 +17,16 @@
 <meta property="og:site_name" content="iHaveTools">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Line Counter — Free &amp; Online | iHaveTools">
-<meta property="og:description" content="Count the lines in any text — total, non-empty and blank — and see the longest line length. Handy for logs, CSVs and code.">
+<meta property="og:title" content="Line Counter for Text Files and Pasted Lists | iHaveTools">
+<meta property="og:description" content="Count total, blank and nonblank lines in text or local TXT and Markdown files and inspect line-length statistics in your browser.">
 <meta property="og:url" content="https://i-have-tools.vercel.app/tools/line-counter/">
 <meta property="og:image" content="https://i-have-tools.vercel.app/assets/og/category-text.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="iHaveTools — free online tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Line Counter — Free &amp; Online | iHaveTools">
-<meta name="twitter:description" content="Count the lines in any text — total, non-empty and blank — and see the longest line length. Handy for logs, CSVs and code.">
+<meta name="twitter:title" content="Line Counter for Text Files and Pasted Lists | iHaveTools">
+<meta name="twitter:description" content="Count total, blank and nonblank lines in text or local TXT and Markdown files and inspect line-length statistics in your browser.">
 <meta name="twitter:image" content="https://i-have-tools.vercel.app/assets/og/category-text.png">
 <script>(function(){try{var t=localStorage.getItem('iht-theme');if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <link rel="stylesheet" href="/assets/css/styles.css">
@@ -34,7 +34,7 @@
 <link rel="modulepreload" href="/assets/js/icons.js">
 <link rel="modulepreload" href="/assets/js/ui.js">
 <link rel="modulepreload" href="/assets/js/tools/text.js">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Line Counter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"url":"https://i-have-tools.vercel.app/tools/line-counter/","description":"Count the lines in any text — total, non-empty and blank — and see the longest line length. Handy for logs, CSVs and code.","datePublished":"2026-09-14","publisher":{"@type":"Organization","name":"iHaveTools","url":"https://i-have-tools.vercel.app/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Line Counter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"url":"https://i-have-tools.vercel.app/tools/line-counter/","description":"Count the lines in any text — total, non-empty and blank — and see the longest line length. Handy for logs, CSVs and code.","datePublished":"2026-09-14","dateModified":"2027-01-02","publisher":{"@type":"Organization","name":"iHaveTools","url":"https://i-have-tools.vercel.app/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to use Line Counter","description":"Count total, empty and non-empty lines, and the longest line.","step":[{"@type":"HowToStep","position":1,"text":"Paste text or load a local UTF-8 .txt or .md file."},{"@type":"HowToStep","position":2,"text":"Review live line statistics."},{"@type":"HowToStep","position":3,"text":"Copy statistics or clear the text."}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How are blank lines counted?","acceptedAnswer":{"@type":"Answer","text":"Lines containing only spaces or tabs are counted as blank lines, while lines with at least one visible character are counted as non-empty."}},{"@type":"Question","name":"Does it handle Windows (CRLF) and Unix (LF) line endings?","acceptedAnswer":{"@type":"Answer","text":"Yes. Both \\r\\n and \\n line breaks are normalized accurately so counts match across operating systems."}},{"@type":"Question","name":"Does it show the length of the longest line?","acceptedAnswer":{"@type":"Answer","text":"Yes. Alongside total, non-empty and blank line counts, the tool reports the longest line’s character length."}},{"@type":"Question","name":"What is Line Counter used for?","acceptedAnswer":{"@type":"Answer","text":"Count the lines in any text — total, non-empty and blank — and see the longest line length. Handy for logs, CSVs and code."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://i-have-tools.vercel.app/"},{"@type":"ListItem","position":2,"name":"Text","item":"https://i-have-tools.vercel.app/categories/text/"},{"@type":"ListItem","position":3,"name":"Line Counter","item":"https://i-have-tools.vercel.app/tools/line-counter/"}]}</script>
@@ -78,7 +78,7 @@
 <section class="section tool-docs" style="padding-top:8px">
   <div class="container" style="max-width:860px">
     <section><h2>How to use Line Counter</h2><ol class="howto"><li>Paste text or load a local UTF-8 .txt or .md file.</li><li>Review live line statistics.</li><li>Copy statistics or clear the text.</li></ol></section>
-    <section><h2>Line Counter guide</h2><h3>Counting rules and limits</h3><p>Empty input has zero lines. A final line break adds an empty line, and whitespace-only lines are empty. Longest line and character counts use Unicode code points rather than grapheme clusters; words are whitespace-separated. Input is limited to 1,000,000 UTF-16 code units and 50,000 lines. Files must be valid UTF-8 .txt or .md up to 4,000,000 bytes; Markdown is counted as plain text and processed locally.</p></section>
+    <section><h2>Line Counter guide</h2><h3>Counting rules and limits</h3><p>Empty input has zero lines. A final line break adds an empty line, and whitespace-only lines are empty. Longest line and character counts use Unicode code points rather than grapheme clusters; words are whitespace-separated. Input is limited to 1,000,000 UTF-16 code units and 50,000 lines. Files must be valid UTF-8 .txt or .md up to 4,000,000 bytes; Markdown is counted as plain text and processed locally.</p><h3>Check a plain-text import before loading it</h3><p>If a list should contain ten product IDs, counting nonblank lines can reveal whether copied data lost an entry or includes separators. Headers still count as lines; they are not removed automatically. A quoted CSV field can span multiple physical lines, so use a CSV-specific tool instead when you need records rather than textual line breaks.</p></section>
     <section><h2>Why use the iHaveTools Line Counter?</h2>
       <ul>
         <li><strong>Private by design</strong> — Calculations and text processing happen in your browser. Optional share links can contain inputs; see the Privacy Policy.</li>

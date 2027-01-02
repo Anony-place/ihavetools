@@ -2048,11 +2048,15 @@ try {
   // evidence only, not a substitute for keyboard and screen-reader reviews.
   await page.setViewportSize({ width: 390, height: 844 });
   for (const theme of ['light', 'dark']) {
+    // Apply the stored user setting before navigation to test the actual
+    // steady theme, not an intermediate animated color transition.
+    await page.evaluate(value => localStorage.setItem('iht-theme', value), theme);
     const routes = process.env.FULL_A11Y === '1' ? ['', ...tools.map(tool => `tools/${tool.id}/`)] : ['', 'tools/json-formatter/', 'tools/html-live-preview/', 'tools/uuid-generator/', 'tools/qr-code-generator/', 'tools/pdf-merge/', 'tools/scientific-calculator/', 'tools/spin-wheel/'];
     for (const route of routes) {
       await page.goto(`${base}/${route}`);
       if (route) await page.waitForSelector('#tool-app > *');
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme, 'applied accessibility test theme');
+      await page.evaluate(() => document.fonts.ready);
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       assert.deepEqual(results.violations.map(v => `${v.id} (${v.nodes.length})`), [], `${theme} ${route || 'home'} accessibility`);
     }

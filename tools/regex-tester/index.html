@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="MsDOM6JlqwnItZo1uJAFNYWAEkaDQPOJvzyfIIE9Vbg">
-<title>Regex Tester — Free &amp; Online | iHaveTools</title>
-<meta name="description" content="Test a pattern locally in a time-limited worker. See match highlights, capture and named groups, and UTF-16 positions; results and input sizes are capped.">
+<title>JavaScript Regex Tester with Match and Group Results | iHaveTools</title>
+<meta name="description" content="Test a JavaScript regular expression with selectable flags, highlight matches and inspect capture groups in a sample text.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://i-have-tools.vercel.app/tools/regex-tester/">
 <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
@@ -17,16 +17,16 @@
 <meta property="og:site_name" content="iHaveTools">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Regex Tester — Free &amp; Online | iHaveTools">
-<meta property="og:description" content="Test a pattern locally in a time-limited worker. See match highlights, capture and named groups, and UTF-16 positions; results and input sizes are capped.">
+<meta property="og:title" content="JavaScript Regex Tester with Match and Group Results | iHaveTools">
+<meta property="og:description" content="Test a JavaScript regular expression with selectable flags, highlight matches and inspect capture groups in a sample text.">
 <meta property="og:url" content="https://i-have-tools.vercel.app/tools/regex-tester/">
 <meta property="og:image" content="https://i-have-tools.vercel.app/assets/og/tool-regex-tester.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="iHaveTools — free online tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Regex Tester — Free &amp; Online | iHaveTools">
-<meta name="twitter:description" content="Test a pattern locally in a time-limited worker. See match highlights, capture and named groups, and UTF-16 positions; results and input sizes are capped.">
+<meta name="twitter:title" content="JavaScript Regex Tester with Match and Group Results | iHaveTools">
+<meta name="twitter:description" content="Test a JavaScript regular expression with selectable flags, highlight matches and inspect capture groups in a sample text.">
 <meta name="twitter:image" content="https://i-have-tools.vercel.app/assets/og/tool-regex-tester.png">
 <script>(function(){try{var t=localStorage.getItem('iht-theme');if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <link rel="stylesheet" href="/assets/css/styles.css">
@@ -34,7 +34,7 @@
 <link rel="modulepreload" href="/assets/js/icons.js">
 <link rel="modulepreload" href="/assets/js/ui.js">
 <link rel="modulepreload" href="/assets/js/tools/developer.js">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Regex Tester","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"url":"https://i-have-tools.vercel.app/tools/regex-tester/","description":"Test a pattern locally in a time-limited worker. See match highlights, capture and named groups, and UTF-16 positions; results and input sizes are capped.","datePublished":"2026-06-03","publisher":{"@type":"Organization","name":"iHaveTools","url":"https://i-have-tools.vercel.app/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Regex Tester","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"url":"https://i-have-tools.vercel.app/tools/regex-tester/","description":"Test a pattern locally in a time-limited worker. See match highlights, capture and named groups, and UTF-16 positions; results and input sizes are capped.","datePublished":"2026-06-03","dateModified":"2027-01-02","publisher":{"@type":"Organization","name":"iHaveTools","url":"https://i-have-tools.vercel.app/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to use Regex Tester","description":"Test regular expressions live with match highlighting and groups.","step":[{"@type":"HowToStep","position":1,"text":"Type a regular expression and enable the flags you need (g, i, m, s, u)."},{"@type":"HowToStep","position":2,"text":"Paste or type a test string."},{"@type":"HowToStep","position":3,"text":"Check highlighted matches, the match list and capture groups below."}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which regular expression flavor does this tester use?","acceptedAnswer":{"@type":"Answer","text":"It runs JavaScript’s native RegExp engine inside an isolated Web Worker with a timeout guard to protect your browser tab from catastrophic backtracking."}},{"@type":"Question","name":"Why do I only see one match without the g flag?","acceptedAnswer":{"@type":"Answer","text":"Without the global (g) flag, standard JavaScript regular expressions stop after the first match. Turn on g to highlight every match in the sample text."}},{"@type":"Question","name":"Are capture groups and named groups displayed?","acceptedAnswer":{"@type":"Answer","text":"Yes. Indexed capture groups and named groups (?\u003cname>...) appear in the match breakdown table."}},{"@type":"Question","name":"What is Regex Tester used for?","acceptedAnswer":{"@type":"Answer","text":"Test a pattern locally in a time-limited worker. See match highlights, capture and named groups, and UTF-16 positions; results and input sizes are capped."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://i-have-tools.vercel.app/"},{"@type":"ListItem","position":2,"name":"Developer","item":"https://i-have-tools.vercel.app/categories/developer/"},{"@type":"ListItem","position":3,"name":"Regex Tester","item":"https://i-have-tools.vercel.app/tools/regex-tester/"}]}</script>
@@ -78,7 +78,7 @@
 <section class="section tool-docs" style="padding-top:8px">
   <div class="container" style="max-width:860px">
     <section><h2>How to use Regex Tester</h2><ol class="howto"><li>Type a regular expression and enable the flags you need (g, i, m, s, u).</li><li>Paste or type a test string.</li><li>Check highlighted matches, the match list and capture groups below.</li></ol></section>
-    <section><h2>Regex Tester guide</h2><h3>Test a pattern and flags</h3><p>This tester uses JavaScript regular expressions. For example, [0-9]+ matches one or more ASCII digits; enable g to find multiple matches. The i flag ignores case, m changes line anchors, s lets dot match line breaks, and u enables Unicode mode. Behavior can differ from other regex engines.</p><h3>Read matches and groups</h3><p>Highlights show matched portions and the table lists positions in UTF-16 code units, not byte offsets or necessarily user-perceived characters. Numbered and named captures are displayed; long captures may be shortened. Zero-width matches do not consume characters.</p><h3>Limits and timeouts</h3><p>Patterns are limited to 2,000 characters and input to 100,000 UTF-16 code units. A local worker is stopped after one second to protect the page. Simplify a timed-out pattern or reduce the input; output is capped and shows at most 100 rows and 200 highlights. Worker support is required.</p></section>
+    <section><h2>Regex Tester guide</h2><h3>Test a pattern and flags</h3><p>This tester uses JavaScript regular expressions. For example, [0-9]+ matches one or more ASCII digits; enable g to find multiple matches. The i flag ignores case, m changes line anchors, s lets dot match line breaks, and u enables Unicode mode. Behavior can differ from other regex engines.</p><h3>Read matches and groups</h3><p>Highlights show matched portions and the table lists positions in UTF-16 code units, not byte offsets or necessarily user-perceived characters. Numbered and named captures are displayed; long captures may be shortened. Zero-width matches do not consume characters.</p><h3>Limits and timeouts</h3><p>Patterns are limited to 2,000 characters and input to 100,000 UTF-16 code units. A local worker is stopped after one second to protect the page. Simplify a timed-out pattern or reduce the input; output is capped and shows at most 100 rows and 200 highlights. Worker support is required.</p><h3>Test a pattern against matching and nonmatching cases</h3><p>Enter a pattern such as ^[A-Z]{2}-[0-9]{3}$ and try the synthetic reference AB-123. Next test A-123 and AB-1234, which should not match. Add the multiline flag only if your requirement is to match separate lines within a longer string. Small positive and negative fixtures are more useful than a single successful match; other regex engines may implement different syntax.</p></section>
     <section><h2>Why use the iHaveTools Regex Tester?</h2>
       <ul>
         <li><strong>Private by design</strong> — Calculations and text processing happen in your browser. Optional share links can contain inputs; see the Privacy Policy.</li>
@@ -111,7 +111,7 @@
 </a><button type="button" class="fav-toggle" data-fav-toggle="javascript-playground" aria-pressed="false" aria-label="Save JavaScript Sandbox to favourites" title="Save to favourites"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-star"/></svg></button></div><div class="tool-card-shell"><a class="tool-card" href="/tools/markdown-preview/">
   <span class="tool-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-file-text"/></svg></span>
   <h3>Markdown Live Preview</h3>
-  <p>Write GitHub-flavored Markdown with live split-pane HTML preview, toolbar and safe export.</p>
+  <p>Write supported Markdown with live split-pane HTML preview, toolbar and export.</p>
   <span class="card-meta"><span>Developer</span> <span class="go">Open →</span></span>
 </a><button type="button" class="fav-toggle" data-fav-toggle="markdown-preview" aria-pressed="false" aria-label="Save Markdown Live Preview to favourites" title="Save to favourites"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-star"/></svg></button></div><div class="tool-card-shell"><a class="tool-card" href="/tools/cron-expression-parser/">
   <span class="tool-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-clock"/></svg></span>

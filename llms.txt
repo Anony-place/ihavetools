@@ -1,6 +1,6 @@
 # iHaveTools
 
-> Free online tools for everyday work — PDF utilities, image compressors, calculators, text tools, unit converters and developer helpers. Runs locally in your browser with no sign-up. 185 tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, and user code in the HTML preview may contact external services. See the Privacy Policy.
+> Free online tools for everyday work — PDF utilities, image compressors, calculators, text tools, unit converters and developer helpers. Most processing happens locally in your browser with no sign-up. 185 tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, referenced Markdown images may contact their hosts, and user-run code in the HTML, JavaScript and Python playgrounds may contact external services. See the Privacy Policy.
 
 ## Categories
 - [PDF & Documents tools](https://i-have-tools.vercel.app/categories/pdf/): Merge, split and work with PDF files directly in your browser. Files never leave your device.
@@ -104,7 +104,7 @@
 - [Rotate & Flip Image](https://i-have-tools.vercel.app/tools/image-rotator/): Rotate or mirror an image locally, then download it.
 - [Image Cropper](https://i-have-tools.vercel.app/tools/image-cropper/): Crop images with pixel coordinates or drag selection.
 - [Image Metadata Viewer](https://i-have-tools.vercel.app/tools/image-metadata-viewer/): Inspect EXIF data and PNG chunks — fully offline.
-- [Color Picker](https://i-have-tools.vercel.app/tools/color-picker/): Pick colors, get every format, plus tints and shades.
+- [Color Picker](https://i-have-tools.vercel.app/tools/color-picker/): Pick colors, read HEX, RGB and HSL, and explore light and dark swatches.
 - [HEX / RGB / HSL Converter](https://i-have-tools.vercel.app/tools/hex-rgb-converter/): Convert colors between HEX, RGB and HSL — both ways.
 - [Color Contrast Checker](https://i-have-tools.vercel.app/tools/color-contrast-checker/): WCAG AA/AAA contrast ratios with pass/fail verdicts.
 - [Palette Generator](https://i-have-tools.vercel.app/tools/palette-generator/): Build color harmonies from one base color — copy HEX or CSS.
@@ -138,7 +138,7 @@
 - [JSON to CSV](https://i-have-tools.vercel.app/tools/json-to-csv/): JSON arrays to properly escaped CSV, with column selection.
 - [JSON Lines Converter](https://i-have-tools.vercel.app/tools/json-lines-converter/): Convert JSON ⇄ JSON Lines (NDJSON) with per-line validation.
 - [Random Number Generator](https://i-have-tools.vercel.app/tools/random-number-generator/): Random whole numbers in a bounded range using browser cryptography.
-- [Dice Roller](https://i-have-tools.vercel.app/tools/dice-roller/): Roll up to 12 dice with any number of sides — crypto-random.
+- [Dice Roller](https://i-have-tools.vercel.app/tools/dice-roller/): Roll up to 12 virtual dice with selected classic dice types.
 - [PDF to Image](https://i-have-tools.vercel.app/tools/pdf-to-image/): Render a PDF page as a PNG or JPEG locally.
 - [PDF Merge](https://i-have-tools.vercel.app/tools/pdf-merge/): Combine PDFs in order — processed entirely in your browser.
 - [PDF Rotate](https://i-have-tools.vercel.app/tools/pdf-rotate/): Rotate every page or just some pages by 90°, 180° or 270°.
@@ -152,7 +152,7 @@
 - [PNG to JPG Converter](https://i-have-tools.vercel.app/tools/png-to-jpg/): Convert PNG images to JPG, with a background colour for transparency.
 - [WebP to PNG Converter](https://i-have-tools.vercel.app/tools/webp-to-png/): Convert WebP images to widely-compatible PNGs, locally and free.
 - [JPG to WebP Converter](https://i-have-tools.vercel.app/tools/jpg-to-webp/): Convert JPG photos to WebP locally with adjustable quality.
-- [YouTube Thumbnail Downloader](https://i-have-tools.vercel.app/tools/youtube-thumbnail-downloader/): Download any YouTube video thumbnail in HD, SD and more sizes.
+- [YouTube Thumbnail Downloader](https://i-have-tools.vercel.app/tools/youtube-thumbnail-downloader/): Preview and download available YouTube video thumbnail sizes.
 - [QR Code Generator](https://i-have-tools.vercel.app/tools/qr-code-generator/): Create QR codes for links, text and Wi-Fi — download as PNG or SVG.
 - [RD Calculator](https://i-have-tools.vercel.app/tools/rd-calculator/): Recurring deposit maturity with quarterly compounding and a yearly table.
 - [CAGR Calculator](https://i-have-tools.vercel.app/tools/cagr-calculator/): Compound annual growth rate from start value, end value and years.
@@ -189,7 +189,7 @@
 - [Weighted Average Calculator](https://i-have-tools.vercel.app/tools/weighted-average-calculator/): Calculate a weighted mean from values and their weights.
 - [ISO Week Number Calculator](https://i-have-tools.vercel.app/tools/iso-week-calculator/): Find an ISO week number, week-year and Monday-to-Sunday dates.
 - [Mortgage Calculator](https://i-have-tools.vercel.app/tools/mortgage-calculator/): Estimate monthly home mortgage payments with PITI breakdown and yearly amortization.
-- [Markdown Live Preview](https://i-have-tools.vercel.app/tools/markdown-preview/): Write GitHub-flavored Markdown with live split-pane HTML preview, toolbar and safe export.
+- [Markdown Live Preview](https://i-have-tools.vercel.app/tools/markdown-preview/): Write supported Markdown with live split-pane HTML preview, toolbar and export.
 - [YAML to JSON Converter](https://i-have-tools.vercel.app/tools/yaml-to-json/): Convert YAML to formatted JSON and JSON back to clean YAML locally in your browser.
 - [Cron Expression Parser](https://i-have-tools.vercel.app/tools/cron-expression-parser/): Translate 5-field cron schedules into plain English and preview the next 10 run dates.
 - [Python 3 Playground](https://i-have-tools.vercel.app/tools/python-playground/): Write and execute real Python 3 code in your browser via Pyodide WebAssembly.
@@ -200,7 +200,7 @@
 - [SQL Formatter & Validator](https://i-have-tools.vercel.app/tools/sql-formatter/): Format, minify and syntax-check SQL queries cleanly in your browser.
 - [Sign PDF Online](https://i-have-tools.vercel.app/tools/pdf-sign/): Draw or type a signature and embed it onto any PDF page locally — zero uploads.
 - [SVG Optimizer](https://i-have-tools.vercel.app/tools/svg-optimizer/): Minify SVG files, strip editor bloat, preview safely and copy as CSS Data URI.
-- [Pomodoro Focus Timer](https://i-have-tools.vercel.app/tools/pomodoro-timer/): Distraction-free Pomodoro focus timer with live tab countdown, gentle chime and session log.
+- [Pomodoro Focus Timer](https://i-have-tools.vercel.app/tools/pomodoro-timer/): Pomodoro focus timer with live tab countdown, optional chime and recent local session log.
 - [CSS Gradient Generator](https://i-have-tools.vercel.app/tools/css-gradient-generator/): Design linear, radial & conic CSS gradients with presets, live preview and PNG wallpaper export.
 - [Favicon & App Icon Generator](https://i-have-tools.vercel.app/tools/favicon-generator/): Create favicon.ico, Apple Touch & Android PNG icons plus HTML tags — all locally.
 - [Image EXIF & Metadata Remover](https://i-have-tools.vercel.app/tools/image-exif-remover/): Remove supported photo metadata locally and review the cleaned output.
