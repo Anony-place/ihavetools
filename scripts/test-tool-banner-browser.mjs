@@ -33,7 +33,7 @@ try{
     const url=route.request().url(),parsed=new URL(url);
     const zone=zones.find(z=>url===z.src);
     if(zone){requests.push({url,referer:route.request().headers()['referer']});return route.fulfill({contentType:'application/javascript',body:fixtureScript,headers:{'cross-origin-resource-policy':'cross-origin'}});}
-    if([host,'preview.invalid'].includes(parsed.hostname)){
+    if([host,'preview.invalid','i-have-tools.vercel.app','ihavetools.vercel.app'].includes(parsed.hostname)){
       if(parsed.pathname==='/fixture')return route.fulfill({contentType:'text/html',body:html});
       if(parsed.pathname==='/style.css')return route.fulfill({contentType:'text/css',body:css});
       if(parsed.pathname==='/helper.js')return route.fulfill({contentType:'application/javascript',body:helper});
@@ -74,11 +74,11 @@ try{
     assert.equal(page.url(),'https://'+host+'/fixture');
     console.log('PASS '+width+'px: one lazy '+zone.width+'×'+zone.height+' frame, isolated parent/settings/storage/navigation/popup, no referrer/reload or overflow');
   }
-  for(const [url,width] of [['https://preview.invalid/fixture',390],['http://'+host+'/fixture',390],['https://'+host+'/fixture',319]]){
+  for(const [url,width] of [['https://preview.invalid/fixture',390],['https://i-have-tools.vercel.app/fixture',390],['https://ihavetools.vercel.app/fixture',1440],['http://'+host+'/fixture',390],['https://'+host+'/fixture',319]]){
     requests=[];await page.setViewportSize({width,height:800});await page.goto(url);await page.waitForFunction(()=>typeof window.firstInit==='boolean');
     assert.equal(await page.evaluate(()=>window.firstInit),false,url+' must fail closed');
     assert.equal(await page.locator('.tool-banner').isVisible(),false);
     assert.equal(await page.locator('.tool-banner-mount iframe').count(),0);assert.deepEqual(requests,[]);
   }
-  console.log('PASS preview, HTTP and insufficient-width fail closed (zero third-party requests). All provider responses synthetic and intercepted.');
+  console.log('PASS both legacy aliases, preview, HTTP and insufficient-width fail closed (zero third-party requests). All provider responses synthetic and intercepted.');
 }finally{await browser.close();}
