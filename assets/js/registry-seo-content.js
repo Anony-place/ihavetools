@@ -125,10 +125,10 @@ export const TOOL_GUIDES = {
     ] },
   ],
   'tone-generator': [
-    { h: 'Choosing frequency and waveform', p: 'Pure sine waves contain only the fundamental frequency, making them standard for speaker calibration, tuning references (such as A4 at 440 Hz) and hearing checks. Square, sawtooth and triangle waves add harmonic overtones useful for testing audio filters or synthesizer patches.' },
+    { h: 'Choosing frequency and waveform', p: 'Pure sine waves contain only the fundamental frequency, making them standard for basic audio-routing checks and tuning references (such as A4 at 440 Hz). Square, sawtooth and triangle waves add harmonic overtones useful for testing audio filters or synthesizer patches.' },
     { h: 'Safe listening guidelines', list: [
       'Start with your system volume low before pressing Play, especially above 2 kHz where human hearing is most sensitive.',
-      'Most laptop speakers roll off below 80–120 Hz, so low bass test tones require headphones or a subwoofer.',
+      'Some speakers cannot reproduce very low test tones. Choose an audible, comfortable range and keep the volume low.',
       'Exported WAV downloads use standard 16-bit PCM so they open reliably in any DAW or audio editor.',
     ] },
     { h: 'More local audio tools', links: [
@@ -150,11 +150,11 @@ export const TOOL_GUIDES = {
     ] },
   ],
   'audio-speed-changer': [
-    { h: 'How speed and gain processing work', p: 'Adjusting playback rate between 0.25× and 4× resamples the decoded audio buffer locally, which changes both tempo and pitch (classic tape-speed behavior). Volume gain from 10% to 300% scales the waveform with soft clipping protection to prevent harsh digital distortion.' },
+    { h: 'How speed and gain processing work', p: 'Adjusting playback rate between 0.25× and 4× resamples the decoded audio buffer locally, which changes both tempo and pitch (classic tape-speed behavior). Volume gain from 10% to 300% scales the waveform and clamps samples outside the supported range, which can cause audible hard clipping.' },
     { h: 'Common uses', list: [
       'Speeding up long voice notes or lecture recordings for faster review.',
       'Slowing down musical riffs or spoken phrases to transcribe difficult sections.',
-      'Boosting quiet microphone recordings cleanly before sharing.',
+      'Adjusting the gain of quiet microphone recordings; listen for clipping or distortion before sharing.',
     ] },
     { h: 'Related audio utilities', links: [
       { id: 'audio-trimmer', label: 'Audio Trimmer', note: 'cut silence or unwanted sections before changing speed' },
@@ -344,13 +344,13 @@ export const TOOL_GUIDES = {
       'Browser WebCrypto is suitable for classroom picks, games and simulations, not audited regulated lotteries.',
     ] },
     { h: 'Related random & decision tools', links: [
-      { id: 'dice-roller', label: 'Dice Roller', note: 'roll multiple tabletop RPG or board-game dice with history' },
+      { id: 'dice-roller', label: 'Dice Roller', note: 'roll multiple tabletop RPG or board-game dice and read their total' },
       { id: 'spin-wheel', label: 'Spin the Wheel', note: 'pick randomly from a list of names or choices' },
       { id: 'random-string-generator', label: 'Random String Generator', note: 'generate random alphanumeric codes and tokens' },
     ] },
   ],
   'dice-roller': [
-    { h: 'Tabletop and board-game dice in your browser', p: 'Roll between 1 and 12 dice at once with any number of sides from d2 to d100 — including classic polyhedral sets (d4, d6, d8, d10, d12, d20 and d100). Every roll uses browser cryptographic randomness and logs individual die values plus the total.' },
+    { h: 'Tabletop and board-game dice in your browser', p: 'Roll between 1 and 12 dice at once. Choose a listed type: d4, d6, d8, d10, d12, d20 or d100. The browser cryptographic random source selects faces and the current result shows individual values and their combined total.' },
     { h: 'Common dice presets', list: [
       '1d20 for attack rolls, saving throws and skill checks in tabletop RPGs.',
       '2d6 or 3d6 for board games, damage rolls and ability score generation.',
@@ -401,18 +401,18 @@ export const TOOL_FAQS = {
   ],
   'extract-audio': [
     { q: 'Which video formats can have audio extracted?', a: 'Any video format your current browser can natively decode (commonly MP4 with AAC audio or WebM with Opus/Vorbis).' },
-    { q: 'What output audio format is generated?', a: 'The extracted track is encoded locally into a lossless 16-bit PCM WAV file for universal compatibility.' },
+    { q: 'What output audio format is generated?', a: 'The decoded audio is exported locally as 16-bit PCM WAV. Browser decoding may resample audio; export cannot recover information already lost in the source.' },
     { q: 'Is my video file uploaded to a remote server?', a: 'No. Decoding and WAV export happen directly inside your browser.' },
   ],
   'mp4-inspector': [
-    { q: 'Why is there a 100 MiB file limit?', a: 'Reading container boxes happens in browser memory; capping files at 100 MiB prevents slowdowns or out-of-memory crashes on mobile devices.' },
+    { q: 'Why is there a 100 MiB file limit?', a: 'Reading container boxes happens in browser memory; capping files at 100 MiB reduces memory pressure; larger or complex inputs can still be slow or fail on some devices.' },
     { q: 'Does this tool modify or re-encode my video?', a: 'No. It is strictly read-only and inspects container box headers without changing the original file.' },
     { q: 'Why might a valid video show partial details?', a: 'Non-standard box layouts, fragmented streams or uncommon vendor atoms may expose fewer metadata fields than standard progressive MP4 files.' },
   ],
   'tone-generator': [
     { q: 'What frequency range can I generate?', a: 'You can generate tones from 1 Hz up to 20,000 Hz (20 kHz) using sine, square, sawtooth or triangle waveforms.' },
     { q: 'Can I download the tone as an audio file?', a: 'Yes. You can export the selected frequency, waveform and duration as a standard 16-bit WAV file.' },
-    { q: 'Why can I not hear very low or very high frequencies?', a: 'Built-in speakers and human hearing both roll off at extreme frequencies; most adults hear best between roughly 60 Hz and 15 kHz.' },
+    { q: 'Why can I not hear very low or very high frequencies?', a: 'Hearing sensitivity and speaker or headphone frequency response vary. Inaudibility does not establish a hearing issue; do not raise the volume to compensate. This is not calibrated diagnostic equipment.' },
   ],
   'audio-trimmer': [
     { q: 'Which input audio formats work in the trimmer?', a: 'Most formats supported by your browser’s Web Audio decoder, including MP3, WAV, OGG and M4A.' },
@@ -421,7 +421,7 @@ export const TOOL_FAQS = {
   ],
   'audio-speed-changer': [
     { q: 'Does changing speed also change pitch?', a: 'Yes. This tool resamples the audio buffer directly (like changing playback rate), so faster speeds raise pitch and slower speeds lower it.' },
-    { q: 'How high can I boost quiet audio volume?', a: 'You can scale volume from 10% up to 300%, with built-in clipping protection to reduce harsh distortion on loud peaks.' },
+    { q: 'How high can I boost quiet audio volume?', a: 'You can scale volume from 10% up to 300%, from the decoded samples; values outside the supported range are hard-clipped, so reduce gain if peaks distort.' },
     { q: 'Is the original audio file altered?', a: 'No. Your source file stays untouched and a new 16-bit WAV file is generated for download.' },
   ],
   'line-counter': [
@@ -502,7 +502,7 @@ export const TOOL_FAQS = {
   'image-cropper': [
     { q: 'Can I crop using exact pixel coordinates as well as dragging?', a: 'Yes. Drag directly on the canvas preview or enter exact X, Y, width and height numbers via keyboard for pixel-accurate crops.' },
     { q: 'Are aspect-ratio presets included?', a: 'Yes. Pick common ratios such as 1:1, 16:9, 4:3 or freeform selection.' },
-    { q: 'Does cropping reduce quality on the kept region?', a: 'Exporting as PNG preserves lossless pixels inside your crop box; JPEG and WebP let you choose your quality level.' },
+    { q: 'Does cropping reduce quality on the kept region?', a: 'PNG encodes the resulting crop bitmap losslessly, although browser decoding, canvas rendering, orientation or color handling can change the source. JPEG and WebP let you choose a quality setting.' },
   ],
   'image-metadata-viewer': [
     { q: 'Which image formats can be inspected?', a: 'It reads common EXIF tags from JPEG files and structural metadata chunks from PNG files locally.' },
@@ -510,14 +510,14 @@ export const TOOL_FAQS = {
     { q: 'Does this tool edit or remove metadata?', a: 'No. It is read-only; to re-encode an image without camera EXIF tags, run it through the Image Converter or Image Compressor.' },
   ],
   'color-picker': [
-    { q: 'Why is the screen eyedropper button missing in some browsers?', a: 'The EyeDropper Web API is supported in Chromium-based desktop browsers (Chrome, Edge, Brave), while Safari and Firefox fall back to the native color picker.' },
-    { q: 'Which color formats can I copy?', a: 'You can copy HEX, RGB and HSL strings with one click, plus generated lighter tints and darker shades.' },
-    { q: 'How are the tints and shades generated?', a: 'Tints blend your base color toward white and shades blend toward black so you get cohesive UI hover and border steps.' },
+    { q: 'Why is the screen eyedropper button missing in some browsers?', a: 'The screen eyedropper appears only if your browser exposes the EyeDropper Web API. Otherwise, use the native color picker or enter an opaque HEX value.' },
+    { q: 'Which color formats can I read?', a: 'Read HEX, RGB, HSL and CSS rgb() values. Click a generated light or dark swatch to copy its HEX code.' },
+    { q: 'How are the tints and shades generated?', a: 'The swatches adjust the base color’s HSL lightness while retaining its rounded hue and saturation. Use them as starting points for hover, border and surface colors.' },
   ],
   'hex-rgb-converter': [
     { q: 'Does it accept 3-digit shorthand HEX codes like #09f?', a: 'Yes. Both 3-digit (#09f), 4-digit (#09f8), 6-digit and 8-digit HEX codes are parsed automatically.' },
-    { q: 'Are alpha transparency values preserved when converting?', a: 'Yes. Alpha channels translate accurately across 8-digit HEX, rgba() and hsla().' },
-    { q: 'Can I paste full CSS functions like rgb(79, 70, 229)?', a: 'Yes. Paste standard rgb(), rgba(), hsl() or hsla() strings directly.' },
+    { q: 'Are alpha transparency values preserved when converting?', a: 'Yes, subject to format rounding. Decimal alpha values are mapped to the nearest 8-bit alpha when represented in HEX; displayed HSL values are rounded.' },
+    { q: 'Can I paste full CSS functions like rgb(79, 70, 229)?', a: 'Yes. Paste numeric rgb(), rgba(), hsl() or hsla() functions supported by the converter. It does not accept every CSS color notation.' },
   ],
   'color-contrast-checker': [
     { q: 'What contrast ratio is required for WCAG AA compliance?', a: 'Normal body text requires at least 4.5:1, and large text (18pt / 24px regular or 14pt / 18.67px bold) requires at least 3:1.' },
@@ -550,9 +550,9 @@ export const TOOL_FAQS = {
     { q: 'Are both minimum and maximum values included?', a: 'Yes. The range is inclusive on both ends.' },
   ],
   'dice-roller': [
-    { q: 'How many dice can I roll at the same time?', a: 'Roll from 1 to 12 dice per throw, each with anywhere from 2 to 100 sides.' },
-    { q: 'Can I see previous rolls?', a: 'Yes. Each roll is recorded in the roll history list alongside individual die faces and the combined total.' },
-    { q: 'Are the dice rolls truly random?', a: 'Yes. Every die face is selected using the browser’s cryptographic random generator.' },
+    { q: 'How many dice can I roll at the same time?', a: 'Roll from 1 to 12 dice per throw. Select d4, d6, d8, d10, d12, d20 or d100.' },
+    { q: 'Can I see previous rolls?', a: 'The interface displays the current roll, including individual faces, total and average. Record earlier rolls separately if you need them.' },
+    { q: 'How does the roller select each face?', a: 'Each die face is selected using the browser’s cryptographic random generator with rejection sampling. It is intended for everyday games and practice, not a certified random draw.' },
   ],
   'pdf-rotate': [
     { q: 'Can I rotate only specific pages instead of the whole PDF?', a: 'Yes. Rotate all pages, odd pages, even pages or custom page numbers and ranges like 1, 3-5.' },
@@ -588,7 +588,7 @@ export const CATEGORY_SEO = {
   audio: {
     hubIntro: 'Trim recordings, adjust playback speed and volume, extract audio from videos or generate calibrated test tones locally using Web Audio and clean 16-bit WAV export.',
     faqs: [
-      { q: 'Why do audio tools export 16-bit WAV files?', a: 'WAV is uncompressed, lossless and supported natively by every operating system, audio editor and browser without server transcoding.' },
+      { q: 'Why do audio tools export 16-bit WAV files?', a: 'These tools export uncompressed 16-bit PCM WAV without a server transcode. Browser decoding can resample input and 16-bit encoding can quantize samples; this cannot restore lost source detail. Compatibility depends on the destination software.' },
       { q: 'Is my audio recording uploaded anywhere?', a: 'No. Decoding, previewing and exporting happen entirely inside your browser.' },
     ],
   },

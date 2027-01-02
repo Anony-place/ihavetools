@@ -36,6 +36,11 @@ function write(relPath, content) {
 function privacyFor(tool) {
   if (tool.privacyOverride) return tool.privacyOverride;
   const cats = tool.categories;
+  if (tool.id === 'markdown-preview') return 'Markdown rendering and exports happen in your browser. Referenced external images may load from their hosts, which receive your IP address and requested URL; inspect links before rendering private content.';
+  if (tool.id === 'javascript-playground') return 'JavaScript executes in your browser Web Worker, but code you run can request network or browser resources. Run only trusted code and avoid secrets.';
+  if (tool.id === 'qr-code-scanner') return 'Decoding happens locally in your browser; selected images and camera frames are not uploaded. Camera access requires your permission.';
+  if (tool.id === 'voice-recorder') return 'Microphone audio is captured and encoded locally with your permission. This tool does not upload recordings.';
+  if (['audio-trimmer','audio-speed-changer','extract-audio','mp4-inspector'].includes(tool.id)) return 'Selected media files are processed locally in your browser and are not uploaded.';
   if (tool.id === 'youtube-thumbnail-downloader') return 'Thumbnail images load from YouTube’s image CDN, which receives your IP address and the requested video ID.';
   if (tool.engine === 'image' || tool.engine === 'pdf') {
     return tool.id.startsWith('image-metadata')
@@ -341,7 +346,7 @@ function buildHome() {
 <section class="section tint" id="about">
   <div class="container">
     <div class="privacy-strip">
-      <div class="strip-item">${icon('shield-check')}<div><h3>Private by design</h3><p>Most tools process inputs on your device. Share links can expose values; YouTube thumbnails and code you run in the playgrounds can contact external services. See our Privacy Policy.</p></div></div>
+      <div class="strip-item">${icon('shield-check')}<div><h3>Private by design</h3><p>Most tools process inputs on your device. Share links can expose values; YouTube thumbnails, referenced Markdown images and code you run in the playgrounds can contact external services. See our Privacy Policy.</p></div></div>
       <div class="strip-item">${icon('zap')}<div><h3>Designed for efficient use</h3><p>Static pages are designed to load efficiently. Tool processing time depends on your device, file size and connection.</p></div></div>
       <div class="strip-item">${icon('check-circle')}<div><h3>Honest tools only</h3><p>Tools perform real calculations or file processing, with limitations and error messages shown where applicable.</p></div></div>
     </div>
@@ -480,7 +485,7 @@ ${breadcrumb([[cat.name, `/categories/${cat.id}/`], [t.name]])}
   write(`tools/${t.id}/index.html`, layout({
     bodyClass: 'page-tool',
     title: t.seoTitle ? `${t.seoTitle} | ${site.name}` : t.name.length > 32 ? `${t.name} | ${site.name}` : `${t.name} — Free & Online | ${site.name}`,
-    description: metaDesc(t.description),
+    description: metaDesc(t.searchDescription || t.description),
     canonical: pageUrl(`/tools/${t.id}/`),
     // Top tools carry their own OG image (scripts/og.mjs); the rest share their category's.
     ogImage: existsSync(join(ROOT, 'assets/og', `tool-${t.id}.png`)) ? `/assets/og/tool-${t.id}.png` : `/assets/og/category-${cat.id}.png`,
@@ -536,7 +541,7 @@ ${body}
     <section><h2>What is iHaveTools?</h2>
     <p>iHaveTools is a collection of ${tools.length} free online tools for everyday work: calculators, converters, text and image utilities, PDF tools and developer helpers. Tools run in your browser without an account or installation; processing time and available features depend on your device and browser.</p></section>
     <section><h2>How it works — and why your data stays private</h2>
-    <p>When you compress an image, merge a PDF or format JSON here, those tools process selected files and text on your device using browser APIs and local libraries such as Canvas, Web Audio, Web Crypto and pdf-lib. The website itself is hosted online. Optional share links can contain entered values; YouTube thumbnails contact YouTube’s CDN, user-run code in the playgrounds can request external resources, and discovery pages include advertising frames. Previously visited tools can work offline when their required files have been cached; some features depend on browser and device support. See the <a href="/privacy-policy/">Privacy Policy</a> for details.</p></section>
+    <p>When you compress an image, merge a PDF or format JSON here, those tools process selected files and text on your device using browser APIs and local libraries such as Canvas, Web Audio, Web Crypto and pdf-lib. The website itself is hosted online. Optional share links can contain entered values; YouTube thumbnails contact YouTube’s CDN, referenced Markdown images may load from external hosts, user-run code in the playgrounds can request external resources, and discovery pages include advertising frames. Previously visited tools can work offline when their required files have been cached; some features depend on browser and device support. See the <a href="/privacy-policy/">Privacy Policy</a> for details.</p></section>
     <section><h2>Our principles</h2>
     <ul>
       <li><strong>Private by design</strong> — processing is primarily local; sharing and external services have exceptions. See the <a href="/privacy-policy/">Privacy Policy</a>.</li>
@@ -554,12 +559,12 @@ ${body}
     <p>Found an incorrect calculation, broken workflow, misleading guide or missing feature? Report it through the project’s public <a href="https://github.com/Anony-place/ihavetools/issues" rel="noopener">GitHub issues</a>. Include the tool or guide URL, relevant settings, expected result and what happened; an example with non-sensitive inputs helps reproduce the issue. Do not post confidential files, passwords, API keys or personal information. The repository also contains the source code and tests.</p></section>`,
     },
     {
-      id: 'privacy-policy', title: 'Privacy Policy', desc: metaDesc('iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, browser storage and hosting logs.'),
-      lede: 'Most processing is local. Optional shared links, YouTube thumbnails, browser storage and hosting requests have privacy implications explained below.',
+      id: 'privacy-policy', title: 'Privacy Policy', desc: metaDesc('iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, referenced images, browser storage and hosting logs.'),
+      lede: 'Most processing is local. Optional shared links, YouTube thumbnails, referenced Markdown images, browser storage and hosting requests have privacy implications explained below.',
       body: `
     <section><h2>What data the tools process</h2>
     <p>Tools run in your browser. Files you select for PDF, image, audio and video processing and text entered into text tools are processed locally rather than uploaded for processing. Browser extensions, operating-system software, screen captures, downloads and services you choose to use separately are outside our control.</p>
-    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground loads the bundled Pyodide WebAssembly runtime from this site on demand and executes code in your browser Web Worker. The external image CDN receives normal request information such as your IP address under its own policy. Code you choose to execute in a playground may access network resources; use trusted code and avoid secrets. Opening external links or QR-code actions also contacts their destinations. Code you run in the HTML, JavaScript or Python playground can load external resources or send data through available browser APIs. Only run trusted code and avoid secrets.</p></section>
+    <p>The YouTube thumbnail downloader requests images from YouTube’s CDN (i.ytimg.com). The optional Python 3 Playground loads the bundled Pyodide WebAssembly runtime from this site on demand and executes code in your browser Web Worker. The external image CDN receives normal request information such as your IP address under its own policy. Markdown preview or exported HTML containing referenced HTTP(S) images can request them from their external hosts, which receive normal request information including your IP address and requested URL. Code you choose to execute in a playground may access network resources; use trusted code and avoid secrets. Opening external links or QR-code actions also contacts their destinations. Code you run in the HTML, JavaScript or Python playground can load external resources or send data through available browser APIs. Only run trusted code and avoid secrets.</p></section>
     <section><h2>Optional calculator links</h2>
     <p>Calculator inputs are not automatically added to the address bar. If you choose “Copy link with inputs”, the resulting link contains your values in its URL fragment. Fragments are not sent in normal HTTP requests, but anyone with the link can read them; they may also remain in browser history, bookmarks, clipboard or sharing apps. Avoid sharing sensitive information. “Copy page link” excludes inputs.</p>
     <p>Older links may contain values in the query string. Opening one sends those values to the host and intermediaries as part of the request and may record them in logs or history. The tool removes known input parameters from the address bar after loading, but cannot erase earlier records or prevent the initial request.</p></section>
@@ -669,7 +674,7 @@ function buildMeta() {
   // (long-cache header on /assets/icons/** in firebase.json).
   write('assets/icons/sprite.svg', `<svg xmlns="http://www.w3.org/2000/svg">${Object.entries(iconBodies).map(([n, b]) => `<symbol id="i-${n}" viewBox="0 0 24 24">${b}</symbol>`).join('')}</svg>\n`);
   // llms.txt — a clean map of the site for AI search/answer engines.
-  write('llms.txt', `# ${site.name}\n\n> ${site.description} ${tools.length} tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, and user code in the HTML preview may contact external services. See the Privacy Policy.\n\n## Categories\n${categories.map((c) => `- [${c.name} tools](${pageUrl(`/categories/${c.id}/`)}): ${c.description}`).join('\n')}\n\n## Tools\n${tools.map((t) => `- [${t.name}](${pageUrl(`/tools/${t.id}/`)}): ${t.blurb}`).join('\n')}\n\n## Guides\n- [Practical guides](${pageUrl('/guides/')})\n${articles.map(a=>`- [${a.title}](${pageUrl(articlePath(a))}): ${a.description}`).join('\n')}\n\n## About this site\n- [About](${pageUrl('/about/')})\n- [Privacy Policy](${pageUrl('/privacy-policy/')})\n- [Terms of Use](${pageUrl('/terms/')})\n`);
+  write('llms.txt', `# ${site.name}\n\n> ${site.description} ${tools.length} tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, referenced Markdown images may contact their hosts, and user-run code in the HTML, JavaScript and Python playgrounds may contact external services. See the Privacy Policy.\n\n## Categories\n${categories.map((c) => `- [${c.name} tools](${pageUrl(`/categories/${c.id}/`)}): ${c.description}`).join('\n')}\n\n## Tools\n${tools.map((t) => `- [${t.name}](${pageUrl(`/tools/${t.id}/`)}): ${t.blurb}`).join('\n')}\n\n## Guides\n- [Practical guides](${pageUrl('/guides/')})\n${articles.map(a=>`- [${a.title}](${pageUrl(articlePath(a))}): ${a.description}`).join('\n')}\n\n## About this site\n- [About](${pageUrl('/about/')})\n- [Privacy Policy](${pageUrl('/privacy-policy/')})\n- [Terms of Use](${pageUrl('/terms/')})\n`);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pageUrl('/sitemap.xml')}\n`);
   write('manifest.webmanifest', JSON.stringify({
     name: site.name,

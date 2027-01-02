@@ -94,3 +94,6 @@ jobs:
           CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -n "$CHROMIUM_PATH"
           CHROMIUM_PATH="$CHROMIUM_PATH" node scripts/test-ux-browser.mjs
+
+      - name: All tool search identities and packaged crawlability
+        run: npm run test:tool-seo
