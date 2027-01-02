@@ -4,6 +4,21 @@
     <loc>https://i-have-tools.vercel.app/</loc>
   </url>
   <url>
+    <loc>https://i-have-tools.vercel.app/guides/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/guides/compress-images-for-web-and-upload-limits/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/guides/merge-pdf-files-in-correct-order/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/guides/fix-json-errors-without-changing-data/</loc>
+  </url>
+  <url>
+    <loc>https://i-have-tools.vercel.app/guides/convert-csv-to-json-preserve-leading-zeros/</loc>
+  </url>
+  <url>
     <loc>https://i-have-tools.vercel.app/categories/pdf/</loc>
   </url>
   <url>
@@ -98,6 +113,7 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/subtitle-converter/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/video-bitrate-calculator/</loc>
@@ -140,6 +156,7 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/pdf-text-extractor/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/pdf-text-watermark/</loc>
@@ -161,6 +178,7 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/audio-trimmer/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/audio-speed-changer/</loc>
@@ -288,6 +306,7 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/image-resizer/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/image-converter/</loc>
@@ -409,12 +428,14 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/pdf-to-image/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/pdf-merge/</loc>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/pdf-rotate/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/pdf-split/</loc>
@@ -430,6 +451,7 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/image-to-pdf/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/income-tax-calculator/</loc>
@@ -580,11 +602,11 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/pdf-compress/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/invoice-generator/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/salary-calculator/</loc>
@@ -596,7 +618,7 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/pdf-sign/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/svg-optimizer/</loc>
@@ -611,9 +633,11 @@
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/favicon-generator/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/image-exif-remover/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://i-have-tools.vercel.app/tools/voice-recorder/</loc>

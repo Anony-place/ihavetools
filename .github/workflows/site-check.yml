@@ -82,3 +82,9 @@ jobs:
           fi
           command -v pdftotext >/dev/null
           CHROMIUM_PATH="$CHROMIUM_PATH" npm run test:upgrades
+
+      - name: Editorial SEO routes and accessibility
+        run: |
+          CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROMIUM_PATH"
+          CHROMIUM_PATH="$CHROMIUM_PATH" npm run test:seo

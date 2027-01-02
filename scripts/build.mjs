@@ -9,7 +9,8 @@
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs'; // existsSync is imported with readdirSync near the sprite step below
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, categories, tools, toolsByCategory, categoryById, relatedTools } from '../assets/js/registry.js';
+import { articles, articlesForTool, articlesForCategory, editorialTool } from './editorial.mjs';
+import { site, categories, tools, toolsByCategory, categoryById, relatedTools, toolById } from '../assets/js/registry.js';
 import { iconRef as icon, icons as iconBodies, brandMark } from '../assets/js/icons.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -113,10 +114,10 @@ function headerHtml(home, withSearch = false) {
   return `<header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="${ROOT_PREFIX}">${brandMark('brand-mark')}iHaveTools</a>
-    <nav class="main-nav" aria-label="Primary">${drop} <a href="${ROOT_PREFIX}#all-tools">All tools</a> <a href="${ROOT_PREFIX}about/">About</a></nav>
+    <nav class="main-nav" aria-label="Primary">${drop} <a href="${ROOT_PREFIX}#all-tools">All tools</a> <a href="${ROOT_PREFIX}guides/">Guides</a> <a href="${ROOT_PREFIX}about/">About</a></nav>
     <div class="header-actions">${searchHtml}<button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">${icon('moon')}</button><button class="nav-toggle" type="button" aria-expanded="false" aria-label="Open menu">${icon('menu')}</button></div>
   </div>
-  <nav class="mobile-nav" aria-label="Mobile menu"><h3>Quick links</h3>${mobileList(popular6, (t) => `${ROOT_PREFIX}tools/${t.id}/`)}<h3>Categories</h3>${mobileList(categories, (c) => `${ROOT_PREFIX}categories/${c.id}/`)}</nav>
+  <nav class="mobile-nav" aria-label="Mobile menu"><h3>Quick links</h3>${mobileList([...popular6, {name:'Practical guides',id:'guides'}], (t) => t.id === 'guides' ? '/guides/' : `${ROOT_PREFIX}tools/${t.id}/`)}<h3>Categories</h3>${mobileList(categories, (c) => `${ROOT_PREFIX}categories/${c.id}/`)}</nav>
 </header>`;
 }
 
@@ -188,7 +189,7 @@ ${adBand}
     </div>
     <div class="footer-bottom">
       <span>© <span id="footer-year">2026</span> iHaveTools. All tools are free and run client-side.</span>
-      <span><a href="${ROOT_PREFIX}about/">About</a> · <a href="${ROOT_PREFIX}privacy-policy/">Privacy Policy</a> · <a href="${ROOT_PREFIX}terms/">Terms</a> · <a href="https://github.com/Anony-place/ihavetools">GitHub</a></span>
+      <span><a href="${ROOT_PREFIX}guides/">Guides</a> · <a href="${ROOT_PREFIX}about/">About</a> · <a href="${ROOT_PREFIX}privacy-policy/">Privacy Policy</a> · <a href="${ROOT_PREFIX}terms/">Terms</a> · <a href="https://github.com/Anony-place/ihavetools">GitHub</a></span>
       <span>Built for speed, privacy and everyday usefulness. <button class="install-app" type="button" hidden>Install app</button></span>
     </div>
   </div>
@@ -226,6 +227,26 @@ const breadcrumb = (items) => `<nav class="breadcrumb container" aria-label="Bre
 </ol></nav>`;
 
 /* ---------- homepage ---------- */
+/* ---------- editorial guides ---------- */
+const articlePath = a => `/guides/${a.slug}/`;
+const articleCards = items => `<div class="editorial-grid">${items.map(a=>`<article class="editorial-card"><h3><a href="${articlePath(a)}">${esc(a.title)}</a></h3><p>${esc(a.description)}</p><a class="section-link" href="${articlePath(a)}" aria-label="Read guide: ${esc(a.title)}">Read guide →</a></article>`).join('')}</div>`;
+const articleLinks = (items, heading = 'Practical guides') => items.length ? `<section class="editorial-links"><h2>${esc(heading)}</h2><ul>${items.map(a=>`<li><a href="${articlePath(a)}">${esc(a.title)}</a></li>`).join('')}</ul><p><a href="/guides/">Browse all guides →</a></p></section>` : '';
+const crumbsSchema = items => ({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],...items].map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:pageUrl(path)}))});
+function buildGuides() {
+  const content = `${breadcrumb([['Guides']])}<div class="container"><header class="page-head"><h1>Practical guides for everyday digital tasks</h1><p class="lede">Learn how to choose tools, follow practical workflows, verify results, and avoid common mistakes. These guides combine step-by-step explanations with links to free tools.</p></header></div><section class="section"><div class="container"><h2>Explore the guides</h2>${articleCards(articles)}</div></section>`;
+  write('guides/index.html',layout({bodyClass:'page-guides',title:'Practical Digital Guides | iHaveTools',description:'Learn practical workflows for PDFs, images, data, development and everyday digital tasks, with examples, limitations and links to free online tools.',canonical:pageUrl('/guides/'),content,jsonLd:[{'@context':'https://schema.org','@type':'CollectionPage',name:'Practical guides',url:pageUrl('/guides/'),description:'Practical guides with examples and related online tools.',isPartOf:{'@id':pageUrl('/')+'#site'}},{'@context':'https://schema.org','@type':'ItemList',itemListElement:articles.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.title,url:pageUrl(articlePath(a))}))},crumbsSchema([['Guides','/guides/']])]}));
+  for (const a of articles) {
+    const related = a.relatedTools.map(id=>toolById.get(id));
+    const sections = a.sections.map((s,i)=>`<section id="section-${i+1}"><h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}${s.bullets?.length?`<ul>${s.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}</section>`).join('');
+    const references = a.sources?.length ? `<section><h2>Sources and further reading</h2><ul>${a.sources.map(s=>`<li><a href="${esc(s.url)}">${esc(s.label)}</a></li>`).join('')}</ul></section>` : '';
+    const similar = articles.filter(other=>other.slug!==a.slug&&(a.relatedArticles?.includes(other.slug)||other.relatedTools.some(id=>a.relatedTools.includes(id)))).slice(0,4);
+    const content = `${breadcrumb([['Guides','/guides/'],[a.title]])}<article class="editorial-article container"><header class="page-head"><span class="kicker">iHaveTools guide</span><h1>${esc(a.title)}</h1><p class="lede">${esc(a.intro)}</p></header><nav class="editorial-toc" aria-label="In this guide"><h2>In this guide</h2><ol>${a.sections.map((s,i)=>`<li><a href="#section-${i+1}">${esc(s.heading)}</a></li>`).join('')}</ol></nav><div class="editorial-body">${sections}<section class="editorial-tools"><h2>Try these tools</h2><ul>${related.map(t=>`<li><a href="/tools/${t.id}/">${esc(t.name)}</a> — ${esc(t.blurb)}</li>`).join('')}</ul></section>${references}${articleLinks(similar,'Related guides')}</div><p><a href="/guides/">All practical guides →</a></p></article>`;
+    const canonical = pageUrl(articlePath(a));
+    const schema={'@context':'https://schema.org','@type':'Article',headline:a.title,description:a.description,url:canonical,mainEntityOfPage:canonical,inLanguage:'en',publisher:{'@type':'Organization',name:site.name,url:pageUrl('/')},isPartOf:{'@id':pageUrl('/')+'#site'}};
+    write(`guides/${a.slug}/index.html`,layout({bodyClass:'page-guide',title:a.title+' | '+site.name,description:metaDesc(a.description),canonical,content,ogType:'article',jsonLd:[schema,crumbsSchema([['Guides','/guides/'],[a.title,articlePath(a)]])]}));
+  }
+}
+
 function buildHome() {
   const allFeatured = tools.filter((t) => t.featured).sort((a, b) => b.popularity - a.popularity);
   const popular = tools.slice().sort((a, b) => b.popularity - a.popularity).slice(0, 12);
@@ -336,6 +357,9 @@ function buildHome() {
   </div>
 </section>
 
+<section class="section" id="guides">
+  <div class="container"><div class="section-head"><div><h2>Learn practical workflows</h2><p class="section-sub">Examples, checks and guides to help you get more from the tools.</p></div><a class="section-link" href="/guides/">All guides →</a></div>${articleCards(articles.slice(0,6))}</div>
+</section>
 <section class="section tint" id="about">
   <div class="container">
     <div class="privacy-strip">
@@ -397,6 +421,7 @@ ${breadcrumb([[c.name]])}
     <div class="card-grid cols-3">${list.map(toolCard).join('')}</div>
   </div>
 </section>${guideSection}
+${articlesForCategory(c.id).length ? `<section class="section"><div class="container"><h2>Guides for ${esc(c.name)} tasks</h2>${articleCards(articlesForCategory(c.id))}</div></section>` : ''}
 <section class="section tint">
   <div class="container">
     <div class="section-head"><div><h2>Other categories</h2></div><a class="section-link" href="${ROOT_PREFIX}#all-tools">All tools A–Z →</a></div>
@@ -426,7 +451,8 @@ ${breadcrumb([[c.name]])}
 }
 
 /* ---------- tool pages ---------- */
-function buildTool(t) {
+function buildTool(originalTool) {
+  const t = editorialTool(originalTool);
   const cat = categoryById.get(t.categories[0]);
   const related = relatedTools(t, 6);
   const faqs = faqsFor(t);
@@ -456,7 +482,7 @@ ${breadcrumb([[cat.name, `/categories/${cat.id}/`], [t.name]])}
 <section class="section tool-docs" style="padding-top:8px">
   <div class="container" style="max-width:860px">
     <section><h2>How to use ${esc(t.name)}</h2><ol class="howto">${t.steps.split('|').map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>
-    ${guideHtml(t)}
+    ${guideHtml(t)}${articlesForTool(t.id).length ? `\n    ${articleLinks(articlesForTool(t.id), 'Guides for this task')}` : ''}
     <section><h2>Why use the iHaveTools ${esc(t.name)}?</h2>
       <ul>
         <li><strong>Private by design</strong> — ${esc(privacy)}</li>
@@ -471,7 +497,7 @@ ${breadcrumb([[cat.name, `/categories/${cat.id}/`], [t.name]])}
 </section>`;
   write(`tools/${t.id}/index.html`, layout({
     bodyClass: 'page-tool',
-    title: t.name.length > 32 ? `${t.name} | ${site.name}` : `${t.name} — Free & Online | ${site.name}`,
+    title: t.seoTitle ? `${t.seoTitle} | ${site.name}` : t.name.length > 32 ? `${t.name} | ${site.name}` : `${t.name} — Free & Online | ${site.name}`,
     description: metaDesc(t.description),
     canonical: pageUrl(`/tools/${t.id}/`),
     // Top tools carry their own OG image (scripts/og.mjs); the rest share their category's.
@@ -636,8 +662,10 @@ function buildMeta() {
   // Creation dates and build time are not reliable modification dates.
   const entries = [
     { u: '/' },
+    { u: '/guides/' },
+    ...articles.map(a=>({u:articlePath(a)})),
     ...categories.map((c) => ({ u: `/categories/${c.id}/` })),
-    ...tools.map((t) => ({ u: `/tools/${t.id}/`, d: t.modified })),
+    ...tools.map((t) => ({ u: `/tools/${t.id}/`, d: editorialTool(t).modified })),
     ...STATIC_PAGES.map((id) => ({ u: `/${id}/` })),
   ];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(({ u, d }) => `  <url>\n    <loc>${pageUrl(u)}</loc>${d ? `\n    <lastmod>${d}</lastmod>` : ''}\n  </url>`).join('\n')}\n</urlset>\n`);
@@ -655,7 +683,7 @@ function buildMeta() {
   // (long-cache header on /assets/icons/** in firebase.json).
   write('assets/icons/sprite.svg', `<svg xmlns="http://www.w3.org/2000/svg">${Object.entries(iconBodies).map(([n, b]) => `<symbol id="i-${n}" viewBox="0 0 24 24">${b}</symbol>`).join('')}</svg>\n`);
   // llms.txt — a clean map of the site for AI search/answer engines.
-  write('llms.txt', `# ${site.name}\n\n> ${site.description} ${tools.length} tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, and user code in the HTML preview may contact external services. See the Privacy Policy.\n\n## Categories\n${categories.map((c) => `- [${c.name} tools](${pageUrl(`/categories/${c.id}/`)}): ${c.description}`).join('\n')}\n\n## Tools\n${tools.map((t) => `- [${t.name}](${pageUrl(`/tools/${t.id}/`)}): ${t.blurb}`).join('\n')}\n\n## About this site\n- [About](${pageUrl('/about/')})\n- [Privacy Policy](${pageUrl('/privacy-policy/')})\n- [Terms of Use](${pageUrl('/terms/')})\n`);
+  write('llms.txt', `# ${site.name}\n\n> ${site.description} ${tools.length} tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, and user code in the HTML preview may contact external services. See the Privacy Policy.\n\n## Categories\n${categories.map((c) => `- [${c.name} tools](${pageUrl(`/categories/${c.id}/`)}): ${c.description}`).join('\n')}\n\n## Tools\n${tools.map((t) => `- [${t.name}](${pageUrl(`/tools/${t.id}/`)}): ${t.blurb}`).join('\n')}\n\n## Guides\n- [Practical guides](${pageUrl('/guides/')})\n${articles.map(a=>`- [${a.title}](${pageUrl(articlePath(a))}): ${a.description}`).join('\n')}\n\n## About this site\n- [About](${pageUrl('/about/')})\n- [Privacy Policy](${pageUrl('/privacy-policy/')})\n- [Terms of Use](${pageUrl('/terms/')})\n`);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pageUrl('/sitemap.xml')}\n`);
   write('manifest.webmanifest', JSON.stringify({
     name: site.name,
@@ -678,6 +706,7 @@ function buildMeta() {
 
 /* ---------- run ---------- */
 rmSync(join(ROOT, 'categories'), { recursive: true, force: true });
+rmSync(join(ROOT, 'guides'), { recursive: true, force: true });
 const toolDirs = new Set(tools.map((t) => t.id));
 // remove stale tool directories not present in the registry
 import { readdirSync, existsSync } from 'node:fs';
@@ -691,9 +720,10 @@ if (existsSync(toolsRoot)) {
   }
 }
 buildHome();
+buildGuides();
 categories.forEach(buildCategory);
 tools.forEach(buildTool);
 buildStaticPages();
 build404();
 buildMeta();
-console.log(`\nBuild complete: ${tools.length} tools, ${categories.length} categories.`);
+console.log(`\nBuild complete: ${tools.length} tools, ${categories.length} categories, ${articles.length} practical guides.`);

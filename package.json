@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "iHaveTools \u2014 free, fast, privacy-first online tools. Static, dependency-free runtime.",
+  "description": "iHaveTools — free, fast, privacy-first online tools. Static, dependency-free runtime.",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
@@ -18,7 +18,8 @@
     "check": "node scripts/build.mjs && node scripts/test-tools.mjs && node scripts/test-dom.mjs && node scripts/test-chrome.mjs && node scripts/test-sw.mjs && node scripts/link-check.mjs",
     "test:browser": "node scripts/test-browser.mjs",
     "test:upgrades": "node scripts/test-upgrade-numbers.mjs && node scripts/test-upgrade-media.mjs && node scripts/test-upgrade-dev.mjs && node scripts/test-upgrade-site.mjs",
-    "package": "node scripts/build.mjs && node scripts/package-site.mjs"
+    "package": "node scripts/build.mjs && node scripts/package-site.mjs",
+    "test:seo": "node scripts/build.mjs && node scripts/package-site.mjs && node scripts/test-seo-browser.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",

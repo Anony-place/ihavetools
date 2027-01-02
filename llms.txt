@@ -194,7 +194,7 @@
 - [Cron Expression Parser](https://i-have-tools.vercel.app/tools/cron-expression-parser/): Translate 5-field cron schedules into plain English and preview the next 10 run dates.
 - [Python 3 Playground](https://i-have-tools.vercel.app/tools/python-playground/): Write and execute real Python 3 code in your browser via Pyodide WebAssembly.
 - [JavaScript Sandbox](https://i-have-tools.vercel.app/tools/javascript-playground/): Run ES2024 JavaScript in an isolated Web Worker with captured console output.
-- [PDF Compressor](https://i-have-tools.vercel.app/tools/pdf-compress/): Shrink PDF file sizes locally with lossless structure optimization or scan raster mode.
+- [PDF Compressor](https://i-have-tools.vercel.app/tools/pdf-compress/): Compare local PDF structure optimization with adjustable scan raster compression.
 - [Invoice Generator](https://i-have-tools.vercel.app/tools/invoice-generator/): Create clean, watermark-free PDF invoices with live preview, tax and discounts.
 - [Salary & Hourly Converter](https://i-have-tools.vercel.app/tools/salary-calculator/): Convert between hourly, daily, weekly, bi-weekly, monthly and annual pay rates.
 - [SQL Formatter & Validator](https://i-have-tools.vercel.app/tools/sql-formatter/): Format, minify and syntax-check SQL queries cleanly in your browser.
@@ -203,9 +203,16 @@
 - [Pomodoro Focus Timer](https://i-have-tools.vercel.app/tools/pomodoro-timer/): Distraction-free Pomodoro focus timer with live tab countdown, gentle chime and session log.
 - [CSS Gradient Generator](https://i-have-tools.vercel.app/tools/css-gradient-generator/): Design linear, radial & conic CSS gradients with presets, live preview and PNG wallpaper export.
 - [Favicon & App Icon Generator](https://i-have-tools.vercel.app/tools/favicon-generator/): Create favicon.ico, Apple Touch & Android PNG icons plus HTML tags — all locally.
-- [Image EXIF & Metadata Remover](https://i-have-tools.vercel.app/tools/image-exif-remover/): Strip GPS location, camera EXIF, XMP and IPTC metadata from photos locally.
+- [Image EXIF & Metadata Remover](https://i-have-tools.vercel.app/tools/image-exif-remover/): Remove supported photo metadata locally and review the cleaned output.
 - [Online Voice Recorder (WAV)](https://i-have-tools.vercel.app/tools/voice-recorder/): Record microphone audio with live waveform and download WAV or the supported native recording format.
 - [Markdown & Text to PDF](https://i-have-tools.vercel.app/tools/markdown-to-pdf/): Convert Markdown or plain text into clean, watermark-free multi-page PDFs locally.
+
+## Guides
+- [Practical guides](https://i-have-tools.vercel.app/guides/)
+- [How to compress images for the web and upload limits](https://i-have-tools.vercel.app/guides/compress-images-for-web-and-upload-limits/): Choose JPEG, WebP or PNG, reduce dimensions without stretching, and check actual file size and quality before uploading.
+- [How to merge PDF files in the right order](https://i-have-tools.vercel.app/guides/merge-pdf-files-in-correct-order/): Combine PDF documents and select individual pages, keep the intended sequence, and check the finished PDF before sharing.
+- [How to fix invalid JSON without changing your data](https://i-have-tools.vercel.app/guides/fix-json-errors-without-changing-data/): Diagnose JSON syntax errors, preserve long IDs and escaped text, and verify a JSON repair before using it in an app or configuration.
+- [How to convert CSV to JSON without losing leading zeros](https://i-have-tools.vercel.app/guides/convert-csv-to-json-preserve-leading-zeros/): Preserve product codes and other string identifiers, handle quoted fields and header names, and verify CSV-to-JSON output with practical examples.
 
 ## About this site
 - [About](https://i-have-tools.vercel.app/about/)

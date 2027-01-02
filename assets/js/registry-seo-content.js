@@ -141,7 +141,7 @@ export const TOOL_GUIDES = {
     { h: 'Tips for clean edits', list: [
       'Preview the selected range before exporting so clipped words or abrupt breaths can be adjusted immediately.',
       'Keep a small 0.1–0.2 second margin before speech starts to avoid harsh cut-ins.',
-      'Browser memory determines the practical maximum clip length; shorter clips decode and export almost instantly.',
+      'Browser memory determines the practical maximum clip length, and decode/export times depend on the device and input file.',
     ] },
     { h: 'Related audio workflows', links: [
       { id: 'audio-speed-changer', label: 'Audio Speed Changer', note: 'speed up, slow down or boost volume on the trimmed clip' },
@@ -416,7 +416,7 @@ export const TOOL_FAQS = {
   ],
   'audio-trimmer': [
     { q: 'Which input audio formats work in the trimmer?', a: 'Most formats supported by your browser’s Web Audio decoder, including MP3, WAV, OGG and M4A.' },
-    { q: 'Why does the trimmed download save as WAV?', a: 'Exporting 16-bit PCM WAV avoids double lossy compression and works reliably across every browser without server transcoding.' },
+    { q: 'Why does the trimmed download save as WAV?', a: 'Exporting 16-bit PCM WAV avoids another lossy encoding step after decoding when your browser supports the source. The browser decoder can resample audio; export cannot restore information lost in the source.' },
     { q: 'Does trimming upload my audio recording?', a: 'No. Decoding, preview playback and trimming happen locally on your device.' },
   ],
   'audio-speed-changer': [

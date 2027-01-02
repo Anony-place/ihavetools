@@ -1,0 +1,299 @@
+[
+  {
+    "slug": "compress-images-for-web-and-upload-limits",
+    "title": "How to compress images for the web and upload limits",
+    "description": "Choose JPEG, WebP or PNG, reduce dimensions without stretching, and check actual file size and quality before uploading.",
+    "intro": "A photo can look excellent yet be far larger than the website, email system or application form that needs it will accept. The quickest fix is not always a lower quality setting. Start with the destination: the file type it accepts, the maximum number of bytes, and the largest dimensions you actually need. Then work backwards to an image that meets those requirements without sacrificing useful detail.",
+    "sections": [
+      {
+        "heading": "Start with a file-size budget and pixel dimensions",
+        "paragraphs": [
+          "Imagine a website asks for a photo under 250 KiB and displays it at a maximum width of 900 pixels. A 3,600 × 2,400 camera image contains 8.64 million pixels; resizing it to 900 × 600 leaves 540,000 pixels, one-sixteenth as many. That does not guarantee a sixteenfold reduction in file size, because compression depends on the content, but you have eliminated a great deal of detail the site will never display at its target size.",
+          "Check the units on the destination. 250 KiB is 256,000 bytes; 250 KB in decimal units is 250,000 bytes. If the destination uses the latter, aiming for exactly 250 KiB could exceed its limit. Leave a little headroom, and compare the actual downloaded file size rather than a label rounded by your operating system."
+        ]
+      },
+      {
+        "heading": "Choose the format based on what is inside the image",
+        "paragraphs": [
+          "Photographs typically reward lossy compression, because many small variations can be represented efficiently. JPEG is a sensible first attempt for broad compatibility; WebP is worth comparing if the destination accepts it. Neither has a universal quality score: the same numbered setting in different encoders or formats need not preserve the same details.",
+          "For screenshots that contain small text, charts, UI elements or hard color boundaries, first try PNG. Its encoding preserves the canvas bitmap losslessly, although decoding, resizing and color conversion can still change the image from the original file. For logos or transparent illustrations, keep a format that supports transparency. A JPEG cannot retain a transparent background and the iHaveTools compressor composites it onto white. A converted image may also lose metadata that matters for your workflow."
+        ]
+      },
+      {
+        "heading": "A practical compression workflow",
+        "paragraphs": [
+          "Open the Image Compressor and use a duplicate of the original JPG, PNG or WebP. Decide output format before choosing size or quality. If it is a photograph you intend to use at 900 pixels, set maximum width to 900; smaller source images will not be enlarged. Begin at a quality setting around 80 and compare the result. That is an initial experiment, not an engineering standard.",
+          "If the destination imposes a specific limit, use the optional target-size mode for JPEG or WebP. It checks a limited selection of encoding qualities and returns a tested fit if it finds one. It will not automatically shrink dimensions to reach a requested number and cannot guarantee the optimal quality. If there is no fit, make a smaller version or reconsider the target and repeat."
+        ],
+        "bullets": [
+          "Select the required file format and maximum width.",
+          "Compare output size against the destination limit in bytes.",
+          "Inspect the preview, especially faces, fine text and edges.",
+          "Download, verify the actual file, and keep the unmodified source."
+        ]
+      },
+      {
+        "heading": "What to look for when inspecting compressed images",
+        "paragraphs": [
+          "Open the output at the size people will use it. For a product image, lettering on the label should remain readable and fine contours should not appear blotchy. Look at smooth skies or shadows for visible bands. Enlarge part of a screenshot and check the text. Repeat the comparison in the target format; a small output can be unusable if important edges or digits disappear.",
+          "Compression is not cropping. If an image has extra empty margins, remove those deliberately with the Image Cropper before compressing it. A crop changes what is shown, while a resize changes the pixel dimensions. Do not remove content that the recipient expects, such as a full scan of a document, and do not stretch one dimension to satisfy a width-and-height rule."
+        ]
+      },
+      {
+        "heading": "When the compressed output is larger",
+        "paragraphs": [
+          "An original image may already have been carefully optimized. Re-encoding with a different browser encoder can produce a larger file even with reduced quality. A flat graphic converted from PNG to JPEG may need many more bytes to describe sharp edges cleanly. If the original meets the target requirements, use it. Do not repeatedly compress the most recent JPEG: each lossy cycle can discard more detail. Instead, retry from the original.",
+          "The compressor performs image encoding in the browser, not through an image uploader. That does not mean every browser can process every image: input is limited to 100 MiB, output to 16,384 pixels per side and 40 million pixels in total, and device memory or format support may impose lower practical limits. Canvas export may discard animation and metadata. For multiple ordinary photos, use Bulk Image Resizer and Compressor, then inspect samples and outliers before sending the archive. No compression workflow makes a document safe to share if it contains visible private information."
+        ]
+      },
+      {
+        "heading": "Finish with a reusable checklist",
+        "paragraphs": [
+          "For a recurring task, save your destination’s format, dimensions and maximum byte allowance as notes. If you publish images in varied layouts, make a separate version for each intended size from the master file. Check each version once in the destination preview, because upload systems sometimes resize images again. The goal is the smallest file that still serves the person who will view it, not the lowest quality number you can select."
+        ]
+      }
+    ],
+    "relatedTools": [
+      "image-compressor",
+      "image-resizer",
+      "image-cropper",
+      "image-converter",
+      "bulk-image-resizer"
+    ],
+    "sources": [
+      {
+        "label": "WHATWG HTML: Canvas serialization",
+        "url": "https://html.spec.whatwg.org/multipage/canvas.html"
+      },
+      {
+        "label": "MDN Canvas toBlob reference",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
+      }
+    ],
+    "relatedArticles": [
+      "merge-pdf-files-in-correct-order"
+    ]
+  },
+  {
+    "slug": "merge-pdf-files-in-correct-order",
+    "title": "How to merge PDF files in the right order",
+    "description": "Combine PDF documents and select individual pages, keep the intended sequence, and check the finished PDF before sharing.",
+    "intro": "A merged PDF is often the simplest way to send a multi-part submission or a single reference packet. But putting files into one document is only half of the job: recipients must be able to find the right page, read it and trust that nothing important is missing. Before starting, decide which version of each source you want to include and which pages belong in the final packet.",
+    "sections": [
+      {
+        "heading": "Plan the order before opening the merger",
+        "paragraphs": [
+          "List the contents on paper or in a note. Say you want to combine three files: a two-page cover, a five-page report, and a three-page appendix. If you need all pages of the cover, pages 2 through 4 of the report, and pages 1 and 3 of the appendix, the finished PDF should contain exactly seven pages in that sequence: cover 1, cover 2, report 2, report 3, report 4, appendix 1, appendix 3.",
+          "Use short distinctive filenames for the inputs. A folder of files called final.pdf, final2.pdf and really-final.pdf is an easy way to select an old version. Preserve the originals in a separate location, especially if they contain annotations, form fields, signatures or bookmarks that do not belong to the copied output."
+        ]
+      },
+      {
+        "heading": "Combine selected pages in your chosen file order",
+        "paragraphs": [
+          "Open PDF Merge and add at least two PDF files. The queue determines which document appears first, so move the cover above the report rather than relying on the order your file picker happened to return. The individual range fields determine which pages to copy. For the example above, leave the cover range blank, enter 2-4 on the report, and enter 1,3 on the appendix. A blank field selects the entire file.",
+          "Ranges are one-based: page 1 means the first page of that input document, even if the printed footer says 0, i or 25. The tool sorts selected pages within a file into ascending order and includes a repeated selection only once. If you enter 3,1, it will copy pages 1 then 3, not page 3 then page 1. To repeat a page or use an alternate sequence, add separate instances of that file or use PDF Page Organizer for more control."
+        ]
+      },
+      {
+        "heading": "Understand page copying before combining originals",
+        "paragraphs": [
+          "The PDF Merge tool uses the browser's local pdf-lib library to copy selected pages into a new document. It does not deliberately reprint every source as an image, so text and image content usually remain usable as they were. A portrait letter and a landscape table can coexist in one output. Copying pages is not the same as copying an entire document and all its associated features, however.",
+          "Document-level outlines, interactive forms and attachments may be absent from a merged output. Title and author metadata may change, and digital signatures should not be assumed to remain valid after any document manipulation. If the recipient requires digitally signed originals, send those separately or ask how to package them. A password-protected PDF cannot be merged by this tool; only use an authorized unencrypted export."
+        ]
+      },
+      {
+        "heading": "Check technical limits before adding dozens of files",
+        "paragraphs": [
+          "The current queue accepts up to 20 PDFs, 200 MiB combined input, 500 selected pages and 200 MiB output. The output size limit is evaluated after generation. A device with limited available memory may fail with much smaller inputs because the library must hold source documents and copied pages while building the output. If a very large packet does not open or merge, create smaller logical volumes or ask whether the receiving system allows multiple uploads.",
+          "The filename extension alone does not make a file a PDF. If reading fails on one source, open it separately in a PDF viewer and re-export it from its original application if necessary. Do not simply rename another document's extension. When converting scans or photos into a packet, first check legibility and image dimensions, then create the source PDFs."
+        ]
+      },
+      {
+        "heading": "Review the finished PDF as if you received it",
+        "paragraphs": [
+          "Open the downloaded combined file before attaching it to a message or uploading it. Count pages, compare their order with your plan, and check portrait and landscape orientations. Find a phrase in a text-based page using your PDF viewer; make sure scanned pages remain readable at a normal zoom. If a page is missing, correct the queue and rebuild instead of silently sending an incomplete packet."
+        ],
+        "bullets": [
+          "Compare the actual page count with the expected total.",
+          "Inspect the first and last page of each source's section.",
+          "Check that small text and scanned images remain readable.",
+          "Confirm that unrelated or confidential pages were excluded.",
+          "Check the output file size against the destination's limit."
+        ]
+      },
+      {
+        "heading": "Merging, compressing and sharing are different steps",
+        "paragraphs": [
+          "Merging is about grouping pages. It is not meant to reduce file size, and removing pages does not always save an amount proportional to their count. If you need a smaller document, consider the PDF Compress tool separately and inspect its result; any change to images can affect legibility. If you need to send a single extract, use PDF Split instead of making a copy of the whole packet.",
+          "The merger processes selected files locally in your browser. That reduces the need to send the source PDFs to an external merging service, but does not make the files anonymous. Review names, personal details and visible sensitive data before distribution. Choosing not to include a page is not a guarantee that all other document information has been redacted. Use an appropriate redaction tool and verify the output where genuine redaction is required."
+        ]
+      }
+    ],
+    "relatedTools": [
+      "pdf-merge",
+      "pdf-organizer",
+      "pdf-split",
+      "pdf-compress",
+      "image-to-pdf"
+    ],
+    "sources": [
+      {
+        "label": "pdf-lib PDFDocument API",
+        "url": "https://pdf-lib.js.org/docs/api/classes/pdfdocument"
+      }
+    ],
+    "relatedArticles": [
+      "compress-images-for-web-and-upload-limits"
+    ]
+  },
+  {
+    "slug": "fix-json-errors-without-changing-data",
+    "title": "How to fix invalid JSON without changing your data",
+    "description": "Diagnose JSON syntax errors, preserve long IDs and escaped text, and verify a JSON repair before using it in an app or configuration.",
+    "intro": "An error from a JSON parser does not necessarily mean the data itself is wrong. A quotation mark or bracket might be missing, or something copied from JavaScript might contain syntax that JSON does not accept. A good repair fixes the syntax first and then checks whether the resulting structure still represents the intended values.",
+    "sections": [
+      {
+        "heading": "Distinguish JSON from JavaScript source code",
+        "paragraphs": [
+          "A JavaScript object expression can contain conveniences that ordinary JSON does not permit. Standard JSON requires quoted object member names, strings surrounded by double quotes, and valid literals true, false or null. Numbers use decimal notation and may include an exponent. Comments, trailing commas, single quotes, undefined and NaN do not belong in standard JSON.",
+          "For example, the JavaScript-style text {id: '001', active: true,} is not valid JSON. The valid form is {\"id\":\"001\",\"active\":true}. Notice that the ID stays inside quotation marks. Changing it from a string to 1 would describe different data, not just fix punctuation."
+        ]
+      },
+      {
+        "heading": "Repair errors one at a time",
+        "paragraphs": [
+          "Paste a copy into JSON Formatter and choose Format. The tool reports a syntax problem with a line and column. Start with that location, but also inspect the immediately preceding text: missing closing quotes or commas can make the parser notice a later character instead of the actual omission. Re-run after each edit and stop to confirm meaning whenever an error could have more than one valid repair.",
+          "Try a small example: {\"name\":\"Demo\" \"enabled\":false}. The missing comma belongs between the string and the next key, giving {\"name\":\"Demo\",\"enabled\":false}. A different example, {\"tags\":[\"a\",\"b\"],}, contains an extra comma after the array. Removing the final comma yields a valid object. When an array or object ends unexpectedly, count its nested opening and closing delimiters rather than automatically appending a bracket."
+        ],
+        "bullets": [
+          "Check double quotes around object keys and string values.",
+          "Check commas between items, never after the final item.",
+          "Pair opening and closing braces and brackets.",
+          "Confirm whether each value should be a string, number, object, array, boolean or null."
+        ]
+      },
+      {
+        "heading": "Preserve values that look like numbers",
+        "paragraphs": [
+          "Suppose a system returns a record with an identifier \"00042\", or an integer written as 9007199254740993. A leading-zero identifier belongs in a string; JSON numbers cannot have arbitrary leading zeros. The larger integer is also outside the integer range for which ordinary binary floating-point JSON implementations reliably agree on exact values. An editor that parses into those numeric types and serializes the result may alter it.",
+          "The iHaveTools formatter is designed to preserve original number tokens, string tokens and object key order when formatting or minifying. Use JSON Validator to check grammar separately. If you intend to load the output into an application, review how that application's parser handles numeric precision, duplicate object keys and escaping. Valid syntax does not make a large numeric identifier safe for every consumer."
+        ]
+      },
+      {
+        "heading": "Escaped quotes, newlines and backslashes",
+        "paragraphs": [
+          "A description can contain punctuation or even line breaks without violating JSON, but the characters inside the string must use JSON's escaping rules. The valid text {\"label\":\"He said \\\"OK\\\"\"} represents a value containing actual quotation marks. Similarly, a Windows-style file path can be expressed as {\"path\":\"C:\\\\work\\\\demo.txt\"}; each doubled backslash in the JSON representation is one backslash in the value.",
+          "Do not perform a global replacement of every single quote with a double quote. A single quote can be an ordinary character inside a correctly quoted string, such as a name. A blanket replacement could create new errors or change real data. Use JSON String Escape on a standalone string if you need to prepare it for embedding, then check how it fits into the surrounding JSON document."
+        ]
+      },
+      {
+        "heading": "Choose formatting or minification after validation",
+        "paragraphs": [
+          "Pretty-printing adds structure through whitespace and indentation so people can inspect nested objects and arrays. Minification removes unnecessary formatting whitespace to reduce the text size. For example, the minified JSON {\"items\":[1,2]} is 15 ASCII bytes, whereas the same data with indentation and line breaks is longer. Whitespace within a quoted string is data and must not be removed.",
+          "Use formatted JSON for code reviews or debugging and compact JSON when the receiving system benefits from smaller transport text. Neither approach fixes a missing required key, mismatched data type or business rule. Compare the repaired document against the original intent. JSON Compare is useful for inspecting two valid structures, and JSON Pointer Lookup can locate a particular nested value."
+        ]
+      },
+      {
+        "heading": "Protect sensitive data while debugging",
+        "paragraphs": [
+          "Formatting in iHaveTools takes place in the browser; the related tree view is bounded and read-only, not an editor for arbitrary large data. Large or malformed input can still exceed device or tool limits. If the original contains production credentials, access tokens or personal information, prefer a small redacted fixture that reproduces the syntax problem. Browser extensions may have access to page contents, and optional share links can contain inputs. Never share one containing confidential text.",
+          "After the repair, validate the syntax and test the document in the intended application using non-sensitive sample data. A syntax repair is complete only when the values and structural relationships still mean what they were supposed to mean. Keep an untouched source copy so you can explain every substantive change."
+        ]
+      }
+    ],
+    "relatedTools": [
+      "json-formatter",
+      "json-validator",
+      "json-minifier",
+      "json-compare",
+      "json-string-escape",
+      "json-pointer-lookup"
+    ],
+    "sources": [
+      {
+        "label": "RFC 8259: The JSON Data Interchange Format",
+        "url": "https://www.rfc-editor.org/rfc/rfc8259.html"
+      }
+    ],
+    "relatedArticles": [
+      "convert-csv-to-json-preserve-leading-zeros"
+    ]
+  },
+  {
+    "slug": "convert-csv-to-json-preserve-leading-zeros",
+    "title": "How to convert CSV to JSON without losing leading zeros",
+    "description": "Preserve product codes and other string identifiers, handle quoted fields and header names, and verify CSV-to-JSON output with practical examples.",
+    "intro": "CSV is convenient for tabular exports and JSON is convenient for many application imports. Yet a simple conversion can silently alter information: the code 001 turns into 1, a quoted comma gets interpreted as another column, or two identical headers collapse into one JSON object key. Start by deciding the meaning of each field, not by guessing a type from the way its characters look.",
+    "sections": [
+      {
+        "heading": "Start with a tiny example you can check manually",
+        "paragraphs": [
+          "Imagine an inventory export with the header code,name,stock followed by a row 001,\"Notebook, ruled\",12 and another row 002,\"Pencil\",5. There are three columns per record. The comma inside the quoted product name belongs to the name, not to a fourth column.",
+          "With the iHaveTools CSV to JSON tool, use comma as the delimiter, enable the header option and leave type inference disabled. The first record should be represented as {\"code\":\"001\",\"name\":\"Notebook, ruled\",\"stock\":\"12\"}. Both the identifier and the quantity are strings in this mode. The second record should similarly retain \"002\". Review those sample values before converting your complete export."
+        ]
+      },
+      {
+        "heading": "Preserve identifiers as text, even when they look numeric",
+        "paragraphs": [
+          "Product IDs, postal codes, reference numbers and ticket labels may be composed entirely of digits without representing quantities. An identifier such as 001 is not necessarily interchangeable with 1. Leading zeros may encode a category or a fixed-width naming rule. An identifier with twenty digits may also be too large for exact representation in some numeric parsers.",
+          "The converter keeps values as strings unless you enable automatic type inference. Even its inference mode preserves leading-zero identifiers and unsafe numbers as strings, but other values may change or decimals may round. Leave inference off when you are unsure or when any column holds identifiers. If your destination requires stock to be a number while preserving code as text, apply an explicit conversion to the stock field in your receiving application's import process and retain the code as a string. Avoid a global setting if different columns require different treatment."
+        ],
+        "bullets": [
+          "Keep reference labels and fixed-width codes as strings.",
+          "Convert genuine measured quantities only when you know the destination type.",
+          "Review decimal precision when importing numeric values.",
+          "Keep the unmodified CSV to compare against the JSON."
+        ]
+      },
+      {
+        "heading": "Recognize delimiters, quoted fields and embedded lines",
+        "paragraphs": [
+          "Not every file ending in .csv uses commas. A spreadsheet configured for another locale may export semicolon-separated values; other data may use tabs or pipes. Match the delimiter to the actual file, rather than the punctuation you would prefer. If an entire record appears under one field, a delimiter mismatch is one likely cause.",
+          "Standard comma-separated values allow fields enclosed by double quotes, including content with commas or line breaks. Two consecutive double quotation marks inside a quoted field represent one literal quotation mark. A cell containing a product description with a comma must remain one value. Similarly, a description containing a newline is still one field, not a new record, if it is quoted correctly."
+        ]
+      },
+      {
+        "heading": "Choose header names and columns deliberately",
+        "paragraphs": [
+          "If your CSV includes a header, enable the first-row header option so it determines the object keys rather than becoming another record. The converter preserves whitespace in header names, supplies generated names for blank headers and rejects duplicates. A heading named ` city ` is different from `city`; the extra spaces can matter to the application that reads it.",
+          "If you need to rename columns, supply a JSON array with one distinct string for each source column, such as [\"productCode\",\"description\",\"stock\"]. The header switch still controls whether the first row becomes data. To select just stock and code, enter 3,1 as the column positions. JSON objects should not depend on member order, however: an application must use the keys rather than assume that a quantity always appears before an identifier."
+        ]
+      },
+      {
+        "heading": "Check the conversion using counts and values",
+        "paragraphs": [
+          "A CSV export with a header and 50 data records should generally produce an array of 50 objects, assuming there are no extra rows or malformed records. Choose several rows spread across the beginning, middle and end. Compare identifiers with leading zeros, descriptions containing punctuation, empty cells and any important decimal quantities. Use JSON Formatter if you need a readable tree or a formatted result.",
+          "For further diagnosis, use CSV Viewer to inspect columns and CSV Column Extractor to make a small copy containing only the relevant fields. Do not assume a blank cell and missing field mean the same thing in your destination schema; confirm what the converter actually returns and how the importer interprets it. A grammatically valid JSON array can still violate application requirements."
+        ]
+      },
+      {
+        "heading": "Know the limits and keep private data controlled",
+        "paragraphs": [
+          "The current converter accepts up to 1,000,000 characters, 10,000 rows, 256 columns and 250,000 cells. Local file import requires UTF-8 and permits up to 10 MiB, subject to the text limits. If the file was exported with an older character encoding, use the exporting application to save a UTF-8 copy. Do not remove or rewrite original data merely to fit a tool's format.",
+          "Conversion runs in the browser, but for a confidential export use redacted examples and avoid sharing links that embed input values. Do not open untrusted CSV contents in a spreadsheet with active formulas without checking the import settings. When converting back using JSON to CSV, check the resulting column order, escaping and string representation again. The goal is not only valid syntax; the meaning of the records must survive the change in format."
+        ]
+      }
+    ],
+    "relatedTools": [
+      "csv-to-json",
+      "csv-viewer",
+      "csv-column-extractor",
+      "json-to-csv",
+      "json-formatter",
+      "json-validator"
+    ],
+    "sources": [
+      {
+        "label": "RFC 4180: CSV format",
+        "url": "https://www.rfc-editor.org/rfc/rfc4180.html"
+      },
+      {
+        "label": "RFC 8259: JSON format",
+        "url": "https://www.rfc-editor.org/rfc/rfc8259.html"
+      }
+    ],
+    "relatedArticles": [
+      "fix-json-errors-without-changing-data"
+    ]
+  }
+]
