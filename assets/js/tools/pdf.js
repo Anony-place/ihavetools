@@ -745,7 +745,11 @@ const defs = {
     const listWrap = h('div', { class: 'file-list' });
     const status = statusLine('Add two or more PDFs. Use ↑/↓ to reorder.');
     const grid = statsGrid();
-    const updateGrid = () => { revision++; status.set('List updated. Start the action when ready.', 'info'); grid.set([
+    const updateGrid = () => { revision++;
+      const count=listWrap.children.length;
+      mergeButton.disabled = count < 2;
+      clearButton.disabled = count === 0;
+      status.set(count < 2 ? 'Add at least two PDFs to merge.' : 'List updated. Start the action when ready.', 'info'); grid.set([
       { label: 'Files', value: String(listWrap.children.length) },
       { label: 'Total size', value: fmtBytes([...listWrap.children].reduce((s, row) => s + row.file.size, 0)) },
     ]); };
@@ -767,7 +771,7 @@ const defs = {
       }
       updateGrid();
       const count = listWrap.children.length;
-      status.set(`${count} PDF${count === 1 ? '' : 's'} ready. Reorder if needed, then Merge.`, 'info');
+      status.set(count < 2 ? '1 PDF ready. Add another PDF to merge.' : `${count} PDFs ready. Reorder if needed, then Merge.`, 'info');
     };
     const zone = makeZone(true, onFiles, 'Choose PDF files or drop them here', () => { revision++; grid.replaceChildren(); zone.clear(); status.set('Selection rejected: each file must be within 200 MiB. Existing list was kept.', 'error'); });
     const run = async () => {
@@ -812,13 +816,13 @@ const defs = {
         status.set(`Merged ${ordered.length} files into one PDF with ${pages} pages — download started ✓`, 'success');
       } catch (e) { if (current()) status.set(e.message, 'error'); }
     };
+    const mergeButton = btn({ label: 'Merge PDFs', icon: 'layers', onClick: run, disabled:true });
+    const clearButton = btn({ label:'Clear list',variant:'ghost',icon:'x',disabled:true,onClick:()=>{ listWrap.replaceChildren(); updateGrid(); status.set('Cleared. Add two or more PDFs to merge.'); }});
     root.append(zone, listWrap,
       h('p', {class:'hint', text:'Up to 20 PDFs, 200 MiB combined, 500 selected pages and 200 MiB output. Optional ranges select pages in ascending order; duplicates are included once per file. Leave blank for all pages. Processing may require substantial device memory.'}),
-      actionsRow(
-        btn({ label: 'Merge PDFs', icon: 'layers', onClick: run }),
-        btn({ label: 'Clear list', variant: 'ghost', icon: 'x', onClick: () => { listWrap.replaceChildren(); updateGrid(); status.set('Cleared.'); } })),
+      actionsRow(mergeButton, clearButton),
       grid, status,
-      privacyNote('Processed locally, never uploaded. Copied pages may not preserve forms, bookmarks, attachments or digital signatures; inspect your output.'));
+      privacyNote('Copied pages may not preserve forms, bookmarks, attachments or digital signatures; inspect your output.'));
   },
 
   'pdf-split'(root) {

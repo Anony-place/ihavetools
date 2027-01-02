@@ -814,20 +814,25 @@ const defs = {
     const indent = select({ id: 'indent', options: [{ v: 2, t: '2 spaces' }, { v: 4, t: '4 spaces' }, { v: 1, t: '1 space' }, { v: 3, t: '3 spaces' }], value: '2' });
     const status = statusLine('Ready.');
     const out = resultPanel({ label: 'Formatted JSON', download: true, downloadName: 'formatted.json', downloadMime: 'application/json;charset=utf-8' });
+    const outputButtons = [...out.panel.querySelectorAll('.result-head button')];
+    const syncOutputButtons = () => outputButtons.forEach(b => {b.disabled = !out.text;});
+    const emptyOutput = message => {out.placeholder(message);syncOutputButtons();};
+    const setOutput = text => {out.set(text);syncOutputButtons();};
+    syncOutputButtons();
     const tree = h('div', { class: 'json-tree' });
-    const invalidate = () => { tree.replaceChildren(); out.placeholder(); status.set('Input or indentation changed. Run again.', 'info'); };
+    const invalidate = () => { tree.replaceChildren(); emptyOutput(); status.set('Input or indentation changed. Run again.', 'info'); };
     inp.addEventListener('input', invalidate); indent.addEventListener('change', invalidate);
     const run = (mode) => {
       const src = inp.value;
-      if (!src.trim()) { status.set('Paste some JSON first.', 'warning'); out.placeholder('Paste JSON above, then click Format or Minify.'); return; }
+      if (!src.trim()) { status.set('Paste some JSON first.', 'warning'); emptyOutput('Paste JSON above, then click Format or Minify.'); return; }
       try {
         const result = mode === 'minify' ? jsonMinify(src) : jsonFormat(src, Number(indent.value));
-        out.set(result);
+        setOutput(result);
         const before = new Blob([src]).size, after = new Blob([result]).size;
         const duplicates = validateJson(src).duplicateKeys;
         status.set(duplicates.length ? `Formatted with duplicate keys preserved. Other parsers may overwrite them. ${fmtBytes(before)} → ${fmtBytes(after)}.` : `Valid JSON ✓ — ${fmtBytes(before)} → ${fmtBytes(after)}.`, duplicates.length ? 'warning' : 'success');
       } catch (e) {
-        out.placeholder();
+        emptyOutput();
         status.set(e.line != null ? `Line ${e.line}, column ${e.column}: ${e.message}` : e.message, 'error');
       }
     };
@@ -876,17 +881,16 @@ const defs = {
         status.set('Tree ready. Expand items to inspect.', 'success');
       } catch (e) { status.set(e.message, 'error'); }
     };
-    root.append(
-      field({ label: 'JSON input', control: inp }),
+    const editor = h('div', {class:'json-editor-input'},
+      field({ label: 'JSON input', control: inp, hint: 'Replace the example with your JSON, or clear it to start fresh.' }),
       actionsRow(
         btn({ label: 'Format', icon: 'braces', onClick: () => run('format') }),
         btn({ label: 'Minify', variant: 'secondary', icon: 'minimize', onClick: () => run('minify') }),
         btn({ label: 'View tree', variant: 'secondary', onClick: showTree }),
-        btn({ label: 'Clear', variant: 'ghost', icon: 'x', onClick: () => { inp.value = ''; tree.replaceChildren(); out.placeholder(); status.set('Cleared.'); inp.focus(); } }),
-        h('span', { style: 'display:inline-flex;align-items:center;gap:8px;margin-left:auto' }, h('label', { for: 'indent', class: 'hint', text: 'Indent' }), indent),
-      ),
-      status, tree, h('br'), out.panel,
-    );
+        btn({ label: 'Clear', variant: 'ghost', icon: 'x', onClick: () => { inp.value = ''; tree.replaceChildren(); emptyOutput(); status.set('Cleared.'); inp.focus(); } }),
+        h('span', { class: 'json-indent' }, h('label', { for: 'indent', class: 'hint', text: 'Indent' }), indent),
+      ), status);
+    root.append(h('div', {class:'json-editor-workspace'}, editor, h('div', {}, out.panel, tree)));
     inp.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run('format'); });
   },
 

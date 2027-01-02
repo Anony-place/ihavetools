@@ -54,13 +54,14 @@
 <nav class="breadcrumb container" aria-label="Breadcrumb"><ol>
 <li><a href="/">Home</a></li><li><a href="/categories/pdf/">PDF &amp; Documents</a></li><li><span aria-current="page">PDF Text Watermark</span></li>
 </ol></nav>
-<div class="container">
-  <header class="page-head">
-    <span class="kicker"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-file-text"/></svg> PDF &amp; Documents</span>
-    <h1>PDF Text Watermark</h1>
-    <p class="lede">Add centered black text with adjustable size and opacity to selected pages of an unencrypted PDF locally. Watermarks are not redaction or access control.</p>
-    <span class="privacy-note"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-shield-check"/></svg> Your file is processed locally in your browser and is not uploaded.</span>
-    <div class="page-head-actions">
+<div class="container tool-intro">
+  <header class="page-head tool-page-head">
+    <div class="tool-heading">
+      <h1><span class="tool-heading-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-file-text"/></svg></span><span>PDF Text Watermark</span></h1>
+      <p class="lede">Add centered black text with adjustable size and opacity to selected pages of an unencrypted PDF locally. Watermarks are not redaction or access control.</p>
+      <p class="privacy-note"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-shield-check"/></svg> <span>Your file is processed locally in your browser and is not uploaded.</span></p>
+    </div>
+    <div class="page-head-actions" aria-label="Tool shortcuts">
       <button type="button" class="btn btn-secondary btn-sm" data-fav-toggle="pdf-text-watermark" aria-pressed="false" title="Save to favourites"><span style="display:inline-flex"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-star"/></svg></span> <span data-fav-label>Add to favourites</span></button>
       <button type="button" class="btn btn-secondary btn-sm" data-copy-link title="Copy a clean link to this page without inputs"><span style="display:inline-flex"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-link"/></svg></span> <span data-copy-label>Copy page link</span></button>
     </div>
@@ -68,7 +69,8 @@
 </div>
 <div class="container tool-wrap">
   <div class="tool-panel">
-    <noscript><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <noscript><style>.tool-loading{display:none!important}</style><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <div class="tool-loading" role="status">Loading tool…</div>
     <div id="tool-app" data-tool-id="pdf-text-watermark"></div>
   </div>
   <nav class="workflow-strip" aria-label="Continue your workflow"><span class="workflow-head">Continue your workflow</span><div class="workflow-links"><a class="workflow-link" href="/tools/pdf-page-size-inspector/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-file-text"/></svg></span><span>PDF Page Size Inspector</span><span class="workflow-arrow" aria-hidden="true">→</span></a><a class="workflow-link" href="/tools/pdf-organizer/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-layers"/></svg></span><span>PDF Page Organizer</span><span class="workflow-arrow" aria-hidden="true">→</span></a><a class="workflow-link" href="/tools/pdf-rotate/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-refresh"/></svg></span><span>PDF Rotate</span><span class="workflow-arrow" aria-hidden="true">→</span></a></div></nav>
@@ -130,7 +132,7 @@
   </div>
 </footer>
 <script type="module" src="/assets/js/site.js"></script>
-<script type="module">import { mount } from '/assets/js/tools/pdf.js'; mount('pdf-text-watermark');</script>
+<script type="module">import('/assets/js/tools/pdf.js').then(({mount}) => mount('pdf-text-watermark')).catch(() => { const app = document.getElementById('tool-app'); const message = document.createElement('p'); message.className = 'error-banner'; message.setAttribute('role', 'alert'); message.textContent = 'The tool could not load. Check your connection and refresh this page.'; app.replaceChildren(message); });</script>
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </body>
 </html>

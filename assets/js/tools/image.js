@@ -310,7 +310,7 @@ const defs = {
   'image-compressor'(root) {
     const zone = imageZone({ accept: 'image/*', title: 'Choose an image or drop it here', sub: 'JPG, PNG or WebP — processed locally, never uploaded' });
     const quality = input({ type: 'range', min: 5, max: 100, value: '80' });
-    const qualityOut = h('span', { class: 'hint', text: '80%' });
+    const qualityOut = h('output', { 'aria-hidden':'true', text: '80%' });
     quality.addEventListener('input', () => { qualityOut.textContent = `${quality.value}%`; });
     const fmtSel = select({ options: [{ v: 'jpeg', t: 'JPEG' }, { v: 'webp', t: 'WebP' }, { v: 'png', t: 'PNG' }], value: 'jpeg' });
     const target = input({ type: 'number', min: 1, max: 51200, step: 1, placeholder: 'optional' });
@@ -372,24 +372,28 @@ const defs = {
           ...(targetResult ? [{label:'Tested quality', value:`${targetResult.quality}%`}] : []),
           { label: 'Dimensions', value: `${w} × ${h0}` },
         ]);
-        previews.show(blob, (url) => h('div', {},
-          h('img', { class: 'img-preview', src: url, alt: 'Compressed preview', style: 'margin-top:12px' }),
-          h('div', { style: 'margin-top:10px' },
-            h('button', { type: 'button', class: 'btn btn-primary', onclick: () => {
-              downloadImage(blob, `compressed-${baseName(selected.name)}.${EXT_BY_FMT[fmt]}`);
-            } }, 'Download compressed image'))));
+        previews.show(blob, (url) => h('div', {class:'compression-result'},
+          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => {
+            downloadImage(blob, `compressed-${baseName(selected.name)}.${EXT_BY_FMT[fmt]}`);
+          } }, 'Download compressed image'),
+          h('img', { class: 'img-preview', src: url, alt: 'Compressed preview' })));
         const outcome = `${fmtBytes(file.size)} → ${fmtBytes(blob.size)} (${change}).`;
         if (blob.size >= file.size) status.set(`Done — ${outcome} Try different dimensions, quality or format if you need a smaller file.`, 'warning');
         else status.set(`Compressed ✓ ${outcome}${targetResult ? ' Target met using a tested quality.' : ''}`, 'success');
       } catch (e) { if (file === selected && revision === token) { grid.replaceChildren(); previews.clear(); status.set(e.message, 'error'); } }
     };
+    quality.id = 'compress-quality';
+    quality.setAttribute('aria-describedby', 'compress-quality-hint');
+    const qualityField = h('div',{class:'field'},
+      h('label',{for:'compress-quality',text:'Quality (%)'}),
+      h('div',{class:'quality-display'},quality,qualityOut),
+      h('span',{class:'hint',id:'compress-quality-hint',text:'JPEG/WebP only; ignored when a target is set.'}));
     root.append(zone,
-      h('div', { class: 'field-row', style: 'margin-top:14px;align-items:end' },
-        field({ label: 'Quality (%)', control: quality, hint: 'JPEG/WebP only; ignored when a target is set.' }), qualityOut,
-        field({ label: 'Output format', control: fmtSel }),
+      h('div', { class: 'compression-settings' },
+        field({ label: 'Output format', control: fmtSel }), qualityField,
         field({ label: 'Max width (px)', control: maxW, hint: 'Blank keeps original size' }),
-        field({ label: 'Target size (KiB)', control: target, hint: 'Optional JPEG/WebP quality search. 1 KiB = 1,024 bytes; may fail at these dimensions.' })),
-      actionsRow(btn({ label: 'Compress', icon: 'minimize', onClick: run })),
+        field({ label: 'Target size (KiB)', control: target, hint: 'Optional for JPEG/WebP. Clear for PNG. 1 KiB = 1,024 bytes; target may not be achievable.' })),
+      h('div',{class:'action-row compression-action'},btn({ label: 'Compress', icon: 'minimize', onClick: run })),
       status, grid, preview,
       privacyNote('Processed locally, never uploaded. Canvas output may discard metadata and animation. JPEG flattens transparency onto white. Output is limited to 16,384 px per side and 40 million pixels; input is limited to 100 MiB.'));
   },

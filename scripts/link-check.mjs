@@ -302,7 +302,11 @@ test('static assets referenced by pages exist (css, js, icons, vendor)', () => {
 test('each tool page loads exactly one tool module entry', () => {
   for (const t of tools) {
     const html = readFileSync(join(ROOT, 'tools', t.id, 'index.html'), 'utf8');
-    assert.match(html, new RegExp(`import \\{ mount \\} from '/assets/js/tools/[a-z]+\\.js'; mount\\('${t.id}'\\);`), `${t.id} module entry malformed`);
+    const entries = [...html.matchAll(/import\('([^']+)'\)\.then\(\(\{mount\}\) => mount\('([^']+)'\)\)/g)];
+    assert.equal(entries.length, 1, `${t.id} must load exactly one tool module`);
+    assert.equal(entries[0][1], `/assets/js/tools/${t.engine}.js`, `${t.id} module path mismatch`);
+    assert.equal(entries[0][2], t.id, `${t.id} module target mismatch`);
+    assert.match(html, /The tool could not load\. Check your connection and refresh this page\./, `${t.id} missing load error fallback`);
   }
 });
 console.log('\n── Performance & trust invariants ──');

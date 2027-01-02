@@ -54,13 +54,14 @@
 <nav class="breadcrumb container" aria-label="Breadcrumb"><ol>
 <li><a href="/">Home</a></li><li><a href="/categories/converters/">Converters</a></li><li><span aria-current="page">Data Storage Converter</span></li>
 </ol></nav>
-<div class="container">
-  <header class="page-head">
-    <span class="kicker"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-database"/></svg> Converters</span>
-    <h1>Data Storage Converter</h1>
-    <p class="lede">Convert bits, bytes, KB, MB, GB and TB in decimal units, plus KiB, MiB, GiB and TiB in binary units — with every equivalent shown in one table.</p>
-    <span class="privacy-note"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-shield-check"/></svg> Calculations and text processing happen in your browser. Optional share links can contain inputs; see the Privacy Policy.</span>
-    <div class="page-head-actions">
+<div class="container tool-intro">
+  <header class="page-head tool-page-head">
+    <div class="tool-heading">
+      <h1><span class="tool-heading-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-database"/></svg></span><span>Data Storage Converter</span></h1>
+      <p class="lede">Convert bits, bytes, KB, MB, GB and TB in decimal units, plus KiB, MiB, GiB and TiB in binary units — with every equivalent shown in one table.</p>
+      <p class="privacy-note"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-shield-check"/></svg> <span>Calculations and text processing happen in your browser. Optional share links can contain inputs; see the Privacy Policy.</span></p>
+    </div>
+    <div class="page-head-actions" aria-label="Tool shortcuts">
       <button type="button" class="btn btn-secondary btn-sm" data-fav-toggle="data-storage-converter" aria-pressed="false" title="Save to favourites"><span style="display:inline-flex"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-star"/></svg></span> <span data-fav-label>Add to favourites</span></button>
       <button type="button" class="btn btn-secondary btn-sm" data-copy-link title="Copy a clean link to this page without inputs"><span style="display:inline-flex"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-link"/></svg></span> <span data-copy-label>Copy page link</span></button>
     </div>
@@ -68,7 +69,8 @@
 </div>
 <div class="container tool-wrap">
   <div class="tool-panel">
-    <noscript><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <noscript><style>.tool-loading{display:none!important}</style><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <div class="tool-loading" role="status">Loading tool…</div>
     <div id="tool-app" data-tool-id="data-storage-converter"></div>
   </div>
   <nav class="workflow-strip" aria-label="Continue your workflow"><span class="workflow-head">Continue your workflow</span><div class="workflow-links"><a class="workflow-link" href="/tools/download-time-calculator/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-clock"/></svg></span><span>Download Time Calculator</span><span class="workflow-arrow" aria-hidden="true">→</span></a><a class="workflow-link" href="/tools/uncompressed-image-size-calculator/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-image"/></svg></span><span>Uncompressed Image Size Calculator</span><span class="workflow-arrow" aria-hidden="true">→</span></a><a class="workflow-link" href="/tools/speed-converter/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-gauge"/></svg></span><span>Speed Converter</span><span class="workflow-arrow" aria-hidden="true">→</span></a></div></nav>
@@ -140,7 +142,7 @@
   </div>
 </footer>
 <script type="module" src="/assets/js/site.js"></script>
-<script type="module">import { mount } from '/assets/js/tools/converters.js'; mount('data-storage-converter');</script>
+<script type="module">import('/assets/js/tools/converters.js').then(({mount}) => mount('data-storage-converter')).catch(() => { const app = document.getElementById('tool-app'); const message = document.createElement('p'); message.className = 'error-banner'; message.setAttribute('role', 'alert'); message.textContent = 'The tool could not load. Check your connection and refresh this page.'; app.replaceChildren(message); });</script>
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </body>
 </html>
