@@ -137,13 +137,13 @@
     </div>
     <div class="footer-bottom">
       <span>© <span id="footer-year">2026</span> iHaveTools. Free tools. Most processing runs in your browser.</span>
-      <span><a href="/guides/">Guides</a> · <a href="/about/">About</a> · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/Anony-place/ihavetools">GitHub</a></span>
+      <span><a href="/guides/">Guides</a> · <a href="/journal/" rel="noreferrer">Journal</a> · <a href="/pages/" rel="noreferrer">Pages</a> · <a href="/about/">About</a> · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/Anony-place/ihavetools">GitHub</a></span>
       <span>Built for speed, privacy and everyday usefulness. <button class="install-app" type="button" hidden>Install app</button></span>
     </div>
   </div>
 </footer>
 <script type="module" src="/assets/js/site.js"></script>
 <script type="module">import('/assets/js/tools/text.js').then(({mount}) => mount('url-extractor')).catch(() => { const app = document.getElementById('tool-app'); const message = document.createElement('p'); message.className = 'error-banner'; message.setAttribute('role', 'alert'); message.textContent = 'The tool could not load. Check your connection and refresh this page.'; app.replaceChildren(message); });</script>
-<script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/journal/*","/pages/*","/library-sitemap.xml"]}}]},"eagerness":"moderate"}]}</script>
 </body>
 </html>

@@ -129,6 +129,71 @@
           "value": "credentialless"
         }
       ]
+    },
+    {
+      "source": "/journal/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/journal/:slug([a-z0-9-]+)/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/pages/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/pages/:slug([a-z0-9-]+)/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/library-sitemap.xml",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -434,5 +499,27 @@
     }
   ],
   "buildCommand": "node scripts/build.mjs && node scripts/package-site.mjs",
-  "installCommand": "npm ci --ignore-scripts --no-audit --fund=false"
+  "installCommand": "npm ci --ignore-scripts --no-audit --fund=false",
+  "rewrites": [
+    {
+      "source": "/journal/",
+      "destination": "https://oopssecurity.in/network/tools/journal"
+    },
+    {
+      "source": "/journal/:slug([a-z0-9-]+)/",
+      "destination": "https://oopssecurity.in/network/tools/journal/:slug"
+    },
+    {
+      "source": "/pages/",
+      "destination": "https://oopssecurity.in/network/tools/pages"
+    },
+    {
+      "source": "/pages/:slug([a-z0-9-]+)/",
+      "destination": "https://oopssecurity.in/network/tools/pages/:slug"
+    },
+    {
+      "source": "/library-sitemap.xml",
+      "destination": "https://oopssecurity.in/network/tools/library-sitemap.xml"
+    }
+  ]
 }

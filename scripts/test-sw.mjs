@@ -51,9 +51,10 @@ await caches.open('iht-v7-pages');
 await caches.open('iht-v9-pages');
 await caches.open('iht-v10-pages');
 await caches.open('iht-v11-pages');
+await caches.open('iht-v12-pages');
 await lifecycle('install');
 await lifecycle('activate');
-assert.ok(stores.has('unrelated-app')); assert.ok(!stores.has('iht-v2')); assert.ok(!stores.has('iht-v3-pages')); assert.ok(!stores.has('iht-v4-pages')); assert.ok(!stores.has('iht-v5-pages')); assert.ok(!stores.has('iht-v6-pages')); assert.ok(!stores.has('iht-v7-pages')); assert.ok(!stores.has('iht-v9-pages')); assert.ok(!stores.has('iht-v10-pages')); assert.ok(!stores.has('iht-v11-pages'));
+assert.ok(stores.has('unrelated-app')); assert.ok(!stores.has('iht-v2')); assert.ok(!stores.has('iht-v3-pages')); assert.ok(!stores.has('iht-v4-pages')); assert.ok(!stores.has('iht-v5-pages')); assert.ok(!stores.has('iht-v6-pages')); assert.ok(!stores.has('iht-v7-pages')); assert.ok(!stores.has('iht-v9-pages')); assert.ok(!stores.has('iht-v10-pages')); assert.ok(!stores.has('iht-v11-pages')); assert.ok(!stores.has('iht-v12-pages'));
 assert.match(await (await request('/tools/example/')).text(), /network:/);
 assert.equal(lastFetchOptions.cache, 'no-cache', 'navigations must revalidate the HTTP cache');
 assert.match(await (await request('/tools/example/?secret=private')).text(), /network:/);
@@ -70,7 +71,16 @@ assert.equal(await (await request('/assets/js/missing.js', 'cors')).type, 'error
 assert.equal(await request('https://other.example/file', 'cors'), undefined);
 assert.match(await (await request('/assets/js/tool-banner.js','cors')).text(),/core:.*tool-banner\.js/,'same-origin banner helper remains available offline; no remote ad code cached');
 assert.equal(await request('/tools/example/', 'navigate', 'POST'), undefined);
+// Central library must never be stored or served stale, whether online
+// or offline; the network/HTTP response controls publish visibility.
+for(const available of [false,true]) {
+  online=available;
+  for(const route of ['/journal/','/journal/example/','/pages/','/pages/example/','/library-sitemap.xml','/journal/example/?x=1']) {
+    assert.equal(await request(route),undefined,route+' bypass dynamic fetch handling');
+    assert.equal(await request(route,'cors'),undefined,route+' bypass non-navigation fetch handling');
+  }
+}
 online = true;
 for (let i = 0; i < 110; i++) await request(`/tools/item-${i}/`);
-assert.equal(stores.get('iht-v12-pages').size, 100);
+assert.equal(stores.get('iht-v13-pages').size, 100);
 console.log('Service worker tests: lifecycle, privacy, offline, errors and cache limit passed');

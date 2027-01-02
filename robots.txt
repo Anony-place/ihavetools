@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://tools.oopssecurity.in/sitemap.xml
+Sitemap: https://tools.oopssecurity.in/library-sitemap.xml

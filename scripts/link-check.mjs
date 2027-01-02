@@ -75,6 +75,11 @@ test('generated pages share inventory, readable navigation, and no fixed UUID ou
 console.log('\n── Internal links & assets ──');
 test('every internal href/src in every page resolves', () => {
   const dead = [];
+  // Exactly two browse links are served by the central public CMS rewrites,
+  // rather than a native static file. Require their concrete trusted targets.
+  const rewrites = JSON.parse(readFileSync(join(ROOT,'vercel.json'),'utf8')).rewrites || [];
+  const dynamicIndexes = new Map([['/journal/','https://oopssecurity.in/network/tools/journal'],['/pages/','https://oopssecurity.in/network/tools/pages']]);
+  for (const [path,destination] of dynamicIndexes) assert.ok(rewrites.some(r=>r.source===path&&r.destination===destination),path+' concrete CMS rewrite');
   for (const file of htmlFiles) {
     const html = readFileSync(file, 'utf8');
     const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
@@ -82,6 +87,7 @@ test('every internal href/src in every page resolves', () => {
       if (ref.startsWith('http') || ref.startsWith('mailto:') || ref.startsWith('data:') || ref.startsWith('blob:')) continue;
       const pathPart = ref.split('#')[0].split('?')[0];
       if (!pathPart) continue; // pure fragment
+      if (dynamicIndexes.has(pathPart)) continue; // exact verified central public index only
       const target = pathPart.startsWith('/')
         ? join(ROOT, pathPart)
         : join(dirname(file), pathPart);
