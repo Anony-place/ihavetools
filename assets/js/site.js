@@ -9,6 +9,7 @@
 // when the browser is idle. Tool pages therefore ship ~80 KB less JS.
 // =============================================================================
 import { icon, brandMark } from './icons.js';
+import { initToolBanner } from './tool-banner.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -700,5 +701,6 @@ if (typeof document !== 'undefined') {
     initRecents();
     initShare();
     initDirectoryFilter();
+    initToolBanner();
   });
 }

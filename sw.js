@@ -1,10 +1,10 @@
 // Static, same-origin resources only. Never cache tool inputs or uploaded files.
 // No remote scripts: the root service worker must have no third-party code.
-const VERSION = 'iht-v11';
+const VERSION = 'iht-v12';
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const CORE = ['/', '/offline.html', '/assets/css/styles.css', '/assets/js/icons.js',
-  '/assets/js/ui.js', '/assets/js/site.js', '/assets/js/search-index.js',
+  '/assets/js/ui.js', '/assets/js/site.js', '/assets/js/tool-banner.js', '/assets/js/search-index.js',
   '/assets/icons/favicon.svg', '/assets/icons/sprite.svg',
   '/assets/icons/icon-192.png', '/assets/icons/icon-512.png', '/manifest.webmanifest'];
 const LIMIT = 100;

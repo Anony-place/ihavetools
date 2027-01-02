@@ -12,10 +12,9 @@ export const site = {
   tagline: 'Free, fast, useful online tools.',
   description:
     'Free online tools for everyday work — PDF utilities, image compressors, calculators, text tools, unit converters and developer helpers. Most processing happens locally in your browser with no sign-up.',
-  // Primary canonical host. NOTE: ihavetools.web.app was never actually
-  // deployed on Firebase ("Site Not Found") — the live, auto-deployed home
-  // is Vercel. Point this at a custom domain here when one is bought.
-  url: 'https://i-have-tools.vercel.app',
+  // Primary canonical HTTPS host. Activate this release only after the
+  // domain is confirmed on the same Vercel production project.
+  url: 'https://tools.oopssecurity.in',
   themeColor: '#4f46e5',
   themeColorDark: '#0b0d12',
 };
@@ -2818,7 +2817,7 @@ export const tools = [
         rows:[
           ['Heading','## Section title','<h2>Section title</h2>'],
           ['Bold & italic','**bold** and *italic*','<strong>bold</strong> and <em>italic</em>'],
-          ['Link','[iHaveTools](https://i-have-tools.vercel.app)','Clickable hyperlink'],
+          ['Link','[iHaveTools](https://tools.oopssecurity.in)','Clickable hyperlink'],
           ['Task list','- [x] Done / - [ ] Next','Read-only checked or unchecked boxes'],
           ['Table','| Col A | Col B | + separator row','Responsive HTML table'],
         ],

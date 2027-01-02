@@ -10,6 +10,7 @@ import { writeFileSync, mkdirSync, rmSync } from 'node:fs'; // existsSync is imp
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articles, articlesForTool, articlesForCategory, editorialTool, categoryJourneys } from './editorial.mjs';
+import { renderDiscoveryAds, renderToolBanner } from './ad-placement.mjs';
 import { site, categories, tools, toolsByCategory, categoryById, relatedTools, toolById } from '../assets/js/registry.js';
 import { iconRef as icon, icons as iconBodies, brandMark } from '../assets/js/icons.js';
 
@@ -130,15 +131,7 @@ function layout({ bodyClass, title, description, canonical, jsonLd = [], content
   const ld = jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
   const preloads = [...new Set([`${ROOT_PREFIX}assets/js/site.js`, `${ROOT_PREFIX}assets/js/icons.js`, ...modulePreloads])]
     .map((href) => `<link rel="modulepreload" href="${href}">`).join('\n');
-  // Keep advertising away from tool input and third-party code away from the top-level origin.
-  // Banner frames preserve the existing ad placements on discovery pages without access to the parent DOM/storage.
-  const adFrame = (key, width, height) => {
-    const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>body{margin:0;text-align:center}</style></head><body><script>var atOptions=${JSON.stringify({ key, format: 'iframe', height, width, params: {} })};<\/script><script src="https://bauval.org/22/${key}"><\/script></body></html>`;
-    return `<iframe title="Advertisement" width="${width}" height="${height}" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" srcdoc="${esc(doc)}"></iframe>`;
-  };
-  const nativeAdDoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>body{margin:0}</style></head><body><script async src="https://bauval.org/21/e9342f519295ddf0b0b822795064750c"></script><div id="container-e9342f519295ddf0b0b822795064750c"></div></body></html>';
-  const nativeAd = `<iframe class="native-ad-frame" title="Sponsored content" width="960" height="260" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" srcdoc="${esc(nativeAdDoc)}"></iframe>`;
-  const adBand = bodyClass === 'page-home' || bodyClass === 'page-category' ? `<aside class="ad-band" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div class="ad-desktop">${adFrame('8a49e8a293494f686a7dcc89c204d681', 728, 90)}</div><div class="ad-mobile">${adFrame('df402d27428cac33b09998c271faff60', 320, 50)}</div><div class="ad-native">${nativeAd}</div></aside>` : '';
+  const adBand=renderDiscoveryAds(new URL(site.url).hostname,bodyClass);
   const page = `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -466,6 +459,7 @@ ${breadcrumb([[cat.name, `/categories/${cat.id}/`], [t.name]])}
   </div>
   ${related.length ? `<nav class="workflow-strip" aria-label="Continue your workflow"><span class="workflow-head">Continue your workflow</span><div class="workflow-links">${related.slice(0, 3).map((r) => `<a class="workflow-link" href="${ROOT_PREFIX}tools/${r.id}/"><span class="workflow-icon" aria-hidden="true">${icon(r.icon)}</span><span>${esc(r.name)}</span><span class="workflow-arrow" aria-hidden="true">→</span></a>`).join('')}</div></nav>` : ''}
 </div>
+${renderToolBanner(new URL(site.url).hostname)}
 <section class="section tool-docs" style="padding-top:8px">
   <div class="container" style="max-width:860px">
     <section><h2>How to use ${esc(t.name)}</h2><ol class="howto">${t.steps.split('|').map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>
@@ -541,7 +535,7 @@ ${body}
     <section><h2>What is iHaveTools?</h2>
     <p>iHaveTools is a collection of ${tools.length} free online tools for everyday work: calculators, converters, text and image utilities, PDF tools and developer helpers. Tools run in your browser without an account or installation; processing time and available features depend on your device and browser.</p></section>
     <section><h2>How it works — and why your data stays private</h2>
-    <p>When you compress an image, merge a PDF or format JSON here, those tools process selected files and text on your device using browser APIs and local libraries such as Canvas, Web Audio, Web Crypto and pdf-lib. The website itself is hosted online. Optional share links can contain entered values; YouTube thumbnails contact YouTube’s CDN, referenced Markdown images may load from external hosts, user-run code in the playgrounds can request external resources, and discovery pages include advertising frames. Previously visited tools can work offline when their required files have been cached; some features depend on browser and device support. See the <a href="/privacy-policy/">Privacy Policy</a> for details.</p></section>
+    <p>When you compress an image, merge a PDF or format JSON here, those tools process selected files and text on your device using browser APIs and local libraries such as Canvas, Web Audio, Web Crypto and pdf-lib. The website itself is hosted online. Optional share links can contain entered values; YouTube thumbnails contact YouTube’s CDN, referenced Markdown images may load from external hosts, user-run code in the playgrounds can request external resources, and approved website ad placements may display isolated advertising frames. Previously visited tools can work offline when their required files have been cached; some features depend on browser and device support. See the <a href="/privacy-policy/">Privacy Policy</a> for details.</p></section>
     <section><h2>Our principles</h2>
     <ul>
       <li><strong>Private by design</strong> — processing is primarily local; sharing and external services have exceptions. See the <a href="/privacy-policy/">Privacy Policy</a>.</li>
@@ -571,7 +565,7 @@ ${body}
     <section><h2>Accounts and personal data</h2>
     <p>There are no user accounts, no sign-up forms and no newsletters. We do not collect names, email addresses or payment details.</p></section>
     <section><h2>Cookies, local storage and caching</h2>
-    <p>The tools do not require login cookies. Third-party advertising frames on discovery pages may use browser-permitted cookies or storage. The browser may store the following <em>on your own device</em>:</p>
+    <p>The tools do not require login cookies. Approved third-party banner or other discovery ad frames may use browser-permitted cookies or storage. The browser may store the following <em>on your own device</em>:</p>
     <ul>
       <li><strong>Theme preference</strong> — if you switch between light and dark mode, your choice is saved in <code>localStorage</code> so the site remembers it. It never leaves your device.</li>
       <li><strong>Favourites and recently used</strong> — tool IDs are saved in <code>localStorage</code> to display your lists on this device.</li>
@@ -579,7 +573,7 @@ ${body}
     </ul>
     <p>You can clear site data at any time from your browser's site-data settings.</p></section>
     <section><h2>Analytics and advertising</h2>
-    <p>Updated January 1, 2027. Advertising helps keep the site free. Discovery pages display third-party banner and native advertisements in sandboxed frames (bauval.org). Ad providers may receive IP addresses and device/browser information or use browser-permitted cookies. The frames cannot access the parent page’s DOM or local storage. Tool pages do not load these advertising scripts, and the offline service worker no longer imports third-party code. Ad links are external; their providers’ privacy practices apply. Hosting and external resources may still log normal requests.</p></section>
+    <p>Updated January 2, 2027. Advertising may help keep the site free. Advertising is enabled only for approved website placements. Individual tool pages may show one labeled banner below the workspace when a banner unit is approved for this hostname. No popup, pop-under or interstitial permissions are granted to tool-page banners. Home, category and guide pages do not display these tool-page ads. Ad providers may receive IP addresses and browser/device information or use browser-permitted storage; sandboxed tool banners cannot access parent-page inputs, files, DOM or local storage, open popups or navigate the top-level page. No tool banner loads on unapproved hosts, preview deployments or through the offline service worker. Ad content and links are external; their providers’ privacy practices apply.</p></section>
     <section><h2>Hosting logs</h2>
     <p>The static hosting provider, Vercel, and network intermediaries may log request information such as IP address, URL path, query string, browser and request time under their own policies. We do not control all provider logging or retention. Do not put sensitive information in a query string.</p></section>
     <section><h2>External links</h2>

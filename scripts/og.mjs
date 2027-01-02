@@ -3,16 +3,15 @@
 // one per category, plus one for each of the 20 most popular tools
 // (build.mjs uses a tool image when it exists, else its category image).
 // Run after changing categories/popularity: `node scripts/og.mjs` (needs sharp).
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { categories, tools, toolsByCategory, categoryById } from '../assets/js/registry.js';
+import { site, categories, tools, toolsByCategory, categoryById } from '../assets/js/registry.js';
 
 const TOP_TOOL_OG_COUNT = 50; // link-check.mjs enforces top-20+ coverage
-const topToolsForOg = [...tools]
-  .sort((a, b) => b.popularity - a.popularity || a.id.localeCompare(b.id))
-  .slice(0, TOP_TOOL_OG_COUNT);
+const rankedTools = [...tools]
+  .sort((a, b) => b.popularity - a.popularity || a.id.localeCompare(b.id));
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -22,6 +21,11 @@ const trimText = (s, max) => {
 };
 
 mkdirSync(join(ROOT, 'assets/og'), { recursive: true });
+// Preserve previously generated valid tool cards in addition to the current
+// top set; every card linked by the page builder must carry the same domain.
+const existingToolCards=new Set(readdirSync(join(ROOT,'assets/og')).filter(name=>/^tool-.+\.png$/.test(name)).map(name=>name.slice(5,-4)));
+const topIds=new Set(rankedTools.slice(0,TOP_TOOL_OG_COUNT).map(t=>t.id));
+const topToolsForOg=rankedTools.filter(t=>topIds.has(t.id)||existingToolCards.has(t.id));
 
 function renderCard({ kicker, title, subtitle, meta }) {
   const titleSize = title.length > 28 ? 54 : title.length > 20 ? 66 : 78;
@@ -54,7 +58,7 @@ function renderCard({ kicker, title, subtitle, meta }) {
       <circle cx="17.25" cy="12" r="4.8" fill="#ffffff"/>
       <path d="M27.5 24l5.2 5.2 9.8-10.6" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
       <text x="66" y="35" font-size="32" font-weight="bold" fill="#f8fafc">iHaveTools</text>
-      <text x="772" y="34" font-size="22" fill="#94a3b8">i-have-tools.vercel.app</text>
+      <text x="772" y="34" font-size="22" fill="#94a3b8">${esc(new URL(site.url).hostname)}</text>
     </g>
   </g>
 </svg>`;
@@ -65,7 +69,7 @@ await sharp(Buffer.from(renderCard({
   kicker: 'FREE BROWSER UTILITIES',
   title: `${tools.length} Free Online Tools`,
   subtitle: 'PDF, Image, Calculators, Text, Converters & Dev Helpers',
-  meta: '100% browser-based · Zero uploads · No sign-up required',
+  meta: 'Most processing is local · No sign-up required',
 }))).png({ palette: true, quality: 92, compressionLevel: 9 }).toFile(join(ROOT, 'assets/icons/og-image.png'));
 console.log('✓ assets/icons/og-image.png');
 
@@ -75,7 +79,7 @@ for (const c of categories) {
     kicker: 'FREE ONLINE TOOLS · CATEGORY',
     title: `${c.name} Tools`,
     subtitle: trimText(c.description, 60),
-    meta: `${count} free tools · Runs locally in your browser · No sign-up`,
+    meta: `${count} free tools · Browser-based · No sign-up`,
   });
   const out = join(ROOT, `assets/og/category-${c.id}.png`);
   await sharp(Buffer.from(svg)).png({ palette: true, quality: 92, compressionLevel: 9 }).toFile(out);

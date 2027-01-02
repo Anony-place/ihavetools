@@ -103,3 +103,10 @@ jobs:
           CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -n "$CHROMIUM_PATH"
           CHROMIUM_PATH="$CHROMIUM_PATH" node scripts/test-tool-guide-a11y.mjs
+
+      - name: Canonical domain migration and isolated responsive tool banners
+        run: |
+          node scripts/test-domain-migration.mjs
+          CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROMIUM_PATH"
+          CHROMIUM_PATH="$CHROMIUM_PATH" node scripts/test-tool-banner-browser.mjs

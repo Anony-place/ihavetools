@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { site, categories, tools } = await import('../assets/js/registry.js');
 const { articles, articlesForTool, articlesForCategory, editorialTool, categoryJourneys } = await import('./editorial.mjs');
+const { renderToolBanner, legacyDiscoveryPlacement } = await import('./ad-placement.mjs');
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -248,11 +249,22 @@ test('tool metadata matches authored search description and social tags, preserv
     closeDocument(doc);
   }
 });
-test('fonts self-hosted; tool routes have no third-party ad scripts', () => {
+test('fonts self-hosted; tool banners are only exact approved inert sandboxed placements', () => {
   const css=readFileSync(join(ROOT,'assets/css/styles.css'),'utf8');
   for(const m of css.matchAll(/url\((\/assets\/fonts\/[^)]+)\)/g)) assert.ok(existsSync(join(ROOT,m[1])),m[1]);
   assert.match(css,/Plus Jakarta Sans Variable/);
-  for(const t of tools){ const html=readFileSync(join(ROOT,'tools',t.id,'index.html'),'utf8'); assert.doesNotMatch(html,/fonts\.googleapis\.com|fonts\.gstatic\.com|bauval\.org|abscloud\.org/); }
+  const expected=renderToolBanner(new URL(site.url).hostname);
+  for(const t of tools){
+    const html=readFileSync(join(ROOT,'tools',t.id,'index.html'),'utf8');
+    assert.doesNotMatch(html,/fonts\.googleapis\.com|fonts\.gstatic\.com|<script[^>]+src=["']https?:\/\//i,t.id+' top-level third-party script');
+    for(const zone of [legacyDiscoveryPlacement.desktop,legacyDiscoveryPlacement.mobile,legacyDiscoveryPlacement.native])assert.ok(!html.includes(zone.key),t.id+' legacy ad zone must not appear on new host');
+    assert.equal((html.match(/data-tool-banner-host=/g)||[]).length,expected?1:0,t.id+' approved banner count');
+    if(expected){
+      assert.ok(html.includes(expected),t.id+' banner markup must equal approved isolated template');
+      assert.ok(html.indexOf(expected)>html.indexOf('<div class="container tool-wrap">')&&html.indexOf(expected)<html.indexOf('class="section tool-docs"'),t.id+' banner below workspace and above reading material');
+      assert.doesNotMatch(expected,/allow-popups|allow-top-navigation|allow-same-origin|native-ad-frame/i);
+    }
+  }
 });
 test('privacy disclosures cover sharing, hosting, local storage and remote thumbnail requests', () => {
   const policy = readFileSync(join(ROOT, 'privacy-policy/index.html'), 'utf8');
