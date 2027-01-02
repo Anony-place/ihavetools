@@ -104,7 +104,7 @@ export const tools = [
     blurb: 'Check JSON syntax and get the exact line and column of errors.',
     description: 'Validate JSON before you ship it. The validator reports the first syntax error with its line, column and a readable reason, and flags duplicate keys.',
     keywords: ['json', 'validate', 'lint', 'syntax', 'check', 'error'],
-    aliases: ['json lint', 'json syntax checker'],
+    aliases: ['json lint', 'json syntax checker', 'fix invalid JSON'],
     popularity: 86, added: '2026-06-02',
     steps: 'Paste JSON or load a local UTF-8 .json file.|Click Validate or wait for the live check.|Use Go to error for syntax problems or jump to a reported duplicate key, then fix and validate again.',
     guide: [
@@ -555,7 +555,7 @@ export const tools = [
 
   // ── Calculators ────────────────────────────────────────────────────────────
   T({ id: 'percentage-calculator', name: 'Percentage Calculator', icon: 'percent', engine: 'calculators', categories: ['calculators', 'math', 'student'],
-    related: ["reverse-percentage-calculator","weighted-average-calculator","break-even-calculator","profit-margin-calculator","attendance-calculator","percentage-change"],
+    related: ["percentage-change","reverse-percentage-calculator","discount-calculator","profit-margin-calculator","attendance-calculator","tip-calculator"],
     blurb: 'Three percentage calculations in one tool, with worked formulas.',
     description: 'Calculate X% of a number, what percent one number is of another, or the percentage change between two values — with the formula shown for each.',
     keywords: ['percentage', 'percent of', 'percent change', 'percent calculator', 'discount math'],
@@ -621,7 +621,7 @@ export const tools = [
       ] },
     ] }),
   T({ id: 'discount-calculator', name: 'Discount Calculator', icon: 'tag', engine: 'calculators', categories: ['calculators'],
-    related: ["profit-margin-calculator","nps-calculator","sip-calculator","percentage-calculator","income-tax-calculator","ppf-calculator"],
+    related: ["profit-margin-calculator","break-even-calculator","sip-calculator","percentage-calculator","income-tax-calculator","ppf-calculator"],
     blurb: 'Sale price and savings from a price and percent off.',
     description: 'Enter an original price and discount percentage to get the discount amount, final price and total savings. Supports stacked discounts and tax.',
     keywords: ['discount', 'sale price', 'percent off', 'savings', 'price'],
@@ -996,7 +996,7 @@ export const tools = [
     blurb: 'Compress images locally with quality or a target size.',
     description: 'Compress images locally with JPEG, WebP or PNG output, optional maximum width and a best-effort JPEG/WebP target size. Compare before and after, then download.',
     keywords: ['compress image', 'image optimizer', 'reduce image size', 'jpeg', 'png', 'webp', 'file size', 'target size', 'compress image to kb'],
-    aliases: ['compress jpeg', 'compress png', 'reduce image size', 'image optimizer', 'image compression'],
+    aliases: ['compress jpeg', 'compress png', 'reduce image size', 'image optimizer', 'image compression', 'compress image to 50kb'],
     popularity: 92, featured: true, added: '2026-06-04',
     steps: 'Drop or choose an image (JPG, PNG or WebP).|Choose the format, quality and optional max width, or a target KiB for JPEG/WebP.|Click Compress, inspect the preview and compare sizes, then download.',
     guide: [
@@ -1686,7 +1686,7 @@ export const tools = [
     blurb: 'Combine PDFs in order — processed entirely in your browser.',
     description: 'Merge PDF files in your chosen order, optionally selecting pages from each file. Files are processed locally; queue and output limits apply.',
     keywords: ['pdf', 'merge', 'combine', 'join', 'concatenate', 'documents'],
-    aliases: ['merge pdf', 'combine pdf', 'join pdf'],
+    aliases: ['merge pdf', 'combine pdf', 'join pdf', 'combine two PDFs'],
     popularity: 88, featured: true, added: '2026-09-18',
     steps: 'Drop or choose two or more PDF files.|Reorder files and optionally enter page ranges for each.|Click Merge PDFs, then download the combined file.',
     guide: [
@@ -1823,7 +1823,7 @@ export const tools = [
     blurb: 'Turn JPG, PNG or WebP images into one PDF — in your browser.',
     description: 'Convert one or more images (JPG, PNG, WebP, GIF and more) into a single PDF document, one image per page, in your chosen order. Choose A4, Letter or image-size pages, with orientation and margin controls for fixed sizes and optional browser image orientation. Conversion happens locally — images are never uploaded.',
     keywords: ['image to pdf', 'jpg to pdf', 'png to pdf', 'photo to pdf', 'convert image to pdf', 'images to pdf', 'jpeg to pdf'],
-    aliases: ['jpg to pdf', 'png to pdf', 'photo to pdf', 'jpeg to pdf', 'picture to pdf'],
+    aliases: ['jpg to pdf', 'png to pdf', 'photo to pdf', 'jpeg to pdf', 'picture to pdf', 'turn my JPG into PDF'],
     popularity: 93, featured: true, added: '2026-10-31',
     steps: 'Drop in one or more images (JPG, PNG, WebP…).|Reorder them with the ↑/↓ buttons — each image becomes one page.|Choose page size, orientation and margin; optionally apply browser image orientation, then convert and download.',
     guide: [
@@ -2967,7 +2967,7 @@ export const tools = [
     blurb:'Compare local PDF structure optimization with adjustable scan raster compression.',
     description:'Optimize PDF size locally with structure copying or visual raster compression. Compare actual bytes; page text, interactive features and visual quality differ by mode.',
     keywords:['compress pdf','pdf compressor','reduce pdf size','shrink pdf online','optimize pdf locally','pdf size reducer'],
-    aliases:['reduce pdf file size','make pdf smaller','pdf optimizer','compress pdf free'],
+    aliases:['reduce pdf file size','make pdf smaller','pdf optimizer','compress pdf free','make a 2mb pdf smaller'],
     steps:'Choose a PDF file up to 100 MiB for local processing|Select Structure optimize or Visual raster (up to 40 pages) and adjust raster quality if needed|Click Compress PDF, compare actual file sizes, and inspect the output before sharing; keep the original',
     faqs:[
       {q:'Which compression mode should I choose?',a:'Start with Structure optimize for digital text. Visual raster can be useful for scans, but makes text non-selectable. Neither mode guarantees a smaller file or preserves forms, bookmarks or digital signatures.'},

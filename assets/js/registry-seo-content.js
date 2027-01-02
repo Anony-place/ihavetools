@@ -566,14 +566,14 @@ export const CATEGORY_SEO = {
     hubIntro: 'Work with PDF documents directly in your browser using local PDF engines — merge contracts, split ranges, rotate sideways scans, reorder pages, extract text, add watermarks or convert images to PDF without uploading private files.',
     faqs: [
       { q: 'Are my PDF files uploaded when I use these tools?', a: 'No. Every PDF tool on iHaveTools processes documents locally inside your browser using pdf-lib and PDF.js.' },
-      { q: 'Can I work with password-protected PDFs?', a: 'Encrypted PDFs that require a password to open cannot be modified directly until decrypted first.' },
-      { q: 'Does merging or rotating a PDF lower text clarity?', a: 'No. Structural operations like merging, splitting, rotating and reordering preserve original vector text and images without rasterizing.' },
+      { q: 'Can I work with password-protected PDFs?', a: 'PDFs that require a password to open are not supported for modification by these tools. Use an unencrypted copy you have permission to edit.' },
+      { q: 'Does merging or rotating a PDF lower text clarity?', a: 'Page-copying and rotation normally retain vector text and image content without deliberately rendering pages into new images. Document-level bookmarks, attachments, interactive forms and digital signatures may not survive; inspect the exported copy before replacing the original.' },
     ],
   },
   image: {
-    hubIntro: 'Compress, resize, crop, rotate and convert PNG, JPEG and WebP images right on your device. Built on the native browser Canvas API for fast zero-upload image preparation for websites, email and documents.',
+    hubIntro: 'Compress, resize, crop, rotate and convert PNG, JPEG and WebP images right on your device. The tools use browser decoders, Canvas and other local techniques for image preparation for websites, email and documents. Results depend on format, settings, file size and browser support.',
     faqs: [
-      { q: 'Do I lose image quality when converting formats?', a: 'Converting to PNG is lossless, while JPEG and WebP let you balance visual quality against file size with a slider.' },
+      { q: 'Do I lose image quality when converting formats?', a: 'PNG uses lossless encoding of the resulting pixel bitmap, not necessarily a lossless conversion of the original file. Decoding, resizing, color handling, transparency, metadata and animation can change or be lost. JPEG and the available lossy WebP encoding options trade image detail for size; inspect the actual output.' },
       { q: 'Are photos uploaded to any cloud server?', a: 'No. Images are decoded, edited and exported strictly inside your browser tab.' },
       { q: 'Can I convert images directly into a PDF?', a: 'Yes. Use Image to PDF to combine one or more local photos into a clean downloadable PDF.' },
     ],

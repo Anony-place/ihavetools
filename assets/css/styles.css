@@ -1458,3 +1458,13 @@ input[type="date"], input[type="time"] { font-variant-numeric: tabular-nums; }
 .editorial-toc a,.editorial-body a,.editorial-links a { text-decoration:underline; text-underline-offset:3px; }
 .editorial-tools { background:var(--surface-2); padding:20px; border-radius:12px; }
 @media print { .editorial-toc { display:none; } .editorial-article { max-width:none; } }
+
+.task-journey { border:1px solid var(--border); border-radius:12px; padding:20px; background:var(--surface); margin-top:10px; }
+.task-journey h2 { font-size:1.25rem; margin:0 0 8px; }
+.task-journey p { margin:0 0 12px; line-height:1.6; color:var(--text-2); }
+.task-journey ol { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); padding-left:24px; gap:12px 24px; margin:14px 0; }
+.task-journey li { padding-left:2px; min-width:0; }
+.task-journey li a { font-weight:650; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+.task-journey li p { margin:6px 0 0; font-size:.92rem; }
+.task-journey > .hint { margin:12px 0 0; }
+#editorial-method { scroll-margin-top:96px; }

@@ -53,3 +53,41 @@ export const editorialTool = tool => {
   if (!entry) return tool;
   return {...tool, ...(entry.description ? {description:entry.description}:{}), ...(entry.title ? {seoTitle:entry.title}:{}), ...(entry.modified ? {modified:entry.modified}:{}), guide:[...tool.guide,...entry.sections]};
 };
+
+// Small manual task journeys based on actual separately functioning tools.
+export const categoryJourneys = {
+  pdf: {
+    heading:'Prepare a PDF packet',
+    intro:'Combine photos and documents into one readable packet before sending or uploading it.',
+    steps:[
+      ['image-to-pdf','Turn any required photos into PDF pages.'],
+      ['pdf-merge','Combine the documents in their intended order.'],
+      ['pdf-organizer','Review page order and remove or rotate pages where needed.'],
+      ['pdf-compress','If there is a size limit, compare the optimized copy with the original.'],
+    ],
+    caution:'Keep the original files and check the final page count, visual quality and any required signatures or forms. Each step is separate: download the result and select it in the next tool; files are not automatically transferred.',
+  },
+  image: {
+    heading:'Prepare a photo for sharing',
+    intro:'Review a photo before publishing it or sending it to someone else.',
+    steps:[
+      ['image-metadata-viewer','Inspect supported information stored in the file.'],
+      ['image-exif-remover','Remove supported hidden metadata and inspect the resulting copy.'],
+      ['image-compressor','Reduce the file size if the destination requires it.'],
+    ],
+    caution:'Check the downloaded picture and its metadata; visible addresses, faces or other identifying details can remain. Each step is separate: download the result and select it in the next tool; files are not automatically transferred.',
+  },
+  data: {
+    heading:'Prepare CSV data for a JSON import',
+    intro:'Review rows and fields before converting data for an application or developer workflow.',
+    steps:[
+      ['csv-viewer','Inspect headers, rows and the delimiter.'],
+      ['csv-to-json','Convert with the desired columns and value types; preserve identifiers such as leading-zero codes.'],
+      ['json-validator','Check that the resulting JSON is syntactically valid.'],
+    ],
+    caution:'Compare a few records against the original; syntax validation does not certify the meaning of the data. Each step is separate: copy or download the result, then paste or select it in the next tool; data is not automatically transferred.',
+  },
+};
+for(const [category, journey] of Object.entries(categoryJourneys)) {
+  if(!journey.steps.length || journey.steps.some(([id,note])=>!toolById.has(id)||!isText(note))) throw Error('Invalid category journey: '+category);
+}

@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { site, categories, tools } = await import('../assets/js/registry.js');
-const { articles, articlesForTool, articlesForCategory, editorialTool } = await import('./editorial.mjs');
+const { articles, articlesForTool, articlesForCategory, editorialTool, categoryJourneys } = await import('./editorial.mjs');
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -421,6 +421,35 @@ test('editorial tool additions are visible static HTML, not keyword-only metadat
       assert.ok([...page.querySelectorAll('.tool-docs h3')].some(el=>el.textContent===block.h),t.id);
     }
   }
+});
+
+test('competitor-informed categories expose only the curated manual journeys and truthful limitations', () => {
+ const doc=path=>new JSDOM(readFileSync(join(ROOT,path),'utf8')).window.document;
+ const home=doc('index.html'),guides=home.querySelector('#guides'), all=home.querySelector('#all-tools');
+ assert.ok(guides.compareDocumentPosition(all)&4,'guide directory must precede the long A–Z index');
+ assert.equal(home.querySelectorAll('#guides').length,1);
+ for(const c of categories){
+  const page=doc(`categories/${c.id}/index.html`),journey=page.querySelector('.task-journey'),expected=categoryJourneys[c.id];
+  if(!expected){ assert.equal(journey,null);continue;}
+  assert.ok(journey.querySelector('h2'));assert.equal(journey.querySelector('h2').textContent,expected.heading);
+  assert.deepEqual([...journey.querySelectorAll('ol a')].map(a=>a.getAttribute('href')),expected.steps.map(([id])=>`/tools/${id}/`));
+  assert.match(journey.textContent,/not automatically transferred/);
+ }
+ const pdf=doc('categories/pdf/index.html').querySelector('.category-guide').textContent;
+ assert.match(pdf,/signatures may not survive/);assert.match(pdf,/without deliberately rendering/);
+ const image=doc('categories/image/index.html').querySelector('.category-guide').textContent;
+ assert.match(image,/not necessarily a lossless conversion/);assert.match(image,/animation can change or be lost/);
+ const about=doc('about/index.html');
+ assert.match(about.querySelector('#editorial-method').textContent,/not a certification/);
+ assert.match(about.querySelector('main').textContent,/non-sensitive inputs/);
+ assert.ok(about.querySelector('main a[href="https://github.com/Anony-place/ihavetools/issues"]'));
+ for(const a of articles) {
+  const feedback=doc(`guides/${a.slug}/index.html`).querySelector('.editorial-feedback');
+  assert.ok(feedback.querySelector('a[href="/about/#editorial-method"]'));assert.match(feedback.textContent,/do not post private data/);
+ }
+ const pct=doc('tools/percentage-calculator/index.html');
+ assert.deepEqual([...pct.querySelectorAll('.workflow-strip a')].map(a=>a.getAttribute('href')),['/tools/percentage-change/','/tools/reverse-percentage-calculator/','/tools/discount-calculator/']);
+ for(const text of ['Unlike most tool sites','All tools are free and run client-side','Fast and dependency-free'])assert.ok(!doc('index.html').body.textContent.includes(text)&&!about.body.textContent.includes(text),text);
 });
 
 console.log(`\n══════════════════════════════════`);

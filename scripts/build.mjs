@@ -9,7 +9,7 @@
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs'; // existsSync is imported with readdirSync near the sprite step below
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { articles, articlesForTool, articlesForCategory, editorialTool } from './editorial.mjs';
+import { articles, articlesForTool, articlesForCategory, editorialTool, categoryJourneys } from './editorial.mjs';
 import { site, categories, tools, toolsByCategory, categoryById, relatedTools, toolById } from '../assets/js/registry.js';
 import { iconRef as icon, icons as iconBodies, brandMark } from '../assets/js/icons.js';
 
@@ -188,7 +188,7 @@ ${adBand}
       <div><h3>More categories</h3><ul>${categories.slice(6).map((c) => `<li><a href="${ROOT_PREFIX}categories/${c.id}/">${esc(c.name)}</a></li>`).join('')}</ul></div>
     </div>
     <div class="footer-bottom">
-      <span>© <span id="footer-year">2026</span> iHaveTools. All tools are free and run client-side.</span>
+      <span>© <span id="footer-year">2026</span> iHaveTools. Free tools. Most processing runs in your browser.</span>
       <span><a href="${ROOT_PREFIX}guides/">Guides</a> · <a href="${ROOT_PREFIX}about/">About</a> · <a href="${ROOT_PREFIX}privacy-policy/">Privacy Policy</a> · <a href="${ROOT_PREFIX}terms/">Terms</a> · <a href="https://github.com/Anony-place/ihavetools">GitHub</a></span>
       <span>Built for speed, privacy and everyday usefulness. <button class="install-app" type="button" hidden>Install app</button></span>
     </div>
@@ -240,7 +240,7 @@ function buildGuides() {
     const sections = a.sections.map((s,i)=>`<section id="section-${i+1}"><h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}${s.bullets?.length?`<ul>${s.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}</section>`).join('');
     const references = a.sources?.length ? `<section><h2>Sources and further reading</h2><ul>${a.sources.map(s=>`<li><a href="${esc(s.url)}">${esc(s.label)}</a></li>`).join('')}</ul></section>` : '';
     const similar = articles.filter(other=>other.slug!==a.slug&&(a.relatedArticles?.includes(other.slug)||other.relatedTools.some(id=>a.relatedTools.includes(id)))).slice(0,4);
-    const content = `${breadcrumb([['Guides','/guides/'],[a.title]])}<article class="editorial-article container"><header class="page-head"><span class="kicker">iHaveTools guide</span><h1>${esc(a.title)}</h1><p class="lede">${esc(a.intro)}</p></header><nav class="editorial-toc" aria-label="In this guide"><h2>In this guide</h2><ol>${a.sections.map((s,i)=>`<li><a href="#section-${i+1}">${esc(s.heading)}</a></li>`).join('')}</ol></nav><div class="editorial-body">${sections}<section class="editorial-tools"><h2>Try these tools</h2><ul>${related.map(t=>`<li><a href="/tools/${t.id}/">${esc(t.name)}</a> — ${esc(t.blurb)}</li>`).join('')}</ul></section>${references}${articleLinks(similar,'Related guides')}</div><p><a href="/guides/">All practical guides →</a></p></article>`;
+    const content = `${breadcrumb([['Guides','/guides/'],[a.title]])}<article class="editorial-article container"><header class="page-head"><span class="kicker">iHaveTools guide</span><h1>${esc(a.title)}</h1><p class="lede">${esc(a.intro)}</p></header><nav class="editorial-toc" aria-label="In this guide"><h2>In this guide</h2><ol>${a.sections.map((s,i)=>`<li><a href="#section-${i+1}">${esc(s.heading)}</a></li>`).join('')}</ol></nav><div class="editorial-body">${sections}<section class="editorial-tools"><h2>Try these tools</h2><ul>${related.map(t=>`<li><a href="/tools/${t.id}/">${esc(t.name)}</a> — ${esc(t.blurb)}</li>`).join('')}</ul></section>${references}${articleLinks(similar,'Related guides')}<section class="editorial-feedback"><h2>Help improve this guide</h2><p><a href="/about/#editorial-method">How examples are checked</a> · <a href="https://github.com/Anony-place/ihavetools/issues">Report a problem</a>. Include the guide or tool URL and a synthetic example if helpful; do not post private data, files or credentials.</p></section></div><p><a href="/guides/">All practical guides →</a></p></article>`;
     const canonical = pageUrl(articlePath(a));
     const schema={'@context':'https://schema.org','@type':'Article',headline:a.title,description:a.description,url:canonical,mainEntityOfPage:canonical,inLanguage:'en',publisher:{'@type':'Organization',name:site.name,url:pageUrl('/')},isPartOf:{'@id':pageUrl('/')+'#site'}};
     write(`guides/${a.slug}/index.html`,layout({bodyClass:'page-guide',title:a.title+' | '+site.name,description:metaDesc(a.description),canonical,content,ogType:'article',jsonLd:[schema,crumbsSchema([['Guides','/guides/'],[a.title,articlePath(a)]])]}));
@@ -331,6 +331,10 @@ function buildHome() {
   </div>
 </section>
 
+<section class="section" id="guides">
+  <div class="container"><div class="section-head"><div><h2>Learn practical workflows</h2><p class="section-sub">Examples, checks and guides to help you get more from the tools.</p></div><a class="section-link" href="/guides/">All guides →</a></div>${articleCards(articles.slice(0,6))}</div>
+</section>
+
 <section class="section" id="all-tools">
   <div class="container">
     <div class="section-head">
@@ -357,14 +361,11 @@ function buildHome() {
   </div>
 </section>
 
-<section class="section" id="guides">
-  <div class="container"><div class="section-head"><div><h2>Learn practical workflows</h2><p class="section-sub">Examples, checks and guides to help you get more from the tools.</p></div><a class="section-link" href="/guides/">All guides →</a></div>${articleCards(articles.slice(0,6))}</div>
-</section>
 <section class="section tint" id="about">
   <div class="container">
     <div class="privacy-strip">
-      <div class="strip-item">${icon('shield-check')}<div><h3>Private by design</h3><p>Most tools process inputs on your device. Share links can expose values; YouTube thumbnails and code run in the HTML preview can contact external services. See our Privacy Policy.</p></div></div>
-      <div class="strip-item">${icon('zap')}<div><h3>Fast and dependency-free</h3><p>Static pages are designed to load efficiently. Tool processing time depends on your device, file size and connection.</p></div></div>
+      <div class="strip-item">${icon('shield-check')}<div><h3>Private by design</h3><p>Most tools process inputs on your device. Share links can expose values; YouTube thumbnails and code you run in the playgrounds can contact external services. See our Privacy Policy.</p></div></div>
+      <div class="strip-item">${icon('zap')}<div><h3>Designed for efficient use</h3><p>Static pages are designed to load efficiently. Tool processing time depends on your device, file size and connection.</p></div></div>
       <div class="strip-item">${icon('check-circle')}<div><h3>Honest tools only</h3><p>Tools perform real calculations or file processing, with limitations and error messages shown where applicable.</p></div></div>
     </div>
   </div>
@@ -373,7 +374,7 @@ function buildHome() {
   write('index.html', layout({
     bodyClass: 'page-home',
     title: `${site.name} — Free Online Tools for Everyday Work`,
-    description: `${tools.length} free online tools: calculators, converters, text and image utilities, developer helpers and more. Fast, private, no sign-up — tools run in your browser.`,
+    description: `${tools.length} free online tools: calculators, converters, text and image utilities, developer helpers and more. No sign-up; most tools process data in your browser.`,
     canonical: pageUrl('/'),
     jsonLd: [{
       '@context': 'https://schema.org',
@@ -400,6 +401,8 @@ function buildCategory(c) {
   const list = toolsByCategory(c.id);
   const others = categories.filter((x) => x.id !== c.id).slice(0, 8);
   const catFaqs = Array.isArray(c.faqs) && c.faqs.length ? c.faqs : [];
+  const journey=categoryJourneys[c.id];
+  const journeyHtml=journey ? `<section class="container" aria-labelledby="task-journey-title"><div class="task-journey"><h2 id="task-journey-title">${esc(journey.heading)}</h2><p>${esc(journey.intro)}</p><ol>${journey.steps.map(([id,note])=>`<li><a href="/tools/${id}/">${esc(toolById.get(id).name)}</a><p>${esc(note)}</p></li>`).join('')}</ol><p class="hint">${esc(journey.caution)}</p></div></section>` : '';
   const guideSection = (c.hubIntro || catFaqs.length) ? `
 <section class="section category-guide">
   <div class="container" style="max-width:860px">
@@ -415,7 +418,7 @@ ${breadcrumb([[c.name]])}
     <h1>${esc(c.name)}</h1>
     <p class="lede">${esc(c.description)}</p>
   </header>
-</div>
+</div>${journeyHtml}
 <section class="section" style="padding-top:22px">
   <div class="container">
     <div class="card-grid cols-3">${list.map(toolCard).join('')}</div>
@@ -548,24 +551,28 @@ ${body}
 </section>`;
   const pages = [
     {
-      id: 'about', title: 'About iHaveTools', desc: metaDesc(`About iHaveTools — ${tools.length} free online tools with local processing, no sign-up and clear limits. Learn how the tools work.`),
+      id: 'about', title: 'About iHaveTools', desc: metaDesc(`About iHaveTools — ${tools.length} free online tools with local processing, no sign-up and clear limits. Learn how the tools work, how examples are checked and how to report corrections.`),
       lede: `${tools.length} free tools. No sign-up; most processing happens in your browser, with clear tool and device limits.`,
       body: `
     <section><h2>What is iHaveTools?</h2>
     <p>iHaveTools is a collection of ${tools.length} free online tools for everyday work: calculators, converters, text and image utilities, PDF tools and developer helpers. Tools run in your browser without an account or installation; processing time and available features depend on your device and browser.</p></section>
     <section><h2>How it works — and why your data stays private</h2>
-    <p>Unlike most tool sites, iHaveTools has no server that processes your work. When you compress an image, merge a PDF or format JSON here, the computation happens on your own device using built-in browser technology (Canvas, Web Audio, Web Crypto and pdf-lib). Selected files and text are processed locally by these tools. Some optional links contain entered calculator values, the YouTube thumbnail tool contacts YouTube’s CDN, and code in the HTML preview can contact external services. Previously visited tools can work offline when their required files have been cached; some features require browser or device support.</p></section>
+    <p>When you compress an image, merge a PDF or format JSON here, those tools process selected files and text on your device using browser APIs and local libraries such as Canvas, Web Audio, Web Crypto and pdf-lib. The website itself is hosted online. Optional share links can contain entered values; YouTube thumbnails contact YouTube’s CDN, user-run code in the playgrounds can request external resources, and discovery pages include advertising frames. Previously visited tools can work offline when their required files have been cached; some features depend on browser and device support. See the <a href="/privacy-policy/">Privacy Policy</a> for details.</p></section>
     <section><h2>Our principles</h2>
     <ul>
       <li><strong>Private by design</strong> — processing is primarily local; sharing and external services have exceptions. See the <a href="/privacy-policy/">Privacy Policy</a>.</li>
       <li><strong>Free to use</strong> — no sign-up required. Tools have processing and device limits.</li>
       <li><strong>Fast</strong> — static pages with no heavy framework or third-party ad scripts on individual tool pages.</li>
-      <li><strong>Honest</strong> — every tool listed on this site genuinely works; there are no empty placeholder pages.</li>
+      <li><strong>Honest</strong> — the tools are intended for real calculations and processing, with documented limits rather than blank placeholder pages. If you find incorrect results or confusing behavior, please report it.</li>
     </ul></section>
+    <section id="editorial-method"><h2>How we prepare guides and check examples</h2>
+    <p>Our guides explain actual tasks using the controls and supported inputs available in the tools. Examples use illustrative values or generated test files, not private customer data. Where a technical standard or external specification matters, the guides link to relevant primary documentation so readers can verify the details.</p>
+    <p>Our public repository includes automated checks for calculation and conversion logic, browser interface behavior, accessibility, generated page links and metadata. Selected workflows use independently checked file outputs and real-browser tests. These checks are practical safeguards, not a certification of accuracy on every browser, device or input.</p>
+    <p>We describe known limits alongside examples, such as file-size and browser-memory limits, format differences and changes that can occur during conversion. Retain original files and independently check important results. Calculations are informational, not a substitute for financial, legal or medical advice. Browse the <a href="/guides/">practical guides</a> or inspect the <a href="https://github.com/Anony-place/ihavetools">public source and tests</a>.</p></section>
     <section><h2>Browse the tools</h2>
     <ul>${categories.map((c) => `<li><a href="/categories/${c.id}/">${esc(c.name)} tools</a> (${toolsByCategory(c.id).length}) — ${esc(c.description)}</li>`).join('')}</ul></section>
     <section><h2>Contact &amp; feedback</h2>
-    <p>Found a bug, or want a tool we do not have yet? The project is open source — open an issue on <a href="https://github.com/Anony-place/ihavetools/issues" rel="noopener">GitHub</a>. The full source code is available in the same repository, so anyone can inspect how the tools work.</p></section>`,
+    <p>Found an incorrect calculation, broken workflow, misleading guide or missing feature? Report it through the project’s public <a href="https://github.com/Anony-place/ihavetools/issues" rel="noopener">GitHub issues</a>. Include the tool or guide URL, relevant settings, expected result and what happened; an example with non-sensitive inputs helps reproduce the issue. Do not post confidential files, passwords, API keys or personal information. The repository also contains the source code and tests.</p></section>`,
     },
     {
       id: 'privacy-policy', title: 'Privacy Policy', desc: metaDesc('iHaveTools Privacy Policy — local processing, optional share links, YouTube thumbnails, browser storage and hosting logs.'),
@@ -643,7 +650,7 @@ function build404() {
     content: `<div class="container notfound">
   <p class="code">404</p>
   <h1>That page doesn't exist.</h1>
-  <p class="lede" style="color:var(--text-2)">The link may be outdated — every tool that exists is on the homepage, and they all work.</p>
+  <p class="lede" style="color:var(--text-2)">The link may be outdated. Find current tools and guides using the homepage or search.</p>
   <div class="search-box" style="max-width:480px">
     <span class="search-glyph">${icon('search')}</span>
     <label class="sr-only" for="global-search">Search tools</label>

@@ -6,7 +6,7 @@ import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import AxeBuilder from '@axe-core/playwright';
-import { articles, toolContent } from './editorial.mjs';
+import { articles, toolContent, categoryJourneys } from './editorial.mjs';
 const dist=resolve(fileURLToPath(new URL('../dist/',import.meta.url)));
 const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.mjs':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.json':'application/json','.xml':'application/xml','.txt':'text/plain','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
@@ -56,6 +56,25 @@ try {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${id}: overflow at ${width}`);
     }
   }
+  for(const [category,journey] of Object.entries(categoryJourneys)) {
+    for(const width of [320,900]){
+      await page.setViewportSize({width,height:844}); await page.goto(origin+'/categories/'+category+'/');
+      assert.ok(await page.getByRole('heading',{name:journey.heading,exact:true}).isVisible());
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),category);
+      for(const [id] of journey.steps){
+        const link=page.locator(`.task-journey a[href="/tools/${id}/"]`);
+        assert.equal(await link.count(),1,id);
+      }
+    }
+    for(const [id] of journey.steps){
+      await page.goto(origin+'/categories/'+category+'/'); await page.locator(`.task-journey a[href="/tools/${id}/"]`).click();
+      assert.equal(new URL(page.url()).pathname,'/tools/'+id+'/');
+      await page.locator('#tool-app > *').first().waitFor();
+    }
+  }
+  await page.goto(origin+'/about/');
+  assert.ok(await page.locator('#editorial-method').isVisible());
+  assert.equal(await page.locator('main a[href="https://github.com/Anony-place/ihavetools/issues"]').count(),1);
   // Follow live article, anchor and tool links, not merely check for text.
   await page.goto(origin+'/guides/');
   const a=articles[0], route='/guides/'+a.slug+'/';
@@ -80,5 +99,5 @@ try {
   assert.ok((await staticPage.locator('.editorial-body').textContent()).includes(a.sections[0].paragraphs[0]));
   assert.equal((await staticPage.request.get(origin+'/scripts/editorial/articles.json')).status(),404);
   assert.equal((await staticPage.request.get(origin+'/docs/upgrade-dev.md')).status(),404);
-  console.log(`SEO browser checks passed: ${paths.length} pages × 4 viewports, ${Object.keys(toolContent).length} updated tool pages × 2 viewports, mobile accessibility, article/TOC/tool links, no-JS content, private build input not packaged.`);
+  console.log(`SEO browser checks passed: ${paths.length} pages × 4 viewports, ${Object.keys(toolContent).length} updated tool pages × 2 viewports, mobile accessibility, article/TOC/tool links, no-JS content, 3 manual category journeys and each linked tool, About methodology, private build input not packaged.`);
 }finally{await browser?.close();server.close();}
