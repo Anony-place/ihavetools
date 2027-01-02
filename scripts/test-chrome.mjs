@@ -75,6 +75,19 @@ await chromeTest('homepage search: typing finds tools and links work', async () 
   await new Promise((r) => setTimeout(r, 150));
   assert.equal(doc.querySelector('#search-results a')?.getAttribute('href'), '/tools/robots-txt-generator/');
 });
+await chromeTest('authored task aliases connect real supported tools without dropping unsupported terms', async()=>{
+ const {searchIndex}=await import('../assets/js/site.js');
+ const {SEARCH_INDEX}=await import('../assets/js/search-index.js');
+ for(const [q,id] of [
+   ['compress image to 50kb','image-compressor'],['combine two PDFs','pdf-merge'],
+   ['turn my JPG into PDF','image-to-pdf'],['make a 2mb pdf smaller','pdf-compress'],['fix invalid JSON','json-validator'],
+   ['CSV to JSON','csv-to-json'],['JSON to CSV','json-to-csv'],
+ ]) assert.equal(searchIndex(SEARCH_INDEX,q)[0]?.id,id,q);
+ for(const q of ['compress video to 50kb','crack pdf password','invent weather answer']) assert.deepEqual(searchIndex(SEARCH_INDEX,q),[],q);
+ const dom=await loadPage('/'),input=dom.window.document.querySelector('#global-search');
+ input.value='combine two PDFs';fire(input,'input');await new Promise(r=>setTimeout(r,250));
+ assert.equal(dom.window.document.querySelector('#search-results a')?.getAttribute('href'),'/tools/pdf-merge/');
+});
 await chromeTest('search dismissals invalidate pending debounced work', async () => {
  const dom=await loadPage('/'), doc=dom.window.document, input=doc.querySelector('#global-search'), list=doc.querySelector('#search-results');
  input.focus(); input.value='x'.repeat(257); fire(input,'input'); input.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));

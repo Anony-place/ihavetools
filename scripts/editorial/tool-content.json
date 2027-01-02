@@ -1,0 +1,483 @@
+{
+  "pdf-compress": {
+    "description": "Reduce a PDF's file size locally. Compare object-stream optimization that retains selectable text with raster compression for scans, then review the actual output bytes.",
+    "sections": [
+      {
+        "h": "Check a PDF against an upload limit",
+        "p": [
+          "If a portal requires a PDF below a particular size, compare its limit with the actual downloaded file, not a predicted compression percentage. For example, if an 8 MiB input shrinks to 2 MiB, the displayed saving is 75%: 6 MiB divided by 8 MiB. This is an arithmetic illustration, not a promised result. Some files grow after being rebuilt.",
+          "Run Structure optimize first and open the downloaded copy in a PDF reader. If the original is a scan and remains too large, try 144 DPI in Visual raster mode and compare with 100 or 200 DPI as needed. At 100 DPI a standard Letter page has about 850 × 1100 image pixels; at 200 DPI it has about 1700 × 2200. That is four times the image pixels at twice the resolution, not necessarily four times the file size."
+        ]
+      },
+      {
+        "h": "Verify the document before replacing the original",
+        "list": [
+          "Check the first and last pages, page count, orientation and small print at the zoom or print size the recipient will use.",
+          "Try selecting text in the output if text access matters. Raster mode turns the page into an image, loses the text layer and is limited to 40 pages. Structure mode supports up to 1,000 pages and retains copied page content, but is not a lossless backup of every document feature.",
+          "Keep the original if the output is larger or if forms, bookmarks, interactive behavior or digital signatures matter. The metadata option clears selected document fields; it is not a verified redaction process."
+        ],
+        "links": [
+          {
+            "id": "pdf-page-size-inspector",
+            "text": "Inspect PDF page sizes",
+            "note": "check mixed large or unusually shaped pages before deciding on resolution"
+          },
+          {
+            "id": "pdf-text-extractor",
+            "text": "Check a PDF text layer",
+            "note": "confirm whether selectable text remains accessible"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "pdf-rotate": {
+    "description": "Turn selected PDF pages clockwise, counterclockwise or upside down without reprinting them. Correct odd, even or specific pages, then download a new PDF.",
+    "sections": [
+      {
+        "h": "Correct alternating upside-down scanner pages",
+        "p": "Suppose pages 2, 4 and 6 of a six-page scan are upside down. Choose 180° and Even pages, then select Rotate PDF. The output should still have six pages, with only those three rotated. If just page 4 is sideways, choose Page range and enter 4 instead. The tool interprets page numbers in the input document, not printed numbers on the paper.",
+        "table": {
+          "head": [
+            "Problem",
+            "Rotation option",
+            "Scope"
+          ],
+          "rows": [
+            [
+              "A page needs a quarter-turn to the right",
+              "90° ↻",
+              "Page range"
+            ],
+            [
+              "Every back-side page is upside down",
+              "180°",
+              "Even pages"
+            ],
+            [
+              "All pages need a quarter-turn to the left",
+              "90° ↺",
+              "All pages"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Distinguish page rotation from page cropping",
+        "p": "The tool adds the selected angle to the page's existing rotation metadata and writes a new PDF. If a page already has a rotation of 270° and you add 90° clockwise, it wraps to 0°. Rotation does not cut away borders or permanently improve a photograph that was scanned at a slight angle. Open the downloaded copy and inspect the pages; keep the source PDF untouched if it has a certificate signature.",
+        "links": [
+          {
+            "id": "pdf-organizer",
+            "text": "Organize PDF pages",
+            "note": "use individual rotate and reorder controls when different pages need different changes"
+          },
+          {
+            "id": "pdf-page-size-inspector",
+            "text": "Inspect PDF page sizes",
+            "note": "identify portrait, landscape and rotated pages"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "pdf-sign": {
+    "description": "Add your drawn or typed visual signature to a PDF locally. Choose a page, corner and width, optionally include today's date, and download a separate copy.",
+    "sections": [
+      {
+        "h": "Place a signature on a particular page",
+        "p": "For a three-page example form with a dedicated signature space on page 2, choose Specific page number, enter 2, and select the nearest available position. A width of 24% on a standard US Letter page is approximately 147 points (2.04 inches) before the tool's fitting adjustments. Smaller or unusually tall signatures may be scaled to remain within the visible page.",
+        "list": [
+          "Choose Draw signature or Type signature and supply your own signature. The drawn or typed ink is rendered as an image.",
+          "Select one of the available presets: bottom right, bottom left, bottom center or top right. The control does not place a signature at an arbitrary point in the document.",
+          "If the document's own date line must stay clear, turn off Stamp today's date under signature. Apply Sign PDF, check Pages signed (for this example, 1 of 3), download and review the visible placement."
+        ]
+      },
+      {
+        "h": "Use the signature type the recipient actually requires",
+        "p": "A signature image is useful when a recipient accepts visible handwritten or typed marks. It is not a verified identity, certificate-based signature, signing audit trail or secure time stamp. If the other party requires a certificate or a specific signed-document workflow, use their process instead. Modifying an already cryptographically signed PDF can invalidate the original signature; never substitute a visual mark for a required authenticated signature.",
+        "links": [
+          {
+            "id": "pdf-page-size-inspector",
+            "text": "Inspect PDF page sizes",
+            "note": "check unusual page geometry before choosing a signature width"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "pdf-to-image": {
+    "description": "Convert selected PDF pages to PNG or JPEG locally. Pick 72–216 DPI, grayscale or color and page rotation, or export up to 20 selected pages as a ZIP.",
+    "sections": [
+      {
+        "h": "Choose a PDF rendering resolution for your task",
+        "p": "A page of US Letter size (612 × 792 PDF points, with no extra rotation) produces the following approximate raster dimensions here. A higher setting creates more pixels, not more detail than the content on the page actually contains. PNG suits lines and text screenshots when exact rendered pixels matter; JPEG may make photo-heavy page captures smaller.",
+        "table": {
+          "head": [
+            "Resolution setting",
+            "Letter-page pixels",
+            "Starting use case"
+          ],
+          "rows": [
+            [
+              "72 DPI",
+              "612 × 792",
+              "Small reference image"
+            ],
+            [
+              "108 DPI",
+              "918 × 1188",
+              "Slide or screen preview"
+            ],
+            [
+              "144 DPI",
+              "1224 × 1584",
+              "Text that needs closer inspection"
+            ],
+            [
+              "216 DPI",
+              "1836 × 2376",
+              "Large display or more detailed capture"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Capture selected pages instead of screenshots",
+        "p": "If a five-page report needs images of pages 2 and 5 for a presentation, enter 2, 5 in Pages for ZIP, choose PNG, Prepare ZIP and download when ready. The resulting archive contains two rendered page images in ascending page order, rather than a screenshot of the reader's visible window. For just page 5, use Page number, Render page and Download image. Lower resolution if an unusually large source page exceeds the rendering limits.",
+        "links": [
+          {
+            "id": "pdf-page-size-inspector",
+            "text": "Check the original page dimensions",
+            "note": "use the PDF size to estimate raster dimensions"
+          },
+          {
+            "id": "image-resizer",
+            "text": "Resize the rendered image",
+            "note": "fit a specific slide, page or image upload requirement"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "pdf-text-extractor": {
+    "description": "Extract selectable text from chosen pages of a PDF locally. Copy or download the approximate text layer, with page separation and no OCR or file upload.",
+    "sections": [
+      {
+        "h": "Extract just the pages containing information you need",
+        "p": "For a ten-page digital report, enter 3-4, 8 to extract pages 3, 4 and 8 in document order rather than copying the whole file. The text report includes page headings so you can return to the source. Review the output against the page before copying it into another document. This is especially useful for looking up phrases or collecting notes without changing the original PDF."
+      },
+      {
+        "h": "Troubleshoot missing words or scrambled columns",
+        "list": [
+          "Open the original PDF in a reader and try highlighting an individual word. If it cannot be selected, the page may be a scan without a machine-readable text layer.",
+          "If characters can be selected but the extract reads out of order, inspect columns and tables separately in the original. PDF placement coordinates do not always convey natural reading order.",
+          "If the document contains equations or specialized symbols, confirm the copied characters rather than trusting the extract. True OCR or a dedicated table-extraction workflow may be needed for other cases."
+        ],
+        "links": [
+          {
+            "id": "pdf-to-image",
+            "text": "Render a PDF page as an image",
+            "note": "preserve the visible appearance when a text-only extract is not suitable"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "image-to-pdf": {
+    "sections": [
+      {
+        "h": "Pick the page layout before combining photos",
+        "p": "A 1200 × 1800 portrait photo placed on A4 with a 36-point margin fits proportionally into about 513 × 770 PDF points, centered; the A4 page itself is about 595 × 842 points. In Image size mode the same photo produces a 1200 × 1800 point page, not an A4 sheet. The latter can be awkward to print because one PDF point here is 1/72 inch, independent of the camera's DPI metadata.",
+        "table": {
+          "head": [
+            "Choose",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "A4 or Letter, automatic orientation",
+              "Each image is fitted on that paper format using the orientation that matches it."
+            ],
+            [
+              "A4 or Letter, portrait",
+              "Wide images fit within portrait pages, leaving blank space rather than being cropped."
+            ],
+            [
+              "Image size",
+              "Each page follows its image's pixel dimensions as PDF points; margin and orientation controls are ignored."
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Check the document after conversion",
+        "p": "For a set of four image files, check that the exported PDF reports four pages and has the intended order. Open pages with phone-camera JPEGs and confirm none appear sideways; direct JPEG embedding can ignore orientation tags. If necessary, try Apply browser image orientation or rotate the source image first. A photo of text is still an image in this PDF, so re-creating a searchable document requires text recognition or a real-text source.",
+        "links": [
+          {
+            "id": "pdf-page-size-inspector",
+            "text": "Inspect your new PDF's page sizes",
+            "note": "check actual paper dimensions before printing"
+          },
+          {
+            "id": "image-rotator",
+            "text": "Rotate source images",
+            "note": "correct sideways photos before generating a PDF"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "image-resizer": {
+    "description": "Resize an image to a chosen pixel width, height or percentage locally. Keep the aspect ratio, choose JPEG, PNG or WebP, and inspect the resulting dimensions and file size.",
+    "sections": [
+      {
+        "h": "Resize a photo while keeping its original proportions",
+        "p": "For a 2400 × 1600 photo, keep the aspect ratio lock on and enter width 1200. The calculated output is 1200 × 800. Entering a 50% scale produces the same dimensions. If a form instead demands an exact 1000 × 1000 square, unlocking the ratio and setting both dimensions stretches a rectangular subject. Cropping the source to a square first avoids that distortion.",
+        "table": {
+          "head": [
+            "Original 2400 × 1600",
+            "Result",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "Width 1200, ratio locked",
+              "1200 × 800",
+              "Proportional downscale"
+            ],
+            [
+              "Scale 25%",
+              "600 × 400",
+              "Both dimensions reduced"
+            ],
+            [
+              "Width 1000, height 1000, unlocked",
+              "1000 × 1000",
+              "Stretched to square"
+            ]
+          ]
+        },
+        "links": [
+          {
+            "id": "image-cropper",
+            "text": "Crop to the intended shape",
+            "note": "trim the edges without stretching before resizing"
+          },
+          {
+            "id": "bulk-image-resizer",
+            "text": "Resize or pad several images together",
+            "note": "use an exact batch canvas when you must retain the whole image"
+          }
+        ]
+      },
+      {
+        "h": "Pixels and kilobytes solve different problems",
+        "p": "A required width and height describe the number of pixels. A file-size limit describes the encoded bytes. Meeting one requirement does not guarantee the other. After you have the required dimensions, use a JPEG or WebP target KiB if allowed and compare the actual resulting bytes. If a target cannot be met at mandatory dimensions, check whether the receiving form accepts another format or a larger file instead of changing required dimensions."
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "image-exif-remover": {
+    "description": "Strip selected hidden metadata from JPEG, PNG and WebP images locally. JPEG uses binary marker removal without pixel re-encoding; review cleaned copies or download a ZIP.",
+    "sections": [
+      {
+        "h": "Understand the result and its metadata counts",
+        "p": [
+          "A JPEG photo often stores information outside the encoded picture. The tool scans its marker stream, removes selected application and comment segments (including common EXIF, XMP and IPTC containers) and strips trailing data. It preserves selected decoding-related markers. PNG and WebP take a different route: the browser redraws the decoded still image and exports a new file, which may change colors, animation or quality.",
+          "The displayed detected-entry count covers selected metadata fields or PNG chunks, not every hidden byte in the image. A reported zero or unavailable count is not a privacy certificate. A new encoded PNG or WebP can even be larger than the original, so a file-size reduction alone does not measure privacy."
+        ]
+      },
+      {
+        "h": "A safer final check before sharing a cleaned copy",
+        "list": [
+          "Download the individual -clean file (or the ZIP of successful items) and open it. Compare the visible rotation and colors with the original.",
+          "For JPEG or PNG, inspect the cleaned copy with the metadata viewer. Its parser checks common fields and chunks, not every possible hidden payload.",
+          "Check everything visible in the image: faces, house numbers, screen text, labels, landmarks and reflections can reveal sensitive details even after embedded metadata is stripped. Check the filename too; the cleaned download keeps the original filename stem.",
+          "Keep the original private, and use a dedicated verified redaction process if visible or embedded sensitive information must be reliably removed."
+        ],
+        "links": [
+          {
+            "id": "image-metadata-viewer",
+            "text": "Inspect the downloaded JPEG or PNG",
+            "note": "look for common fields on the actual file you intend to share"
+          },
+          {
+            "id": "image-rotator",
+            "text": "Correct changed image orientation",
+            "note": "rotate the cleaned photograph if removal of an orientation tag changes how it opens"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "favicon-generator": {
+    "sections": [
+      {
+        "h": "Deploy the favicon files to your website",
+        "list": [
+          "Make a square preview from your actual logo or initials. The uploaded-image mode center-crops its source to a square; check at 16 × 16 before using a wide logo with small text.",
+          "Enter your site name and download the full ZIP. Extract the generated files and put favicon.ico, the PNG icons and site.webmanifest in your site's public web root, or update the generated paths to match where you serve them.",
+          "Copy the generated HTML tags into the page head. They use root-relative URLs (for example /favicon.ico). If your app lives beneath a path, update the HTML and manifest icon URLs to match your actual deployment.",
+          "Open your website in a browser and confirm each referenced URL serves its real icon or manifest file rather than a fallback HTML page. Narrow tab icons and larger home-screen icons should both be recognizable."
+        ]
+      },
+      {
+        "h": "Website tab icons and search result icons are not the same",
+        "p": "Installing the generated package can give your site icons for tabs, shortcuts and supported web app surfaces. Search engines make their own decisions about displaying favicons; a stable square icon URL and accessible home page are useful prerequisites, not a promise of appearance or improved rankings. A manifest and icon files alone also do not guarantee that your website meets all installability requirements.",
+        "links": [
+          {
+            "id": "image-cropper",
+            "text": "Crop a custom logo to square first",
+            "note": "control the framing of a wide design before generating icons"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "subtitle-converter": {
+    "sections": [
+      {
+        "h": "Fix subtitles that are consistently early or late",
+        "p": [
+          "Play the same spoken line in the video and in your current captions, and note both start times. If the caption appears at 4.000 seconds but the matching speech starts at 3.250 seconds, the offset is -0.750 seconds. Enter -0.75 in the tool to move every cue earlier.",
+          "For example, converting a simple WebVTT cue from 00:04.000 to 00:06.500 with offset -0.75 produces an SRT cue from 00:00:03,250 to 00:00:05,750 with numeric cue index 1. The spoken text and 2.5-second cue length stay unchanged."
+        ]
+      },
+      {
+        "h": "Diagnose a timing problem before converting",
+        "table": {
+          "head": [
+            "What you observe",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "All captions appear a little too soon",
+              "Use a positive offset to delay them."
+            ],
+            [
+              "All captions appear a little too late",
+              "Use a negative offset to advance them."
+            ],
+            [
+              "Opening captions match, ending captions are much later",
+              "A uniform shift will not solve variable timing drift."
+            ],
+            [
+              "An early cue would move before the start of the video",
+              "Choose a smaller negative shift or correct that cue in the source first."
+            ]
+          ]
+        },
+        "p": "Check a cue near the beginning, one in the middle and one near the end of the actual video after conversion. Save your original subtitle text separately. The converter rejects unsupported style, metadata or markup, rather than attempting to repair it silently."
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "audio-trimmer": {
+    "description": "Trim a browser-decodable audio file locally using start and end times in seconds. Preview the selected range and download it as 16-bit PCM WAV.",
+    "sections": [
+      {
+        "h": "Keep a five-second selection from a longer recording",
+        "p": "After loading a 10-second recording, set Keep from (seconds) to 2.50 and Keep until (seconds) to 7.50. Play selection to check the beginning and end, then choose Export WAV of selection. The intended clip length is 5.00 seconds. Start and end boundaries are rounded to decoded audio sample positions; a range outside the recording or with its end before the start is rejected."
+      },
+      {
+        "h": "Estimate the downloaded WAV size",
+        "p": [
+          "A 16-bit PCM WAV stores two bytes per sample per channel. At a decoded 48,000 Hz mono sample rate, 5 seconds of audio contains 240,000 samples and the exported WAV is 480,044 bytes, including its 44-byte header. For stereo at the same rate and duration, the file is 960,044 bytes. This is why trimming a compressed MP3 can still produce a larger file.",
+          "Use the displayed sample rate and channel count for your own estimate; the browser's audio decoder may resample the input. A file must be at most 100 MiB and 30 million total decoded samples, and decoding support depends on your browser. The tool cuts a range, rather than applying fades, noise removal or a multi-track audio mix."
+        ],
+        "links": [
+          {
+            "id": "voice-recorder",
+            "text": "Record a new audio clip",
+            "note": "create a local recording and then trim it"
+          },
+          {
+            "id": "audio-speed-changer",
+            "text": "Change the trimmed clip's speed",
+            "note": "adjust playback speed separately from choosing its time range"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  },
+  "invoice-generator": {
+    "sections": [
+      {
+        "h": "Worked invoice total with discount and tax",
+        "table": {
+          "head": [
+            "Example calculation",
+            "Amount (USD)"
+          ],
+          "rows": [
+            [
+              "Service A: 2 × $50.00",
+              "100.00"
+            ],
+            [
+              "Service B: 1 × $40.00",
+              "40.00"
+            ],
+            [
+              "Subtotal",
+              "140.00"
+            ],
+            [
+              "10% example discount",
+              "-14.00"
+            ],
+            [
+              "Amount after discount",
+              "126.00"
+            ],
+            [
+              "5% example tax on 126.00",
+              "6.30"
+            ],
+            [
+              "Total",
+              "132.30"
+            ]
+          ]
+        },
+        "p": [
+          "The generator calculates each line from quantity multiplied by unit price, rounds displayed amounts to two decimal places, applies the entered discount to the subtotal and then applies the entered tax percentage to the discounted amount. This demonstration uses arbitrary figures, not recommended tax rates or a real invoice.",
+          "The preview and PDF should agree with this total for the stated example. Use only figures that actually apply to your business and customer; the generator does not determine applicable tax rates, registrations or statutory invoice requirements."
+        ]
+      },
+      {
+        "h": "Review a long invoice and check the PDF itself",
+        "list": [
+          "Complete the required invoice number, sender and recipient names, dates, and real line-item descriptions. The due date must not precede the issue date.",
+          "Include payment details in the notes only if you intend the recipient to see them. Those fields are part of the actual downloaded file.",
+          "Check the exported last page for notes and the total; long descriptions and item lists can span multiple A4 pages. The standard PDF fonts have limited character support (INR uses the text currency code in the PDF), so confirm the names, addresses and currency render correctly.",
+          "Retain your accounting records separately. This tool generates a document, not a payment collection service or an accounting ledger."
+        ],
+        "links": [
+          {
+            "id": "pdf-page-size-inspector",
+            "text": "Inspect the generated PDF",
+            "note": "check page count and A4 dimensions before sending"
+          },
+          {
+            "id": "pdf-merge",
+            "text": "Combine invoice and supporting files",
+            "note": "create a single packet if that is what your customer requires"
+          }
+        ]
+      }
+    ],
+    "modified": "2027-01-02"
+  }
+}

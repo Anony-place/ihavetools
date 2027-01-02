@@ -104,7 +104,7 @@ export const tools = [
     blurb: 'Check JSON syntax and get the exact line and column of errors.',
     description: 'Validate JSON before you ship it. The validator reports the first syntax error with its line, column and a readable reason, and flags duplicate keys.',
     keywords: ['json', 'validate', 'lint', 'syntax', 'check', 'error'],
-    aliases: ['json lint', 'json syntax checker'],
+    aliases: ['json lint', 'json syntax checker', 'fix invalid JSON'],
     popularity: 86, added: '2026-06-02',
     steps: 'Paste JSON or load a local UTF-8 .json file.|Click Validate or wait for the live check.|Use Go to error for syntax problems or jump to a reported duplicate key, then fix and validate again.',
     guide: [
@@ -555,7 +555,7 @@ export const tools = [
 
   // ── Calculators ────────────────────────────────────────────────────────────
   T({ id: 'percentage-calculator', name: 'Percentage Calculator', icon: 'percent', engine: 'calculators', categories: ['calculators', 'math', 'student'],
-    related: ["reverse-percentage-calculator","weighted-average-calculator","break-even-calculator","profit-margin-calculator","attendance-calculator","percentage-change"],
+    related: ["percentage-change","reverse-percentage-calculator","discount-calculator","profit-margin-calculator","attendance-calculator","tip-calculator"],
     blurb: 'Three percentage calculations in one tool, with worked formulas.',
     description: 'Calculate X% of a number, what percent one number is of another, or the percentage change between two values — with the formula shown for each.',
     keywords: ['percentage', 'percent of', 'percent change', 'percent calculator', 'discount math'],
@@ -621,7 +621,7 @@ export const tools = [
       ] },
     ] }),
   T({ id: 'discount-calculator', name: 'Discount Calculator', icon: 'tag', engine: 'calculators', categories: ['calculators'],
-    related: ["profit-margin-calculator","nps-calculator","sip-calculator","percentage-calculator","income-tax-calculator","ppf-calculator"],
+    related: ["profit-margin-calculator","break-even-calculator","sip-calculator","percentage-calculator","income-tax-calculator","ppf-calculator"],
     blurb: 'Sale price and savings from a price and percent off.',
     description: 'Enter an original price and discount percentage to get the discount amount, final price and total savings. Supports stacked discounts and tax.',
     keywords: ['discount', 'sale price', 'percent off', 'savings', 'price'],
@@ -996,7 +996,7 @@ export const tools = [
     blurb: 'Compress images locally with quality or a target size.',
     description: 'Compress images locally with JPEG, WebP or PNG output, optional maximum width and a best-effort JPEG/WebP target size. Compare before and after, then download.',
     keywords: ['compress image', 'image optimizer', 'reduce image size', 'jpeg', 'png', 'webp', 'file size', 'target size', 'compress image to kb'],
-    aliases: ['compress jpeg', 'compress png', 'reduce image size', 'image optimizer', 'image compression'],
+    aliases: ['compress jpeg', 'compress png', 'reduce image size', 'image optimizer', 'image compression', 'compress image to 50kb'],
     popularity: 92, featured: true, added: '2026-06-04',
     steps: 'Drop or choose an image (JPG, PNG or WebP).|Choose the format, quality and optional max width, or a target KiB for JPEG/WebP.|Click Compress, inspect the preview and compare sizes, then download.',
     guide: [
@@ -1686,7 +1686,7 @@ export const tools = [
     blurb: 'Combine PDFs in order — processed entirely in your browser.',
     description: 'Merge PDF files in your chosen order, optionally selecting pages from each file. Files are processed locally; queue and output limits apply.',
     keywords: ['pdf', 'merge', 'combine', 'join', 'concatenate', 'documents'],
-    aliases: ['merge pdf', 'combine pdf', 'join pdf'],
+    aliases: ['merge pdf', 'combine pdf', 'join pdf', 'combine two PDFs'],
     popularity: 88, featured: true, added: '2026-09-18',
     steps: 'Drop or choose two or more PDF files.|Reorder files and optionally enter page ranges for each.|Click Merge PDFs, then download the combined file.',
     guide: [
@@ -1823,7 +1823,7 @@ export const tools = [
     blurb: 'Turn JPG, PNG or WebP images into one PDF — in your browser.',
     description: 'Convert one or more images (JPG, PNG, WebP, GIF and more) into a single PDF document, one image per page, in your chosen order. Choose A4, Letter or image-size pages, with orientation and margin controls for fixed sizes and optional browser image orientation. Conversion happens locally — images are never uploaded.',
     keywords: ['image to pdf', 'jpg to pdf', 'png to pdf', 'photo to pdf', 'convert image to pdf', 'images to pdf', 'jpeg to pdf'],
-    aliases: ['jpg to pdf', 'png to pdf', 'photo to pdf', 'jpeg to pdf', 'picture to pdf'],
+    aliases: ['jpg to pdf', 'png to pdf', 'photo to pdf', 'jpeg to pdf', 'picture to pdf', 'turn my JPG into PDF'],
     popularity: 93, featured: true, added: '2026-10-31',
     steps: 'Drop in one or more images (JPG, PNG, WebP…).|Reorder them with the ↑/↓ buttons — each image becomes one page.|Choose page size, orientation and margin; optionally apply browser image orientation, then convert and download.',
     guide: [
@@ -2964,24 +2964,24 @@ export const tools = [
 
   T({ id:'pdf-compress', name:'PDF Compressor', icon:'minimize', categories:['pdf'], engine:'pdf', popularity:97, featured:true, added:'2026-11-29', modified:'2026-11-29',
     related:['pdf-merge','pdf-split','pdf-to-image','image-to-pdf','pdf-text-watermark','pdf-metadata-viewer'],
-    blurb:'Shrink PDF file sizes locally with lossless structure optimization or scan raster mode.',
-    description:'Compress PDF files directly in your browser without uploading them. Choose lossless Structure Optimization to keep text crisp, or Visual Raster Compression with adjustable DPI and JPEG quality for heavy scanned PDFs.',
+    blurb:'Compare local PDF structure optimization with adjustable scan raster compression.',
+    description:'Optimize PDF size locally with structure copying or visual raster compression. Compare actual bytes; page text, interactive features and visual quality differ by mode.',
     keywords:['compress pdf','pdf compressor','reduce pdf size','shrink pdf online','optimize pdf locally','pdf size reducer'],
-    aliases:['reduce pdf file size','make pdf smaller','pdf optimizer','compress pdf free'],
-    steps:'Drop or choose a PDF file (up to 100 MB) — nothing is uploaded|Select Structure optimize (keeps selectable text) or Visual raster (for large scanned PDFs) and adjust DPI/quality if needed|Click Compress PDF, review the exact byte savings, and download your smaller PDF',
+    aliases:['reduce pdf file size','make pdf smaller','pdf optimizer','compress pdf free','make a 2mb pdf smaller'],
+    steps:'Choose a PDF file up to 100 MiB for local processing|Select Structure optimize or Visual raster (up to 40 pages) and adjust raster quality if needed|Click Compress PDF, compare actual file sizes, and inspect the output before sharing; keep the original',
     faqs:[
-      {q:'Which compression mode should I choose?',a:'Start with Structure optimize if your PDF contains digital text and you want it to stay crisp and selectable. Switch to Visual raster (100–144 DPI, 65–75% JPEG quality) for large scanned documents or image-heavy PDFs.'},
+      {q:'Which compression mode should I choose?',a:'Start with Structure optimize for digital text. Visual raster can be useful for scans, but makes text non-selectable. Neither mode guarantees a smaller file or preserves forms, bookmarks or digital signatures.'},
       {q:'Why did my PDF barely shrink in Structure optimize mode?',a:'Many modern PDFs are already saved with compressed object streams. When a PDF is already compact, Structure optimize reports the honest byte delta and recommends Visual raster mode for scans.'},
       {q:'Are my confidential PDFs uploaded to a server?',a:'Never. Both Structure optimization (pdf-lib) and Visual rasterization (pdf.js + Canvas) execute 100% locally in your browser.'},
-      {q:'Will Visual raster mode keep text selectable?',a:'No — Visual raster mode re-renders pages as compressed JPEG images, which shrinks heavy scans dramatically but makes text non-selectable. Always keep your original copy.'},
+      {q:'Will Visual raster mode keep text selectable?',a:'Visual raster re-renders pages as JPEG images, which may reduce scan-heavy files but makes text non-selectable. Always keep your original copy and compare actual output.'},
     ],
     guide:[
       {h:'Comparing Structure optimize vs. Visual raster mode',table:{
-        head:['Mode','Best for','Text selectable?','Typical reduction'],
+        head:['Mode','Best for','Text selectable?','Size expectations'],
         rows:[
-          ['Structure optimize','Digital PDFs, exports with unused objects or metadata','Yes (lossless vectors & text)','5%–35% (varies by source)'],
-          ['Visual raster (144 DPI)','Scanned contracts, photo PDFs, mobile camera scans','No (JPEG pages)','40%–85% on large scans'],
-          ['Visual raster (100 DPI)','Email attachments with strict MB caps','No (JPEG pages)','60%–90% on high-DPI scans'],
+          ['Structure optimize','Digital PDFs, exports with unused objects or metadata','Normally yes','May shrink, stay similar or grow; compare actual bytes'],
+          ['Visual raster (144 DPI)','Scanned documents, photo PDFs, camera scans','No (JPEG pages)','May reduce image-heavy scans; compare readability and size'],
+          ['Visual raster (100 DPI)','When lower image detail is acceptable','No (JPEG pages)','May save more bytes but fine text and details can suffer'],
         ],
       }},
       {h:'Continue your PDF workflow',links:[
@@ -3199,12 +3199,12 @@ export const tools = [
     ] }),
   T({ id: 'image-exif-remover', name: 'Image EXIF & Metadata Remover', icon: 'lock', engine: 'image', categories: ['image', 'security'],
     related: ['image-metadata-viewer', 'image-compressor', 'image-converter', 'image-resizer', 'pdf-metadata-viewer'],
-    blurb: 'Strip GPS location, camera EXIF, XMP and IPTC metadata from photos locally.',
-    description: 'Remove hidden GPS coordinates, camera serial numbers, timestamps and EXIF/XMP/IPTC metadata from JPG, PNG and WebP photos locally in your browser. Uses lossless binary marker stripping for JPEGs with batch ZIP download.',
+    blurb: 'Remove supported photo metadata locally and review the cleaned output.',
+    description: 'Remove supported metadata from JPEG images using marker stripping, or re-encode PNG and WebP locally. Inspect output and batch-download results without uploading.',
     keywords: ['remove exif data', 'exif remover online', 'strip photo metadata', 'remove gps from photo', 'clean image metadata', 'lossless exif stripper'],
     aliases: ['exif stripper', 'photo metadata remover', 'remove location from photo', 'delete exif online'],
     popularity: 95, added: '2026-11-29',
-    steps: 'Drop up to 25 JPG, PNG or WebP photos into the browser dropzone|Review detected metadata tags and exact bytes stripped from each file|Download individual clean photos or grab all cleaned photos in one ZIP archive',
+    steps: 'Drop up to 25 JPG, PNG or WebP photos into the browser dropzone|Review processing results and metadata or re-encoding notes; inspect appearance and residual metadata|Download individual results or one ZIP, keeping originals for reference',
     faqs: [
       { q: 'Does removing EXIF reduce my JPEG photo quality?', a: 'JPEG metadata stripping removes supported marker segments without recompressing pixel data. APP14 is retained for correct decoder behavior. Orientation, color interpretation or other rendering can change; inspect the result.' },
       { q: 'How are PNG and WebP files cleaned?', a: 'PNG and WebP are decoded and re-encoded with Canvas. Compression, color and animation may change; this is best-effort metadata removal, not a guarantee of anonymity.' },

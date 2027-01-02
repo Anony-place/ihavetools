@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { site, categories, tools } = await import('../assets/js/registry.js');
+const { articles, articlesForTool, articlesForCategory, editorialTool, categoryJourneys } = await import('./editorial.mjs');
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -82,10 +83,10 @@ test('no javascript: or suspicious hrefs', () => {
 });
 
 console.log('\n── Sitemap ↔ reality ──');
-test('sitemap contains exactly home + categories + tools + trust pages, all resolvable', () => {
+test('sitemap contains exactly home + categories + tools + guides + trust pages, all resolvable', () => {
   const xml = readFileSync(join(ROOT, 'sitemap.xml'), 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const expected = [`${site.url}/`, ...categories.map((c) => `${site.url}/categories/${c.id}/`), ...tools.map((t) => `${site.url}/tools/${t.id}/`), ...['about', 'privacy-policy', 'terms'].map((id) => `${site.url}/${id}/`)].sort();
+  const expected = [`${site.url}/`, `${site.url}/guides/`, ...articles.map(a=>`${site.url}/guides/${a.slug}/`), ...categories.map((c) => `${site.url}/categories/${c.id}/`), ...tools.map((t) => `${site.url}/tools/${t.id}/`), ...['about', 'privacy-policy', 'terms'].map((id) => `${site.url}/${id}/`)].sort();
   assert.deepEqual(locs.sort(), expected, 'sitemap URLs diverge from the registry/files');
   for (const loc of locs) {
     const path = loc.replace(site.url, '');
@@ -96,12 +97,13 @@ test('sitemap contains exactly home + categories + tools + trust pages, all reso
 test('sitemap lastmod and structured-data modified dates come only from maintained tool dates', () => {
   const xml = readFileSync(join(ROOT, 'sitemap.xml'), 'utf8');
   const entries = [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)];
-  const expected = new Map(tools.map(t => [`${site.url}/tools/${t.id}/`, t.modified]));
+  const expected = new Map(tools.map(t => [`${site.url}/tools/${t.id}/`, editorialTool(t).modified]));
   for (const [, loc, remainder] of entries) {
     const dates = [...remainder.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m => m[1]);
     assert.deepEqual(dates, expected.get(loc) ? [expected.get(loc)] : [], `unexpected lastmod: ${loc}`);
   }
-  for (const t of tools) {
+  for (const original of tools) {
+    const t = editorialTool(original);
     if (t.modified) assert.match(t.modified, /^\d{4}-\d{2}-\d{2}$/);
     const html = readFileSync(join(ROOT, 'tools', t.id, 'index.html'), 'utf8');
     const application = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1])).find(o => o['@type'] === 'WebApplication');
@@ -211,7 +213,8 @@ test('static home and category pages link to every registered tool with descript
   }
 });
 test('tool metadata retains full description, matches social tags and exposes JavaScript requirement', () => {
-  for (const t of tools) {
+  for (const original of tools) {
+    const t = editorialTool(original);
     const html = readFileSync(join(ROOT, 'tools', t.id, 'index.html'), 'utf8');
     const doc = new JSDOM(html).window.document;
     const desc = t.description.replace(/\s+/g, ' ').trim();
@@ -371,6 +374,82 @@ test('100% of tools have authored guides and custom FAQs, and all category hubs 
       assert.ok(html.includes(`<summary>${esc(item.name)}</summary><p class="faq-a">${esc(item.acceptedAnswer.text)}</p>`), `category ${c.id} FAQ schema mismatch`);
     }
   }
+});
+
+test('guide hub, article and reciprocal tool/category links are real crawlable HTML', () => {
+  const doc = p => new JSDOM(readFileSync(join(ROOT,p),'utf8')).window.document;
+  const has = (p,href) => Boolean(p.querySelector(`main a[href="${href}"]`));
+  const home=doc('index.html'),hub=doc('guides/index.html');
+  assert.ok(articles.length > 0, 'do not release an empty guide index');
+  assert.ok(has(home,'/guides/'));
+  for(const a of articles) {
+    const route=`/guides/${a.slug}/`,page=doc(`guides/${a.slug}/index.html`);
+    assert.ok(has(hub,route),`guide missing from hub: ${a.slug}`);
+    assert.equal(page.querySelector('h1').textContent,a.title);
+    assert.ok(page.querySelector('article.editorial-article'));
+    for(const [i,section] of a.sections.entries()) {
+      const content=page.querySelector(`#section-${i+1}`);
+      assert.equal(content.querySelector('h2').textContent,section.heading);
+      for(const text of section.paragraphs) assert.ok(content.textContent.includes(text),a.slug);
+      assert.ok(page.querySelector(`.editorial-toc a[href="#section-${i+1}"]`));
+    }
+    for(const id of a.relatedTools) {
+      assert.ok(has(page,`/tools/${id}/`),`missing linked tool: ${id}`);
+      assert.ok(has(doc(`tools/${id}/index.html`),route),`missing reciprocal guide: ${id}`);
+    }
+    const schema=[...page.querySelectorAll('script[type="application/ld+json"]')].map(x=>JSON.parse(x.textContent)).find(x=>x['@type']==='Article');
+    assert.equal(schema.headline,a.title);
+    assert.equal(schema.url,site.url+route);
+    assert.equal(page.querySelector('link[rel="canonical"]').href,site.url+route);
+    assert.equal(page.querySelector('meta[property="og:type"]').content,'article');
+    assert.ok(!schema.datePublished&&!schema.dateModified&&!schema.author,'do not invent authors or dates');
+    for(const slug of a.relatedArticles||[]) assert.ok(has(page,`/guides/${slug}/`),`missing related guide: ${slug}`);
+    for(const source of a.sources||[]) assert.ok([...page.querySelectorAll('main a[href]')].some(link=>link.getAttribute('href')===source.url&&link.textContent===source.label));
+  }
+  for(const c of categories) {
+    const relevant=articlesForCategory(c.id);
+    if(relevant.length) { const page=doc(`categories/${c.id}/index.html`); for(const a of relevant)assert.ok(has(page,`/guides/${a.slug}/`),`category ${c.id} missing guide`); }
+  }
+  const expected=new Set(['index.html',...articles.map(a=>a.slug)]);
+  assert.deepEqual(new Set(readdirSync(join(ROOT,'guides'))),expected,'stale generated guide pages');
+});
+test('editorial tool additions are visible static HTML, not keyword-only metadata', () => {
+  for(const original of tools) {
+    const t=editorialTool(original); if(t===original)continue;
+    const page=new JSDOM(readFileSync(join(ROOT,'tools',t.id,'index.html'),'utf8')).window.document;
+    for(const block of t.guide.slice(original.guide.length)) {
+      assert.ok([...page.querySelectorAll('.tool-docs h3')].some(el=>el.textContent===block.h),t.id);
+    }
+  }
+});
+
+test('competitor-informed categories expose only the curated manual journeys and truthful limitations', () => {
+ const doc=path=>new JSDOM(readFileSync(join(ROOT,path),'utf8')).window.document;
+ const home=doc('index.html'),guides=home.querySelector('#guides'), all=home.querySelector('#all-tools');
+ assert.ok(guides.compareDocumentPosition(all)&4,'guide directory must precede the long A–Z index');
+ assert.equal(home.querySelectorAll('#guides').length,1);
+ for(const c of categories){
+  const page=doc(`categories/${c.id}/index.html`),journey=page.querySelector('.task-journey'),expected=categoryJourneys[c.id];
+  if(!expected){ assert.equal(journey,null);continue;}
+  assert.ok(journey.querySelector('h2'));assert.equal(journey.querySelector('h2').textContent,expected.heading);
+  assert.deepEqual([...journey.querySelectorAll('ol a')].map(a=>a.getAttribute('href')),expected.steps.map(([id])=>`/tools/${id}/`));
+  assert.match(journey.textContent,/not automatically transferred/);
+ }
+ const pdf=doc('categories/pdf/index.html').querySelector('.category-guide').textContent;
+ assert.match(pdf,/signatures may not survive/);assert.match(pdf,/without deliberately rendering/);
+ const image=doc('categories/image/index.html').querySelector('.category-guide').textContent;
+ assert.match(image,/not necessarily a lossless conversion/);assert.match(image,/animation can change or be lost/);
+ const about=doc('about/index.html');
+ assert.match(about.querySelector('#editorial-method').textContent,/not a certification/);
+ assert.match(about.querySelector('main').textContent,/non-sensitive inputs/);
+ assert.ok(about.querySelector('main a[href="https://github.com/Anony-place/ihavetools/issues"]'));
+ for(const a of articles) {
+  const feedback=doc(`guides/${a.slug}/index.html`).querySelector('.editorial-feedback');
+  assert.ok(feedback.querySelector('a[href="/about/#editorial-method"]'));assert.match(feedback.textContent,/do not post private data/);
+ }
+ const pct=doc('tools/percentage-calculator/index.html');
+ assert.deepEqual([...pct.querySelectorAll('.workflow-strip a')].map(a=>a.getAttribute('href')),['/tools/percentage-change/','/tools/reverse-percentage-calculator/','/tools/discount-calculator/']);
+ for(const text of ['Unlike most tool sites','All tools are free and run client-side','Fast and dependency-free'])assert.ok(!doc('index.html').body.textContent.includes(text)&&!about.body.textContent.includes(text),text);
 });
 
 console.log(`\n══════════════════════════════════`);
