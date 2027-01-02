@@ -86,6 +86,32 @@ try{
     await go('/');await page.locator('#favourites-section').waitFor({state:'visible'});assert.ok(await page.locator('#favourites-section').isVisible());assert.ok(await page.locator('#favourites-section a[href="/tools/pdf-merge/"]').isVisible());await page.locator('#favourites-section [data-fav-toggle]').click();assert.equal(await page.locator('#favourites-section').isVisible(),false);
     console.log(`✓ ${width}px PDF reorder/actual download, JSON exact tokens/error/download, image actual resized output/stale result/validation, calculator, keyboard search and favourite persistence`);
   }
+  // Reproduce the social-preview warning seen on the 320px CI route, and
+  // verify the actual semantic backgrounds rather than ignoring contrast.
+  await page.setViewportSize({width:320,height:844});
+  for(const theme of ['light','dark']){
+    await page.emulateMedia({colorScheme:theme});
+    await go(toolPath('open-graph-preview'));
+    await page.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
+    await page.getByLabel('Social image URL (optional)').fill('https://example.com/image.jpg?a=1&b=2');
+    await page.getByLabel('Social image alt text (optional)').fill('A "cat"');
+    assert.match(await page.getByRole('region',{name:'Open Graph tags output'}).innerText(),/og:image:alt" content="A &quot;cat&quot;"/);
+    assert.equal(await page.locator('#tool-app .preview-frame img').count(),0);
+    const warning=page.locator('#tool-app .status-line.warning');
+    assert.match(await warning.innerText(),/Basic Open Graph data missing/);
+    const contrastFor=async locator=>contrast(...await locator.evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).backgroundColor]));
+    assert.ok(await contrastFor(warning)>=4.5,`warning contrast ${theme}`);
+    const social=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+    assert.deepEqual(social.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],`social preview ${theme}`);
+    await page.getByLabel('URL',{exact:true}).fill('javascript:alert(1)');
+    const error=page.locator('#tool-app .status-line.error');
+    assert.match(await error.innerText(),/HTTP/);assert.ok(await contrastFor(error)>=4.5,`error contrast ${theme}`);
+    // Check shared notification surfaces in both themes using real render helper.
+    await page.evaluate(async()=>{const {toast}=await import('/assets/js/ui.js');toast('Test successful notification','success');toast('Test error notification','error');});
+    assert.ok(await contrastFor(page.locator('.toast.success'))>=4.5,`success toast contrast ${theme}`);
+    assert.ok(await contrastFor(page.locator('.toast.error'))>=4.5,`error toast contrast ${theme}`);
+    console.log(`✓ exact social warning, invalid URL error and notification contrast: ${theme}`);
+  }
   // Reuse the same browser context because standalone headless Chromium may
   // crash while disposing an auxiliary context in single-process mode.
   await page.route('**/assets/js/tools/developer.js',r=>r.abort());
