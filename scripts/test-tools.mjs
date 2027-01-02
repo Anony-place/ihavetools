@@ -2892,6 +2892,15 @@ await test('renderMarkdown renders GFM elements and neutralizes XSS/javascript l
   assert.match(html, /<code>code<\/code>/);
   assert.match(html, /<del>del<\/del>/);
   assert.match(html, /class="md-task"/);
+  assert.match(html, /aria-label="Task: Done" disabled checked/);
+  assert.match(html, /aria-label="Task: Todo" disabled/);
+  const accessibleCode = dev.renderMarkdown('\x60\x60\x60js\n<script>alert(1)</script>\n\x60\x60\x60');
+  assert.match(accessibleCode, /<pre tabindex="0" role="region" aria-label="Code block"><code/);
+  assert.match(accessibleCode, /&lt;script&gt;/);
+  const escapedTask = dev.renderMarkdown('- [ ] text " onfocus="alert(1)');
+  assert.match(escapedTask, /aria-label="Task: text &quot; onfocus=&quot;alert/);
+  assert.doesNotMatch(escapedTask,/onfocus="alert/);
+
   assert.match(html, /<table class="data-table">/);
   assert.match(html, /href="https:\/\/example\.com"/);
   assert.doesNotMatch(html, /<script>/i);

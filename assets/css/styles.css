@@ -469,7 +469,10 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 .tool-docs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
 .tool-docs > .container { width: 100%; min-width: 0; }
 .tool-docs h2 { font-size: 1.25rem; margin-bottom: 12px; }
-.tool-docs p a { text-decoration: underline; text-underline-offset: 0.12em; }
+/* Guide links live inside explanatory prose, including list items followed by
+   notes. Underline conveys the action without relying on link color alone. */
+.tool-docs :is(p, li) a { text-decoration: underline; text-underline-offset: 0.12em; }
+.tool-docs :is(p, li) a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; text-decoration-thickness: 0.14em; }
 .tool-docs section p { color: var(--text-2); font-size: 0.95rem; margin: 0 0 12px; }
 .tool-docs section ul { color: var(--text-2); font-size: 0.95rem; margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
 .tool-docs section li strong { color: var(--text); }
@@ -915,6 +918,7 @@ input[type="date"], input[type="time"] { font-variant-numeric: tabular-nums; }
   padding: 18px 20px; overflow: auto; min-height: 360px; max-height: clamp(360px, 55vh, 620px);
   background: var(--surface); color: var(--text); font-size: 0.96rem; line-height: 1.65;
 }
+.md-preview-box a { text-decoration: underline; text-underline-offset: 0.12em; }
 .md-preview-box h1, .md-preview-box h2, .md-preview-box h3 { margin: 1.1em 0 0.45em; }
 .md-preview-box h1:first-child, .md-preview-box h2:first-child, .md-preview-box h3:first-child { margin-top: 0; }
 .md-preview-box h1 { font-size: 1.65rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3em; }

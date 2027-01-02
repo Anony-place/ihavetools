@@ -1463,7 +1463,7 @@ const defs = {
           { label: 'Read time', value: st.words ? `${st.readingMinutes} min` : '0 min' },
         ]);
         if (mode.getValue() === 'html') {
-          previewBox.replaceChildren(h('pre', { class: 'md-html-src', text: lastHtml || '<!-- Empty document -->' }));
+          previewBox.replaceChildren(h('pre', { class: 'md-html-src', role: 'region', 'aria-label': 'Generated HTML source', tabindex: '0', text: lastHtml || '<!-- Empty document -->' }));
         } else {
           previewBox.innerHTML = lastHtml || '<p class="placeholder">Start typing Markdown to see the live preview.</p>';
         }
@@ -2142,7 +2142,7 @@ export function renderMarkdown(md) {
       i++;
       while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) { buf.push(lines[i]); i++; }
       if (i < lines.length) i++;
-      out.push(`<pre><code${lang ? ` class="language-${escHtmlMd(lang)}"` : ''}>${escHtmlMd(buf.join('\n'))}</code></pre>`);
+      out.push(`<pre tabindex="0" role="region" aria-label="Code block"><code${lang ? ` class="language-${escHtmlMd(lang)}"` : ''}>${escHtmlMd(buf.join('\n'))}</code></pre>`);
       continue;
     }
 
@@ -2195,7 +2195,7 @@ export function renderMarkdown(md) {
         const task = /^\[([ xX])\]\s+(.+)$/.exec(rawItem);
         if (task) {
           const checked = task[1].toLowerCase() === 'x';
-          items.push(`<li class="md-task"><input type="checkbox" disabled${checked ? ' checked' : ''}> ${renderInlineMd(task[2])}</li>`);
+          items.push(`<li class="md-task"><input type="checkbox" aria-label="Task: ${escHtmlMd(task[2])}" disabled${checked ? ' checked' : ''}> ${renderInlineMd(task[2])}</li>`);
         } else {
           items.push(`<li>${renderInlineMd(rawItem)}</li>`);
         }
