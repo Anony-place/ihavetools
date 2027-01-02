@@ -1691,3 +1691,12 @@ input[type=color] { border-color:var(--control-border); }
 .page-category .container { max-width:var(--workspace-max); }
 /* Keep focused elements below the sticky header on keyboard navigation. */
 html { scroll-padding-top:calc(var(--header-h) + 10px); }
+
+/* One optional verified-host banner, below the actual tool workspace. The
+   responsive frame is selected once; no overlay, sticky or popup placement. */
+.tool-banner { width:100%; max-width:1280px; margin:0 auto 24px; padding-inline:0; text-align:center; overflow:hidden; }
+.tool-banner[hidden] { display:none!important; }
+.tool-banner .ad-label { margin:0 0 6px; color:var(--text-2); font-size:.74rem; }
+.tool-banner-mount { width:100%; display:flex; justify-content:center; align-items:center; overflow:hidden; }
+.tool-banner iframe { border:0; max-width:100%; display:block; flex:none; }
+@media print { .tool-banner { display:none!important; } }

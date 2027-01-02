@@ -1,9 +1,9 @@
 # iHaveTools
 
 **185 free online tools. No sign-up required.** Most processing runs locally in
-your browser. Optional share links contain inputs; external resources and sandboxed ads on discovery pages have privacy exceptions.
+your browser. Optional share links contain inputs; external resources and approved, isolated advertising have privacy exceptions.
 
-**Live site:** https://i-have-tools.vercel.app/ (Vercel, auto-deployed from `main` on every merge)
+**Canonical site:** https://tools.oopssecurity.in/ (Vercel; migrate only after the custom domain is verified).
 
 ## Categories (16)
 

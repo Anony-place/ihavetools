@@ -3,218 +3,218 @@
 > Free online tools for everyday work — PDF utilities, image compressors, calculators, text tools, unit converters and developer helpers. Most processing happens locally in your browser with no sign-up. 185 tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, referenced Markdown images may contact their hosts, and user-run code in the HTML, JavaScript and Python playgrounds may contact external services. See the Privacy Policy.
 
 ## Categories
-- [PDF & Documents tools](https://i-have-tools.vercel.app/categories/pdf/): Merge, split and work with PDF files directly in your browser. Files never leave your device.
-- [Image tools](https://i-have-tools.vercel.app/categories/image/): Compress, resize, convert and crop images locally in your browser. Output quality and processing time depend on your settings and device.
-- [Video tools](https://i-have-tools.vercel.app/categories/video/): Inspect video files and pull out their audio track — processed locally in your browser.
-- [Audio tools](https://i-have-tools.vercel.app/categories/audio/): Generate, trim and re-speed audio without uploading a thing. Decoded and rendered in your browser.
-- [Text tools](https://i-have-tools.vercel.app/categories/text/): Counters, case converters, sorters, diff tools and Markdown preview for working with text quickly.
-- [Calculators tools](https://i-have-tools.vercel.app/categories/calculators/): Everyday calculators for mortgages, percentages, loans, compound growth, discounts, health and money decisions.
-- [Converters tools](https://i-have-tools.vercel.app/categories/converters/): Convert between units of length, weight, area, temperature, data and more with exact factors.
-- [Developer tools](https://i-have-tools.vercel.app/categories/developer/): Formatters, Markdown preview, cron parser, encoders, decoders and generators for daily development work.
-- [Security tools](https://i-have-tools.vercel.app/categories/security/): Password, hash and randomness tools built on your browser’s cryptographic APIs.
-- [Web & SEO tools](https://i-have-tools.vercel.app/categories/web-seo/): Meta tags, Open Graph previews, robots.txt, sitemaps, QR codes and URL utilities for site owners and marketers.
-- [Color tools](https://i-have-tools.vercel.app/categories/color/): Pick, convert and compare colors — HEX, RGB, HSL, contrast ratios and palettes.
-- [Data tools](https://i-have-tools.vercel.app/categories/data/): Convert between CSV, JSON, YAML and JSON Lines with strict validation and clean formatting.
-- [Math tools](https://i-have-tools.vercel.app/categories/math/): Averages, ratios, quadratics, probability, GCD/LCM and other math utilities with clear results.
-- [Date & Time tools](https://i-have-tools.vercel.app/categories/datetime/): Date differences, business days, cron schedules, ISO weeks and time zone utilities without the mental math.
-- [Student tools](https://i-have-tools.vercel.app/categories/student/): CGPA, GPA, attendance, scientific, fraction and study calculators for homework and exams.
-- [Miscellaneous tools](https://i-have-tools.vercel.app/categories/misc/): Handy everyday tools that do not fit a neat box — spin wheels, dice rollers, Morse code and cryptographic random numbers.
+- [PDF & Documents tools](https://tools.oopssecurity.in/categories/pdf/): Merge, split and work with PDF files directly in your browser. Files never leave your device.
+- [Image tools](https://tools.oopssecurity.in/categories/image/): Compress, resize, convert and crop images locally in your browser. Output quality and processing time depend on your settings and device.
+- [Video tools](https://tools.oopssecurity.in/categories/video/): Inspect video files and pull out their audio track — processed locally in your browser.
+- [Audio tools](https://tools.oopssecurity.in/categories/audio/): Generate, trim and re-speed audio without uploading a thing. Decoded and rendered in your browser.
+- [Text tools](https://tools.oopssecurity.in/categories/text/): Counters, case converters, sorters, diff tools and Markdown preview for working with text quickly.
+- [Calculators tools](https://tools.oopssecurity.in/categories/calculators/): Everyday calculators for mortgages, percentages, loans, compound growth, discounts, health and money decisions.
+- [Converters tools](https://tools.oopssecurity.in/categories/converters/): Convert between units of length, weight, area, temperature, data and more with exact factors.
+- [Developer tools](https://tools.oopssecurity.in/categories/developer/): Formatters, Markdown preview, cron parser, encoders, decoders and generators for daily development work.
+- [Security tools](https://tools.oopssecurity.in/categories/security/): Password, hash and randomness tools built on your browser’s cryptographic APIs.
+- [Web & SEO tools](https://tools.oopssecurity.in/categories/web-seo/): Meta tags, Open Graph previews, robots.txt, sitemaps, QR codes and URL utilities for site owners and marketers.
+- [Color tools](https://tools.oopssecurity.in/categories/color/): Pick, convert and compare colors — HEX, RGB, HSL, contrast ratios and palettes.
+- [Data tools](https://tools.oopssecurity.in/categories/data/): Convert between CSV, JSON, YAML and JSON Lines with strict validation and clean formatting.
+- [Math tools](https://tools.oopssecurity.in/categories/math/): Averages, ratios, quadratics, probability, GCD/LCM and other math utilities with clear results.
+- [Date & Time tools](https://tools.oopssecurity.in/categories/datetime/): Date differences, business days, cron schedules, ISO weeks and time zone utilities without the mental math.
+- [Student tools](https://tools.oopssecurity.in/categories/student/): CGPA, GPA, attendance, scientific, fraction and study calculators for homework and exams.
+- [Miscellaneous tools](https://tools.oopssecurity.in/categories/misc/): Handy everyday tools that do not fit a neat box — spin wheels, dice rollers, Morse code and cryptographic random numbers.
 
 ## Tools
-- [Live HTML Editor & Preview](https://i-have-tools.vercel.app/tools/html-live-preview/): Edit HTML, CSS and JavaScript with a live sandboxed preview.
-- [JSON Formatter](https://i-have-tools.vercel.app/tools/json-formatter/): Format, validate and minify JSON with precise error messages.
-- [JSON Validator](https://i-have-tools.vercel.app/tools/json-validator/): Check JSON syntax and get the exact line and column of errors.
-- [JSON Minifier](https://i-have-tools.vercel.app/tools/json-minifier/): Strip whitespace from JSON and see how many bytes you saved.
-- [Base64 Encoder & Decoder](https://i-have-tools.vercel.app/tools/base64-encoder/): Unicode-safe Base64 encoding and decoding, with URL-safe output.
-- [URL Encoder & Decoder](https://i-have-tools.vercel.app/tools/url-encoder/): Percent-encode or decode text and whole URLs, correctly.
-- [UUID Generator](https://i-have-tools.vercel.app/tools/uuid-generator/): Generate RFC 9562 v4 and v7 UUIDs locally with cryptographic randomness.
-- [UUID Decoder](https://i-have-tools.vercel.app/tools/uuid-decoder/): Inspect a UUID version, variant and v7 timestamp locally.
-- [Timestamp Converter](https://i-have-tools.vercel.app/tools/timestamp-converter/): Convert Unix timestamps to dates and back, in UTC and local time.
-- [Hash Generator](https://i-have-tools.vercel.app/tools/hash-generator/): SHA-1, SHA-256, SHA-384 and SHA-512 hashes via Web Crypto.
-- [Regex Tester](https://i-have-tools.vercel.app/tools/regex-tester/): Test regular expressions live with match highlighting and groups.
-- [JWT Decoder](https://i-have-tools.vercel.app/tools/jwt-decoder/): Decode JWT headers and payloads and inspect expiry times.
-- [HTML Formatter](https://i-have-tools.vercel.app/tools/html-formatter/): Indent messy HTML into clean, readable markup.
-- [CSS Formatter](https://i-have-tools.vercel.app/tools/css-formatter/): Beautify or minify CSS with a real tokenizer.
-- [JavaScript Formatter](https://i-have-tools.vercel.app/tools/js-formatter/): Format JavaScript using a parser-based formatter.
-- [Subtitle Converter & Time Shifter](https://i-have-tools.vercel.app/tools/subtitle-converter/): Convert simple SRT and WebVTT subtitles and shift their timing.
-- [Video Bitrate Calculator](https://i-have-tools.vercel.app/tools/video-bitrate-calculator/): Estimate video file size or bitrate budget with audio included.
-- [YouTube Timestamp Link Generator](https://i-have-tools.vercel.app/tools/youtube-timestamp-link/): Create a YouTube link that starts at a chosen time.
-- [Text Cleaner](https://i-have-tools.vercel.app/tools/text-cleaner/): Clean pasted text with explicit whitespace and line operations.
-- [Line Filter](https://i-have-tools.vercel.app/tools/line-filter/): Keep or remove lines containing literal text.
-- [Add Prefix and Suffix to Lines](https://i-have-tools.vercel.app/tools/line-prefix-suffix/): Add a prefix and suffix to each selected text line.
-- [List Comparison](https://i-have-tools.vercel.app/tools/list-comparison/): Find unique common items or items only in one list.
-- [Text to Hex Converter](https://i-have-tools.vercel.app/tools/text-hex-converter/): Convert UTF-8 text to hexadecimal bytes and back.
-- [HTML Entity Encoder & Decoder](https://i-have-tools.vercel.app/tools/html-entity-converter/): Encode five HTML-sensitive characters or decode supported references.
-- [Slow Motion Calculator](https://i-have-tools.vercel.app/tools/slow-motion-calculator/): Estimate conform duration for footage at a different frame rate.
-- [JSON String Escape and Unescape](https://i-have-tools.vercel.app/tools/json-string-escape/): Encode text as a JSON string literal or decode one string.
-- [CSV Column Extractor](https://i-have-tools.vercel.app/tools/csv-column-extractor/): Select and reorder columns from CSV or delimited text.
-- [CSV Viewer](https://i-have-tools.vercel.app/tools/csv-viewer/): View, filter, sort and export delimited text locally.
-- [JSON to TypeScript](https://i-have-tools.vercel.app/tools/json-to-typescript/): Infer a TypeScript type alias from a JSON sample.
-- [PDF Text Extractor](https://i-have-tools.vercel.app/tools/pdf-text-extractor/): Extract a PDF’s text layer locally, page by page.
-- [PDF Text Watermark](https://i-have-tools.vercel.app/tools/pdf-text-watermark/): Add a centered text watermark to selected PDF pages locally.
-- [PDF Page Size Inspector](https://i-have-tools.vercel.app/tools/pdf-page-size-inspector/): Inspect PDF page boxes, rotation and dimensions locally.
-- [PDF Metadata Viewer](https://i-have-tools.vercel.app/tools/pdf-metadata-viewer/): Inspect basic PDF document info locally before sharing.
-- [Extract Audio from Video](https://i-have-tools.vercel.app/tools/extract-audio/): Extract supported video audio in your browser and save it as WAV.
-- [MP4 Inspector](https://i-have-tools.vercel.app/tools/mp4-inspector/): Inspect supported MP4 boxes and available track metadata.
-- [Tone Generator](https://i-have-tools.vercel.app/tools/tone-generator/): Play or download pure tones — sine, square, sawtooth, triangle.
-- [Audio Trimmer](https://i-have-tools.vercel.app/tools/audio-trimmer/): Cut audio files precisely and export the selection as WAV.
-- [Audio Speed Changer](https://i-have-tools.vercel.app/tools/audio-speed-changer/): Speed audio up to 4× or slow it to 0.25×, with volume boost.
-- [Word Counter](https://i-have-tools.vercel.app/tools/word-counter/): Live word, character, sentence and reading-time counts.
-- [Character Counter](https://i-have-tools.vercel.app/tools/character-counter/): Count characters and check limits for tweets, SMS and meta tags.
-- [Line Counter](https://i-have-tools.vercel.app/tools/line-counter/): Count total, empty and non-empty lines, and the longest line.
-- [Case Converter](https://i-have-tools.vercel.app/tools/case-converter/): UPPER, lower, Title, Sentence, camelCase, snake_case and more.
-- [Remove Duplicate Lines](https://i-have-tools.vercel.app/tools/remove-duplicate-lines/): Delete repeated lines — case-sensitive or not — keeping order.
-- [Line Numbering Tool](https://i-have-tools.vercel.app/tools/line-numbering/): Add sequential numbers to lines of text locally.
-- [URL Extractor](https://i-have-tools.vercel.app/tools/url-extractor/): Extract likely HTTP and HTTPS URLs from pasted text.
-- [Text Find and Replace](https://i-have-tools.vercel.app/tools/text-find-replace/): Replace exact text or phrases locally, including line breaks.
-- [Text Sorter](https://i-have-tools.vercel.app/tools/text-sorter/): Sort lines A–Z, numerically, by length or naturally.
-- [Text Diff](https://i-have-tools.vercel.app/tools/text-diff/): Compare two texts line by line and see what changed.
-- [Slug Generator](https://i-have-tools.vercel.app/tools/slug-generator/): Turn any title into a clean, SEO-friendly URL slug.
-- [Lorem Ipsum Generator](https://i-have-tools.vercel.app/tools/lorem-ipsum-generator/): Generate placeholder paragraphs, sentences or words on demand.
-- [Percentage Calculator](https://i-have-tools.vercel.app/tools/percentage-calculator/): Three percentage calculations in one tool, with worked formulas.
-- [Reverse Percentage Calculator](https://i-have-tools.vercel.app/tools/reverse-percentage-calculator/): Find an original value before a known percentage increase or decrease.
-- [Percentage Change Calculator](https://i-have-tools.vercel.app/tools/percentage-change/): Calculate percentage increase or decrease between two numbers.
-- [Discount Calculator](https://i-have-tools.vercel.app/tools/discount-calculator/): Sale price and savings from a price and percent off.
-- [Age Calculator](https://i-have-tools.vercel.app/tools/age-calculator/): Exact age in years, months and days — plus the next birthday.
-- [BMI Calculator](https://i-have-tools.vercel.app/tools/bmi-calculator/): Body Mass Index in metric or imperial, with WHO categories.
-- [GST Calculator](https://i-have-tools.vercel.app/tools/gst-calculator/): Add or remove GST at any rate, with CGST/SGST split.
-- [EMI Calculator](https://i-have-tools.vercel.app/tools/emi-calculator/): Monthly EMI, total interest and repayment for any loan.
-- [Tip Calculator](https://i-have-tools.vercel.app/tools/tip-calculator/): Tip amount, total and fair per-person split in seconds.
-- [Compound Interest Calculator](https://i-have-tools.vercel.app/tools/compound-interest-calculator/): Growth of savings with compounding, contributions and a schedule.
-- [Simple Interest Calculator](https://i-have-tools.vercel.app/tools/simple-interest-calculator/): Straightforward interest: principal × rate × time.
-- [Length Converter](https://i-have-tools.vercel.app/tools/length-converter/): Metres, feet, inches, miles, km, cm and more.
-- [Weight Converter](https://i-have-tools.vercel.app/tools/weight-converter/): Kilograms, pounds, ounces, stone, tonnes and more.
-- [Temperature Converter](https://i-have-tools.vercel.app/tools/temperature-converter/): Celsius, Fahrenheit, Kelvin and Rankine.
-- [Time Unit Converter](https://i-have-tools.vercel.app/tools/time-converter/): Seconds, minutes, hours, days, weeks, months and years.
-- [Speed Converter](https://i-have-tools.vercel.app/tools/speed-converter/): km/h, mph, m/s, knots and more.
-- [Data Storage Converter](https://i-have-tools.vercel.app/tools/data-storage-converter/): Bytes, KB, MB, GB, TB — decimal and binary (KiB, MiB, GiB).
-- [Area Converter](https://i-have-tools.vercel.app/tools/area-converter/): Square metres, feet, acres, hectares and more.
-- [Volume Converter](https://i-have-tools.vercel.app/tools/volume-converter/): Litres, millilitres, gallons, cups, tablespoons and more.
-- [Pressure Converter](https://i-have-tools.vercel.app/tools/pressure-converter/): Convert psi, bar, pascals and standard atmospheres.
-- [Energy Converter](https://i-have-tools.vercel.app/tools/energy-converter/): Convert joules, kWh, calories and BTU.
-- [Power Converter](https://i-have-tools.vercel.app/tools/power-converter/): Convert watts, kilowatts and mechanical or metric horsepower.
-- [Fuel Economy Converter](https://i-have-tools.vercel.app/tools/fuel-economy-converter/): Convert km/L, L/100 km and US or UK mpg.
-- [Password Generator](https://i-have-tools.vercel.app/tools/password-generator/): Strong random passwords with entropy readout — all local.
-- [Password Strength Checker](https://i-have-tools.vercel.app/tools/password-strength-checker/): Check selected password patterns locally; not a strength guarantee.
-- [Random String Generator](https://i-have-tools.vercel.app/tools/random-string-generator/): Bulk random strings and keys from your browser’s CSPRNG.
-- [Image Compressor](https://i-have-tools.vercel.app/tools/image-compressor/): Compress images locally with quality or a target size.
-- [Bulk Image Resizer & Compressor](https://i-have-tools.vercel.app/tools/bulk-image-resizer/): Resize or compress a batch of images locally and download a ZIP.
-- [Image Resizer](https://i-have-tools.vercel.app/tools/image-resizer/): Resize images to exact pixels, keeping the aspect ratio.
-- [Image Converter](https://i-have-tools.vercel.app/tools/image-converter/): Convert between PNG, JPG and WebP — transparent → white.
-- [Rotate & Flip Image](https://i-have-tools.vercel.app/tools/image-rotator/): Rotate or mirror an image locally, then download it.
-- [Image Cropper](https://i-have-tools.vercel.app/tools/image-cropper/): Crop images with pixel coordinates or drag selection.
-- [Image Metadata Viewer](https://i-have-tools.vercel.app/tools/image-metadata-viewer/): Inspect EXIF data and PNG chunks — fully offline.
-- [Color Picker](https://i-have-tools.vercel.app/tools/color-picker/): Pick colors, read HEX, RGB and HSL, and explore light and dark swatches.
-- [HEX / RGB / HSL Converter](https://i-have-tools.vercel.app/tools/hex-rgb-converter/): Convert colors between HEX, RGB and HSL — both ways.
-- [Color Contrast Checker](https://i-have-tools.vercel.app/tools/color-contrast-checker/): WCAG AA/AAA contrast ratios with pass/fail verdicts.
-- [Palette Generator](https://i-have-tools.vercel.app/tools/palette-generator/): Build color harmonies from one base color — copy HEX or CSS.
-- [Meta Tag Generator](https://i-have-tools.vercel.app/tools/meta-tag-generator/): Generate SEO, Open Graph and Twitter meta tags in one go.
-- [Robots.txt Generator](https://i-have-tools.vercel.app/tools/robots-txt-generator/): Create, preset and test robots.txt rules before you publish.
-- [Sitemap Generator](https://i-have-tools.vercel.app/tools/sitemap-generator/): Paste URLs, get a valid sitemap.xml to download.
-- [Open Graph Preview](https://i-have-tools.vercel.app/tools/open-graph-preview/): Preview how a link looks when shared on social platforms.
-- [URL Parser](https://i-have-tools.vercel.app/tools/url-parser/): Break any URL into protocol, host, path and query params.
-- [Keyword Density & Frequency Checker](https://i-have-tools.vercel.app/tools/keyword-density-checker/): Count keyword frequency and density for words and phrases.
-- [Scientific Calculator](https://i-have-tools.vercel.app/tools/scientific-calculator/): Full expression calculator with functions, history and keyboard support.
-- [Decimal to Fraction Converter](https://i-have-tools.vercel.app/tools/decimal-to-fraction/): Convert finite decimals to simplified fractions and fractions to decimals.
-- [Fraction Calculator](https://i-have-tools.vercel.app/tools/fraction-calculator/): Add, subtract, multiply and divide fractions — simplified.
-- [Time Duration Calculator](https://i-have-tools.vercel.app/tools/time-duration-calculator/): Add or subtract durations like 2h 45m + 30m.
-- [Average Calculator](https://i-have-tools.vercel.app/tools/average-calculator/): Mean, median, quartiles, modes and standard deviation from a list of numbers.
-- [Binomial Probability Calculator](https://i-have-tools.vercel.app/tools/binomial-probability-calculator/): Calculate exact and cumulative binomial probabilities.
-- [Circle Calculator](https://i-have-tools.vercel.app/tools/circle-calculator/): Find circle area, circumference, radius, diameter, arc and sector.
-- [Quadratic Equation Solver](https://i-have-tools.vercel.app/tools/quadratic-equation-solver/): Solve quadratic equations and inspect real or complex roots.
-- [Permutation and Combination Calculator](https://i-have-tools.vercel.app/tools/permutation-combination-calculator/): Calculate exact nCr, nPr and factorial for counting problems.
-- [Prime Factorization Calculator](https://i-have-tools.vercel.app/tools/prime-factorization-calculator/): Check primality and list prime factors and positive divisors.
-- [Right Triangle Calculator](https://i-have-tools.vercel.app/tools/right-triangle-calculator/): Solve a right triangle from two sides using the Pythagorean theorem.
-- [Download Time Calculator](https://i-have-tools.vercel.app/tools/download-time-calculator/): Estimate download or upload time from file size and connection speed.
-- [Uncompressed Image Size Calculator](https://i-have-tools.vercel.app/tools/uncompressed-image-size-calculator/): Calculate ideal uncompressed pixel-data size from dimensions and bit depth.
-- [Aspect Ratio Calculator](https://i-have-tools.vercel.app/tools/aspect-ratio-calculator/): Find an image aspect ratio and calculate proportional pixel dimensions.
-- [Pixels to Inches Converter](https://i-have-tools.vercel.app/tools/pixels-to-inches-converter/): Convert pixels and inches using a specified pixels-per-inch value.
-- [Ratio Calculator](https://i-have-tools.vercel.app/tools/ratio-calculator/): Simplify ratios and solve for the missing value.
-- [GCD & LCM Calculator](https://i-have-tools.vercel.app/tools/gcd-lcm-calculator/): Greatest common divisor and least common multiple, with prime factors.
-- [Date Difference](https://i-have-tools.vercel.app/tools/date-difference/): Days, weeks, calendar difference and weekdays between two dates.
-- [Date Add / Subtract](https://i-have-tools.vercel.app/tools/date-add-calculator/): Add or subtract days, weeks, months or years from a date.
-- [Time Zone Converter](https://i-have-tools.vercel.app/tools/time-zone-converter/): Convert a time between browser-supported time zones.
-- [CSV to JSON](https://i-have-tools.vercel.app/tools/csv-to-json/): Convert quoted CSV to JSON while preserving text by default.
-- [JSON to CSV](https://i-have-tools.vercel.app/tools/json-to-csv/): JSON arrays to properly escaped CSV, with column selection.
-- [JSON Lines Converter](https://i-have-tools.vercel.app/tools/json-lines-converter/): Convert JSON ⇄ JSON Lines (NDJSON) with per-line validation.
-- [Random Number Generator](https://i-have-tools.vercel.app/tools/random-number-generator/): Random whole numbers in a bounded range using browser cryptography.
-- [Dice Roller](https://i-have-tools.vercel.app/tools/dice-roller/): Roll up to 12 virtual dice with selected classic dice types.
-- [PDF to Image](https://i-have-tools.vercel.app/tools/pdf-to-image/): Render a PDF page as a PNG or JPEG locally.
-- [PDF Merge](https://i-have-tools.vercel.app/tools/pdf-merge/): Combine PDFs in order — processed entirely in your browser.
-- [PDF Rotate](https://i-have-tools.vercel.app/tools/pdf-rotate/): Rotate every page or just some pages by 90°, 180° or 270°.
-- [PDF Split](https://i-have-tools.vercel.app/tools/pdf-split/): Extract pages or split a PDF into separate files in a ZIP.
-- [SIP Calculator](https://i-have-tools.vercel.app/tools/sip-calculator/): Estimate mutual fund SIP returns with a year-by-year growth table.
-- [PPF Calculator](https://i-have-tools.vercel.app/tools/ppf-calculator/): Estimate PPF balance with annual or monthly deposits and an assumed rate.
-- [FD Calculator](https://i-have-tools.vercel.app/tools/fd-calculator/): Fixed deposit maturity and interest with quarterly compounding.
-- [Image to PDF](https://i-have-tools.vercel.app/tools/image-to-pdf/): Turn JPG, PNG or WebP images into one PDF — in your browser.
-- [Income Tax Calculator](https://i-have-tools.vercel.app/tools/income-tax-calculator/): India income tax estimates for TY 2026–27 and FY 2025–26, comparing both regimes.
-- [JPG to PNG Converter](https://i-have-tools.vercel.app/tools/jpg-to-png/): Convert JPG/JPEG images to PNG locally in your browser.
-- [PNG to JPG Converter](https://i-have-tools.vercel.app/tools/png-to-jpg/): Convert PNG images to JPG, with a background colour for transparency.
-- [WebP to PNG Converter](https://i-have-tools.vercel.app/tools/webp-to-png/): Convert WebP images to widely-compatible PNGs, locally and free.
-- [JPG to WebP Converter](https://i-have-tools.vercel.app/tools/jpg-to-webp/): Convert JPG photos to WebP locally with adjustable quality.
-- [YouTube Thumbnail Downloader](https://i-have-tools.vercel.app/tools/youtube-thumbnail-downloader/): Preview and download available YouTube video thumbnail sizes.
-- [QR Code Generator](https://i-have-tools.vercel.app/tools/qr-code-generator/): Create QR codes for links, text and Wi-Fi — download as PNG or SVG.
-- [RD Calculator](https://i-have-tools.vercel.app/tools/rd-calculator/): Recurring deposit maturity with quarterly compounding and a yearly table.
-- [CAGR Calculator](https://i-have-tools.vercel.app/tools/cagr-calculator/): Compound annual growth rate from start value, end value and years.
-- [Gratuity Calculator](https://i-have-tools.vercel.app/tools/gratuity-calculator/): Estimate gratuity with the statutory (15/26) × salary × years formula.
-- [Number Base Converter](https://i-have-tools.vercel.app/tools/number-base-converter/): Convert between binary, octal, decimal and hexadecimal — exactly, at any size.
-- [Roman Numeral Converter](https://i-have-tools.vercel.app/tools/roman-numeral-converter/): Convert numbers to Roman numerals and back, with strict standard rules.
-- [Morse Code Translator](https://i-have-tools.vercel.app/tools/morse-code-translator/): Translate text to Morse code and back — with sound playback.
-- [Lumpsum Calculator](https://i-have-tools.vercel.app/tools/lumpsum-calculator/): Future value of a one-time investment, with year-by-year growth.
-- [NPS Calculator](https://i-have-tools.vercel.app/tools/nps-calculator/): Project your NPS retirement corpus and estimated monthly pension.
-- [EPF Calculator](https://i-have-tools.vercel.app/tools/epf-calculator/): Project your Provident Fund balance, employer share and interest.
-- [HRA Calculator](https://i-have-tools.vercel.app/tools/hra-calculator/): Find your exempt and taxable HRA with the three-limit rule.
-- [CGPA Calculator](https://i-have-tools.vercel.app/tools/cgpa-calculator/): Convert CGPA to percentage and calculate credit-weighted SGPA.
-- [Attendance Calculator](https://i-have-tools.vercel.app/tools/attendance-calculator/): See your attendance %, classes needed, or how many you can miss.
-- [QR Code Scanner](https://i-have-tools.vercel.app/tools/qr-code-scanner/): Scan QR codes from an image or camera — safely inspect the link first.
-- [Spin the Wheel — Random Name Picker](https://i-have-tools.vercel.app/tools/spin-wheel/): Spin a colourful prize wheel to pick a fair random name or option.
-- [Typing Speed Test](https://i-have-tools.vercel.app/tools/typing-speed-test/): Measure WPM and accuracy in 30, 60 or 120 seconds.
-- [Final Grade Calculator](https://i-have-tools.vercel.app/tools/final-grade-calculator/): Find the exam score needed to reach your target course grade.
-- [Savings Goal Calculator](https://i-have-tools.vercel.app/tools/savings-goal-calculator/): Estimate the monthly contribution needed to reach a savings goal.
-- [SWP Calculator](https://i-have-tools.vercel.app/tools/swp-calculator/): Project monthly withdrawals and see when a corpus runs out.
-- [Electricity Cost Calculator](https://i-have-tools.vercel.app/tools/electricity-cost-calculator/): Estimate appliance energy use and electricity cost.
-- [Fuel Cost Calculator](https://i-have-tools.vercel.app/tools/fuel-cost-calculator/): Estimate trip fuel, cost and each passenger’s share.
-- [PDF Page Organizer](https://i-have-tools.vercel.app/tools/pdf-organizer/): Reorder, remove, rotate and optionally number PDF pages locally.
-- [JSON Pointer Lookup](https://i-have-tools.vercel.app/tools/json-pointer-lookup/): Find a JSON value with an RFC 6901 pointer without changing its tokens.
-- [JSON Compare](https://i-have-tools.vercel.app/tools/json-compare/): Compare two JSON values by structure and find changed paths.
-- [Loan Prepayment Calculator](https://i-have-tools.vercel.app/tools/loan-prepayment-calculator/): Compare loan repayment time and interest with extra payments.
-- [Inflation Calculator](https://i-have-tools.vercel.app/tools/inflation-calculator/): Estimate future costs and the purchasing power of money.
-- [Work Hours Calculator](https://i-have-tools.vercel.app/tools/work-hours-calculator/): Calculate shift hours after breaks and estimated gross pay.
-- [Profit Margin Calculator](https://i-have-tools.vercel.app/tools/profit-margin-calculator/): Calculate profit or loss, margin and markup from cost and sales.
-- [Business Day Calculator](https://i-have-tools.vercel.app/tools/business-day-calculator/): Count working days or calculate a deadline with custom holidays.
-- [50/30/20 Budget Calculator](https://i-have-tools.vercel.app/tools/budget-calculator/): Compare your spending and saving with 50/30/20 budget targets.
-- [Emergency Fund Calculator](https://i-have-tools.vercel.app/tools/emergency-fund-calculator/): Estimate an emergency savings target and the gap remaining.
-- [Debt-to-Income Ratio Calculator](https://i-have-tools.vercel.app/tools/debt-to-income-calculator/): Compare monthly debt payments with gross monthly income.
-- [Break-Even Calculator](https://i-have-tools.vercel.app/tools/break-even-calculator/): Find whole-unit sales needed to cover fixed and variable costs.
-- [Weighted Average Calculator](https://i-have-tools.vercel.app/tools/weighted-average-calculator/): Calculate a weighted mean from values and their weights.
-- [ISO Week Number Calculator](https://i-have-tools.vercel.app/tools/iso-week-calculator/): Find an ISO week number, week-year and Monday-to-Sunday dates.
-- [Mortgage Calculator](https://i-have-tools.vercel.app/tools/mortgage-calculator/): Estimate monthly home mortgage payments with PITI breakdown and yearly amortization.
-- [Markdown Live Preview](https://i-have-tools.vercel.app/tools/markdown-preview/): Write supported Markdown with live split-pane HTML preview, toolbar and export.
-- [YAML to JSON Converter](https://i-have-tools.vercel.app/tools/yaml-to-json/): Convert YAML to formatted JSON and JSON back to clean YAML locally in your browser.
-- [Cron Expression Parser](https://i-have-tools.vercel.app/tools/cron-expression-parser/): Translate 5-field cron schedules into plain English and preview the next 10 run dates.
-- [Python 3 Playground](https://i-have-tools.vercel.app/tools/python-playground/): Write and execute real Python 3 code in your browser via Pyodide WebAssembly.
-- [JavaScript Sandbox](https://i-have-tools.vercel.app/tools/javascript-playground/): Run ES2024 JavaScript in an isolated Web Worker with captured console output.
-- [PDF Compressor](https://i-have-tools.vercel.app/tools/pdf-compress/): Compare local PDF structure optimization with adjustable scan raster compression.
-- [Invoice Generator](https://i-have-tools.vercel.app/tools/invoice-generator/): Create clean, watermark-free PDF invoices with live preview, tax and discounts.
-- [Salary & Hourly Converter](https://i-have-tools.vercel.app/tools/salary-calculator/): Convert between hourly, daily, weekly, bi-weekly, monthly and annual pay rates.
-- [SQL Formatter & Validator](https://i-have-tools.vercel.app/tools/sql-formatter/): Format, minify and syntax-check SQL queries cleanly in your browser.
-- [Sign PDF Online](https://i-have-tools.vercel.app/tools/pdf-sign/): Draw or type a signature and embed it onto any PDF page locally — zero uploads.
-- [SVG Optimizer](https://i-have-tools.vercel.app/tools/svg-optimizer/): Minify SVG files, strip editor bloat, preview safely and copy as CSS Data URI.
-- [Pomodoro Focus Timer](https://i-have-tools.vercel.app/tools/pomodoro-timer/): Pomodoro focus timer with live tab countdown, optional chime and recent local session log.
-- [CSS Gradient Generator](https://i-have-tools.vercel.app/tools/css-gradient-generator/): Design linear, radial & conic CSS gradients with presets, live preview and PNG wallpaper export.
-- [Favicon & App Icon Generator](https://i-have-tools.vercel.app/tools/favicon-generator/): Create favicon.ico, Apple Touch & Android PNG icons plus HTML tags — all locally.
-- [Image EXIF & Metadata Remover](https://i-have-tools.vercel.app/tools/image-exif-remover/): Remove supported photo metadata locally and review the cleaned output.
-- [Online Voice Recorder (WAV)](https://i-have-tools.vercel.app/tools/voice-recorder/): Record microphone audio with live waveform and download WAV or the supported native recording format.
-- [Markdown & Text to PDF](https://i-have-tools.vercel.app/tools/markdown-to-pdf/): Convert Markdown or plain text into clean, watermark-free multi-page PDFs locally.
+- [Live HTML Editor & Preview](https://tools.oopssecurity.in/tools/html-live-preview/): Edit HTML, CSS and JavaScript with a live sandboxed preview.
+- [JSON Formatter](https://tools.oopssecurity.in/tools/json-formatter/): Format, validate and minify JSON with precise error messages.
+- [JSON Validator](https://tools.oopssecurity.in/tools/json-validator/): Check JSON syntax and get the exact line and column of errors.
+- [JSON Minifier](https://tools.oopssecurity.in/tools/json-minifier/): Strip whitespace from JSON and see how many bytes you saved.
+- [Base64 Encoder & Decoder](https://tools.oopssecurity.in/tools/base64-encoder/): Unicode-safe Base64 encoding and decoding, with URL-safe output.
+- [URL Encoder & Decoder](https://tools.oopssecurity.in/tools/url-encoder/): Percent-encode or decode text and whole URLs, correctly.
+- [UUID Generator](https://tools.oopssecurity.in/tools/uuid-generator/): Generate RFC 9562 v4 and v7 UUIDs locally with cryptographic randomness.
+- [UUID Decoder](https://tools.oopssecurity.in/tools/uuid-decoder/): Inspect a UUID version, variant and v7 timestamp locally.
+- [Timestamp Converter](https://tools.oopssecurity.in/tools/timestamp-converter/): Convert Unix timestamps to dates and back, in UTC and local time.
+- [Hash Generator](https://tools.oopssecurity.in/tools/hash-generator/): SHA-1, SHA-256, SHA-384 and SHA-512 hashes via Web Crypto.
+- [Regex Tester](https://tools.oopssecurity.in/tools/regex-tester/): Test regular expressions live with match highlighting and groups.
+- [JWT Decoder](https://tools.oopssecurity.in/tools/jwt-decoder/): Decode JWT headers and payloads and inspect expiry times.
+- [HTML Formatter](https://tools.oopssecurity.in/tools/html-formatter/): Indent messy HTML into clean, readable markup.
+- [CSS Formatter](https://tools.oopssecurity.in/tools/css-formatter/): Beautify or minify CSS with a real tokenizer.
+- [JavaScript Formatter](https://tools.oopssecurity.in/tools/js-formatter/): Format JavaScript using a parser-based formatter.
+- [Subtitle Converter & Time Shifter](https://tools.oopssecurity.in/tools/subtitle-converter/): Convert simple SRT and WebVTT subtitles and shift their timing.
+- [Video Bitrate Calculator](https://tools.oopssecurity.in/tools/video-bitrate-calculator/): Estimate video file size or bitrate budget with audio included.
+- [YouTube Timestamp Link Generator](https://tools.oopssecurity.in/tools/youtube-timestamp-link/): Create a YouTube link that starts at a chosen time.
+- [Text Cleaner](https://tools.oopssecurity.in/tools/text-cleaner/): Clean pasted text with explicit whitespace and line operations.
+- [Line Filter](https://tools.oopssecurity.in/tools/line-filter/): Keep or remove lines containing literal text.
+- [Add Prefix and Suffix to Lines](https://tools.oopssecurity.in/tools/line-prefix-suffix/): Add a prefix and suffix to each selected text line.
+- [List Comparison](https://tools.oopssecurity.in/tools/list-comparison/): Find unique common items or items only in one list.
+- [Text to Hex Converter](https://tools.oopssecurity.in/tools/text-hex-converter/): Convert UTF-8 text to hexadecimal bytes and back.
+- [HTML Entity Encoder & Decoder](https://tools.oopssecurity.in/tools/html-entity-converter/): Encode five HTML-sensitive characters or decode supported references.
+- [Slow Motion Calculator](https://tools.oopssecurity.in/tools/slow-motion-calculator/): Estimate conform duration for footage at a different frame rate.
+- [JSON String Escape and Unescape](https://tools.oopssecurity.in/tools/json-string-escape/): Encode text as a JSON string literal or decode one string.
+- [CSV Column Extractor](https://tools.oopssecurity.in/tools/csv-column-extractor/): Select and reorder columns from CSV or delimited text.
+- [CSV Viewer](https://tools.oopssecurity.in/tools/csv-viewer/): View, filter, sort and export delimited text locally.
+- [JSON to TypeScript](https://tools.oopssecurity.in/tools/json-to-typescript/): Infer a TypeScript type alias from a JSON sample.
+- [PDF Text Extractor](https://tools.oopssecurity.in/tools/pdf-text-extractor/): Extract a PDF’s text layer locally, page by page.
+- [PDF Text Watermark](https://tools.oopssecurity.in/tools/pdf-text-watermark/): Add a centered text watermark to selected PDF pages locally.
+- [PDF Page Size Inspector](https://tools.oopssecurity.in/tools/pdf-page-size-inspector/): Inspect PDF page boxes, rotation and dimensions locally.
+- [PDF Metadata Viewer](https://tools.oopssecurity.in/tools/pdf-metadata-viewer/): Inspect basic PDF document info locally before sharing.
+- [Extract Audio from Video](https://tools.oopssecurity.in/tools/extract-audio/): Extract supported video audio in your browser and save it as WAV.
+- [MP4 Inspector](https://tools.oopssecurity.in/tools/mp4-inspector/): Inspect supported MP4 boxes and available track metadata.
+- [Tone Generator](https://tools.oopssecurity.in/tools/tone-generator/): Play or download pure tones — sine, square, sawtooth, triangle.
+- [Audio Trimmer](https://tools.oopssecurity.in/tools/audio-trimmer/): Cut audio files precisely and export the selection as WAV.
+- [Audio Speed Changer](https://tools.oopssecurity.in/tools/audio-speed-changer/): Speed audio up to 4× or slow it to 0.25×, with volume boost.
+- [Word Counter](https://tools.oopssecurity.in/tools/word-counter/): Live word, character, sentence and reading-time counts.
+- [Character Counter](https://tools.oopssecurity.in/tools/character-counter/): Count characters and check limits for tweets, SMS and meta tags.
+- [Line Counter](https://tools.oopssecurity.in/tools/line-counter/): Count total, empty and non-empty lines, and the longest line.
+- [Case Converter](https://tools.oopssecurity.in/tools/case-converter/): UPPER, lower, Title, Sentence, camelCase, snake_case and more.
+- [Remove Duplicate Lines](https://tools.oopssecurity.in/tools/remove-duplicate-lines/): Delete repeated lines — case-sensitive or not — keeping order.
+- [Line Numbering Tool](https://tools.oopssecurity.in/tools/line-numbering/): Add sequential numbers to lines of text locally.
+- [URL Extractor](https://tools.oopssecurity.in/tools/url-extractor/): Extract likely HTTP and HTTPS URLs from pasted text.
+- [Text Find and Replace](https://tools.oopssecurity.in/tools/text-find-replace/): Replace exact text or phrases locally, including line breaks.
+- [Text Sorter](https://tools.oopssecurity.in/tools/text-sorter/): Sort lines A–Z, numerically, by length or naturally.
+- [Text Diff](https://tools.oopssecurity.in/tools/text-diff/): Compare two texts line by line and see what changed.
+- [Slug Generator](https://tools.oopssecurity.in/tools/slug-generator/): Turn any title into a clean, SEO-friendly URL slug.
+- [Lorem Ipsum Generator](https://tools.oopssecurity.in/tools/lorem-ipsum-generator/): Generate placeholder paragraphs, sentences or words on demand.
+- [Percentage Calculator](https://tools.oopssecurity.in/tools/percentage-calculator/): Three percentage calculations in one tool, with worked formulas.
+- [Reverse Percentage Calculator](https://tools.oopssecurity.in/tools/reverse-percentage-calculator/): Find an original value before a known percentage increase or decrease.
+- [Percentage Change Calculator](https://tools.oopssecurity.in/tools/percentage-change/): Calculate percentage increase or decrease between two numbers.
+- [Discount Calculator](https://tools.oopssecurity.in/tools/discount-calculator/): Sale price and savings from a price and percent off.
+- [Age Calculator](https://tools.oopssecurity.in/tools/age-calculator/): Exact age in years, months and days — plus the next birthday.
+- [BMI Calculator](https://tools.oopssecurity.in/tools/bmi-calculator/): Body Mass Index in metric or imperial, with WHO categories.
+- [GST Calculator](https://tools.oopssecurity.in/tools/gst-calculator/): Add or remove GST at any rate, with CGST/SGST split.
+- [EMI Calculator](https://tools.oopssecurity.in/tools/emi-calculator/): Monthly EMI, total interest and repayment for any loan.
+- [Tip Calculator](https://tools.oopssecurity.in/tools/tip-calculator/): Tip amount, total and fair per-person split in seconds.
+- [Compound Interest Calculator](https://tools.oopssecurity.in/tools/compound-interest-calculator/): Growth of savings with compounding, contributions and a schedule.
+- [Simple Interest Calculator](https://tools.oopssecurity.in/tools/simple-interest-calculator/): Straightforward interest: principal × rate × time.
+- [Length Converter](https://tools.oopssecurity.in/tools/length-converter/): Metres, feet, inches, miles, km, cm and more.
+- [Weight Converter](https://tools.oopssecurity.in/tools/weight-converter/): Kilograms, pounds, ounces, stone, tonnes and more.
+- [Temperature Converter](https://tools.oopssecurity.in/tools/temperature-converter/): Celsius, Fahrenheit, Kelvin and Rankine.
+- [Time Unit Converter](https://tools.oopssecurity.in/tools/time-converter/): Seconds, minutes, hours, days, weeks, months and years.
+- [Speed Converter](https://tools.oopssecurity.in/tools/speed-converter/): km/h, mph, m/s, knots and more.
+- [Data Storage Converter](https://tools.oopssecurity.in/tools/data-storage-converter/): Bytes, KB, MB, GB, TB — decimal and binary (KiB, MiB, GiB).
+- [Area Converter](https://tools.oopssecurity.in/tools/area-converter/): Square metres, feet, acres, hectares and more.
+- [Volume Converter](https://tools.oopssecurity.in/tools/volume-converter/): Litres, millilitres, gallons, cups, tablespoons and more.
+- [Pressure Converter](https://tools.oopssecurity.in/tools/pressure-converter/): Convert psi, bar, pascals and standard atmospheres.
+- [Energy Converter](https://tools.oopssecurity.in/tools/energy-converter/): Convert joules, kWh, calories and BTU.
+- [Power Converter](https://tools.oopssecurity.in/tools/power-converter/): Convert watts, kilowatts and mechanical or metric horsepower.
+- [Fuel Economy Converter](https://tools.oopssecurity.in/tools/fuel-economy-converter/): Convert km/L, L/100 km and US or UK mpg.
+- [Password Generator](https://tools.oopssecurity.in/tools/password-generator/): Strong random passwords with entropy readout — all local.
+- [Password Strength Checker](https://tools.oopssecurity.in/tools/password-strength-checker/): Check selected password patterns locally; not a strength guarantee.
+- [Random String Generator](https://tools.oopssecurity.in/tools/random-string-generator/): Bulk random strings and keys from your browser’s CSPRNG.
+- [Image Compressor](https://tools.oopssecurity.in/tools/image-compressor/): Compress images locally with quality or a target size.
+- [Bulk Image Resizer & Compressor](https://tools.oopssecurity.in/tools/bulk-image-resizer/): Resize or compress a batch of images locally and download a ZIP.
+- [Image Resizer](https://tools.oopssecurity.in/tools/image-resizer/): Resize images to exact pixels, keeping the aspect ratio.
+- [Image Converter](https://tools.oopssecurity.in/tools/image-converter/): Convert between PNG, JPG and WebP — transparent → white.
+- [Rotate & Flip Image](https://tools.oopssecurity.in/tools/image-rotator/): Rotate or mirror an image locally, then download it.
+- [Image Cropper](https://tools.oopssecurity.in/tools/image-cropper/): Crop images with pixel coordinates or drag selection.
+- [Image Metadata Viewer](https://tools.oopssecurity.in/tools/image-metadata-viewer/): Inspect EXIF data and PNG chunks — fully offline.
+- [Color Picker](https://tools.oopssecurity.in/tools/color-picker/): Pick colors, read HEX, RGB and HSL, and explore light and dark swatches.
+- [HEX / RGB / HSL Converter](https://tools.oopssecurity.in/tools/hex-rgb-converter/): Convert colors between HEX, RGB and HSL — both ways.
+- [Color Contrast Checker](https://tools.oopssecurity.in/tools/color-contrast-checker/): WCAG AA/AAA contrast ratios with pass/fail verdicts.
+- [Palette Generator](https://tools.oopssecurity.in/tools/palette-generator/): Build color harmonies from one base color — copy HEX or CSS.
+- [Meta Tag Generator](https://tools.oopssecurity.in/tools/meta-tag-generator/): Generate SEO, Open Graph and Twitter meta tags in one go.
+- [Robots.txt Generator](https://tools.oopssecurity.in/tools/robots-txt-generator/): Create, preset and test robots.txt rules before you publish.
+- [Sitemap Generator](https://tools.oopssecurity.in/tools/sitemap-generator/): Paste URLs, get a valid sitemap.xml to download.
+- [Open Graph Preview](https://tools.oopssecurity.in/tools/open-graph-preview/): Preview how a link looks when shared on social platforms.
+- [URL Parser](https://tools.oopssecurity.in/tools/url-parser/): Break any URL into protocol, host, path and query params.
+- [Keyword Density & Frequency Checker](https://tools.oopssecurity.in/tools/keyword-density-checker/): Count keyword frequency and density for words and phrases.
+- [Scientific Calculator](https://tools.oopssecurity.in/tools/scientific-calculator/): Full expression calculator with functions, history and keyboard support.
+- [Decimal to Fraction Converter](https://tools.oopssecurity.in/tools/decimal-to-fraction/): Convert finite decimals to simplified fractions and fractions to decimals.
+- [Fraction Calculator](https://tools.oopssecurity.in/tools/fraction-calculator/): Add, subtract, multiply and divide fractions — simplified.
+- [Time Duration Calculator](https://tools.oopssecurity.in/tools/time-duration-calculator/): Add or subtract durations like 2h 45m + 30m.
+- [Average Calculator](https://tools.oopssecurity.in/tools/average-calculator/): Mean, median, quartiles, modes and standard deviation from a list of numbers.
+- [Binomial Probability Calculator](https://tools.oopssecurity.in/tools/binomial-probability-calculator/): Calculate exact and cumulative binomial probabilities.
+- [Circle Calculator](https://tools.oopssecurity.in/tools/circle-calculator/): Find circle area, circumference, radius, diameter, arc and sector.
+- [Quadratic Equation Solver](https://tools.oopssecurity.in/tools/quadratic-equation-solver/): Solve quadratic equations and inspect real or complex roots.
+- [Permutation and Combination Calculator](https://tools.oopssecurity.in/tools/permutation-combination-calculator/): Calculate exact nCr, nPr and factorial for counting problems.
+- [Prime Factorization Calculator](https://tools.oopssecurity.in/tools/prime-factorization-calculator/): Check primality and list prime factors and positive divisors.
+- [Right Triangle Calculator](https://tools.oopssecurity.in/tools/right-triangle-calculator/): Solve a right triangle from two sides using the Pythagorean theorem.
+- [Download Time Calculator](https://tools.oopssecurity.in/tools/download-time-calculator/): Estimate download or upload time from file size and connection speed.
+- [Uncompressed Image Size Calculator](https://tools.oopssecurity.in/tools/uncompressed-image-size-calculator/): Calculate ideal uncompressed pixel-data size from dimensions and bit depth.
+- [Aspect Ratio Calculator](https://tools.oopssecurity.in/tools/aspect-ratio-calculator/): Find an image aspect ratio and calculate proportional pixel dimensions.
+- [Pixels to Inches Converter](https://tools.oopssecurity.in/tools/pixels-to-inches-converter/): Convert pixels and inches using a specified pixels-per-inch value.
+- [Ratio Calculator](https://tools.oopssecurity.in/tools/ratio-calculator/): Simplify ratios and solve for the missing value.
+- [GCD & LCM Calculator](https://tools.oopssecurity.in/tools/gcd-lcm-calculator/): Greatest common divisor and least common multiple, with prime factors.
+- [Date Difference](https://tools.oopssecurity.in/tools/date-difference/): Days, weeks, calendar difference and weekdays between two dates.
+- [Date Add / Subtract](https://tools.oopssecurity.in/tools/date-add-calculator/): Add or subtract days, weeks, months or years from a date.
+- [Time Zone Converter](https://tools.oopssecurity.in/tools/time-zone-converter/): Convert a time between browser-supported time zones.
+- [CSV to JSON](https://tools.oopssecurity.in/tools/csv-to-json/): Convert quoted CSV to JSON while preserving text by default.
+- [JSON to CSV](https://tools.oopssecurity.in/tools/json-to-csv/): JSON arrays to properly escaped CSV, with column selection.
+- [JSON Lines Converter](https://tools.oopssecurity.in/tools/json-lines-converter/): Convert JSON ⇄ JSON Lines (NDJSON) with per-line validation.
+- [Random Number Generator](https://tools.oopssecurity.in/tools/random-number-generator/): Random whole numbers in a bounded range using browser cryptography.
+- [Dice Roller](https://tools.oopssecurity.in/tools/dice-roller/): Roll up to 12 virtual dice with selected classic dice types.
+- [PDF to Image](https://tools.oopssecurity.in/tools/pdf-to-image/): Render a PDF page as a PNG or JPEG locally.
+- [PDF Merge](https://tools.oopssecurity.in/tools/pdf-merge/): Combine PDFs in order — processed entirely in your browser.
+- [PDF Rotate](https://tools.oopssecurity.in/tools/pdf-rotate/): Rotate every page or just some pages by 90°, 180° or 270°.
+- [PDF Split](https://tools.oopssecurity.in/tools/pdf-split/): Extract pages or split a PDF into separate files in a ZIP.
+- [SIP Calculator](https://tools.oopssecurity.in/tools/sip-calculator/): Estimate mutual fund SIP returns with a year-by-year growth table.
+- [PPF Calculator](https://tools.oopssecurity.in/tools/ppf-calculator/): Estimate PPF balance with annual or monthly deposits and an assumed rate.
+- [FD Calculator](https://tools.oopssecurity.in/tools/fd-calculator/): Fixed deposit maturity and interest with quarterly compounding.
+- [Image to PDF](https://tools.oopssecurity.in/tools/image-to-pdf/): Turn JPG, PNG or WebP images into one PDF — in your browser.
+- [Income Tax Calculator](https://tools.oopssecurity.in/tools/income-tax-calculator/): India income tax estimates for TY 2026–27 and FY 2025–26, comparing both regimes.
+- [JPG to PNG Converter](https://tools.oopssecurity.in/tools/jpg-to-png/): Convert JPG/JPEG images to PNG locally in your browser.
+- [PNG to JPG Converter](https://tools.oopssecurity.in/tools/png-to-jpg/): Convert PNG images to JPG, with a background colour for transparency.
+- [WebP to PNG Converter](https://tools.oopssecurity.in/tools/webp-to-png/): Convert WebP images to widely-compatible PNGs, locally and free.
+- [JPG to WebP Converter](https://tools.oopssecurity.in/tools/jpg-to-webp/): Convert JPG photos to WebP locally with adjustable quality.
+- [YouTube Thumbnail Downloader](https://tools.oopssecurity.in/tools/youtube-thumbnail-downloader/): Preview and download available YouTube video thumbnail sizes.
+- [QR Code Generator](https://tools.oopssecurity.in/tools/qr-code-generator/): Create QR codes for links, text and Wi-Fi — download as PNG or SVG.
+- [RD Calculator](https://tools.oopssecurity.in/tools/rd-calculator/): Recurring deposit maturity with quarterly compounding and a yearly table.
+- [CAGR Calculator](https://tools.oopssecurity.in/tools/cagr-calculator/): Compound annual growth rate from start value, end value and years.
+- [Gratuity Calculator](https://tools.oopssecurity.in/tools/gratuity-calculator/): Estimate gratuity with the statutory (15/26) × salary × years formula.
+- [Number Base Converter](https://tools.oopssecurity.in/tools/number-base-converter/): Convert between binary, octal, decimal and hexadecimal — exactly, at any size.
+- [Roman Numeral Converter](https://tools.oopssecurity.in/tools/roman-numeral-converter/): Convert numbers to Roman numerals and back, with strict standard rules.
+- [Morse Code Translator](https://tools.oopssecurity.in/tools/morse-code-translator/): Translate text to Morse code and back — with sound playback.
+- [Lumpsum Calculator](https://tools.oopssecurity.in/tools/lumpsum-calculator/): Future value of a one-time investment, with year-by-year growth.
+- [NPS Calculator](https://tools.oopssecurity.in/tools/nps-calculator/): Project your NPS retirement corpus and estimated monthly pension.
+- [EPF Calculator](https://tools.oopssecurity.in/tools/epf-calculator/): Project your Provident Fund balance, employer share and interest.
+- [HRA Calculator](https://tools.oopssecurity.in/tools/hra-calculator/): Find your exempt and taxable HRA with the three-limit rule.
+- [CGPA Calculator](https://tools.oopssecurity.in/tools/cgpa-calculator/): Convert CGPA to percentage and calculate credit-weighted SGPA.
+- [Attendance Calculator](https://tools.oopssecurity.in/tools/attendance-calculator/): See your attendance %, classes needed, or how many you can miss.
+- [QR Code Scanner](https://tools.oopssecurity.in/tools/qr-code-scanner/): Scan QR codes from an image or camera — safely inspect the link first.
+- [Spin the Wheel — Random Name Picker](https://tools.oopssecurity.in/tools/spin-wheel/): Spin a colourful prize wheel to pick a fair random name or option.
+- [Typing Speed Test](https://tools.oopssecurity.in/tools/typing-speed-test/): Measure WPM and accuracy in 30, 60 or 120 seconds.
+- [Final Grade Calculator](https://tools.oopssecurity.in/tools/final-grade-calculator/): Find the exam score needed to reach your target course grade.
+- [Savings Goal Calculator](https://tools.oopssecurity.in/tools/savings-goal-calculator/): Estimate the monthly contribution needed to reach a savings goal.
+- [SWP Calculator](https://tools.oopssecurity.in/tools/swp-calculator/): Project monthly withdrawals and see when a corpus runs out.
+- [Electricity Cost Calculator](https://tools.oopssecurity.in/tools/electricity-cost-calculator/): Estimate appliance energy use and electricity cost.
+- [Fuel Cost Calculator](https://tools.oopssecurity.in/tools/fuel-cost-calculator/): Estimate trip fuel, cost and each passenger’s share.
+- [PDF Page Organizer](https://tools.oopssecurity.in/tools/pdf-organizer/): Reorder, remove, rotate and optionally number PDF pages locally.
+- [JSON Pointer Lookup](https://tools.oopssecurity.in/tools/json-pointer-lookup/): Find a JSON value with an RFC 6901 pointer without changing its tokens.
+- [JSON Compare](https://tools.oopssecurity.in/tools/json-compare/): Compare two JSON values by structure and find changed paths.
+- [Loan Prepayment Calculator](https://tools.oopssecurity.in/tools/loan-prepayment-calculator/): Compare loan repayment time and interest with extra payments.
+- [Inflation Calculator](https://tools.oopssecurity.in/tools/inflation-calculator/): Estimate future costs and the purchasing power of money.
+- [Work Hours Calculator](https://tools.oopssecurity.in/tools/work-hours-calculator/): Calculate shift hours after breaks and estimated gross pay.
+- [Profit Margin Calculator](https://tools.oopssecurity.in/tools/profit-margin-calculator/): Calculate profit or loss, margin and markup from cost and sales.
+- [Business Day Calculator](https://tools.oopssecurity.in/tools/business-day-calculator/): Count working days or calculate a deadline with custom holidays.
+- [50/30/20 Budget Calculator](https://tools.oopssecurity.in/tools/budget-calculator/): Compare your spending and saving with 50/30/20 budget targets.
+- [Emergency Fund Calculator](https://tools.oopssecurity.in/tools/emergency-fund-calculator/): Estimate an emergency savings target and the gap remaining.
+- [Debt-to-Income Ratio Calculator](https://tools.oopssecurity.in/tools/debt-to-income-calculator/): Compare monthly debt payments with gross monthly income.
+- [Break-Even Calculator](https://tools.oopssecurity.in/tools/break-even-calculator/): Find whole-unit sales needed to cover fixed and variable costs.
+- [Weighted Average Calculator](https://tools.oopssecurity.in/tools/weighted-average-calculator/): Calculate a weighted mean from values and their weights.
+- [ISO Week Number Calculator](https://tools.oopssecurity.in/tools/iso-week-calculator/): Find an ISO week number, week-year and Monday-to-Sunday dates.
+- [Mortgage Calculator](https://tools.oopssecurity.in/tools/mortgage-calculator/): Estimate monthly home mortgage payments with PITI breakdown and yearly amortization.
+- [Markdown Live Preview](https://tools.oopssecurity.in/tools/markdown-preview/): Write supported Markdown with live split-pane HTML preview, toolbar and export.
+- [YAML to JSON Converter](https://tools.oopssecurity.in/tools/yaml-to-json/): Convert YAML to formatted JSON and JSON back to clean YAML locally in your browser.
+- [Cron Expression Parser](https://tools.oopssecurity.in/tools/cron-expression-parser/): Translate 5-field cron schedules into plain English and preview the next 10 run dates.
+- [Python 3 Playground](https://tools.oopssecurity.in/tools/python-playground/): Write and execute real Python 3 code in your browser via Pyodide WebAssembly.
+- [JavaScript Sandbox](https://tools.oopssecurity.in/tools/javascript-playground/): Run ES2024 JavaScript in an isolated Web Worker with captured console output.
+- [PDF Compressor](https://tools.oopssecurity.in/tools/pdf-compress/): Compare local PDF structure optimization with adjustable scan raster compression.
+- [Invoice Generator](https://tools.oopssecurity.in/tools/invoice-generator/): Create clean, watermark-free PDF invoices with live preview, tax and discounts.
+- [Salary & Hourly Converter](https://tools.oopssecurity.in/tools/salary-calculator/): Convert between hourly, daily, weekly, bi-weekly, monthly and annual pay rates.
+- [SQL Formatter & Validator](https://tools.oopssecurity.in/tools/sql-formatter/): Format, minify and syntax-check SQL queries cleanly in your browser.
+- [Sign PDF Online](https://tools.oopssecurity.in/tools/pdf-sign/): Draw or type a signature and embed it onto any PDF page locally — zero uploads.
+- [SVG Optimizer](https://tools.oopssecurity.in/tools/svg-optimizer/): Minify SVG files, strip editor bloat, preview safely and copy as CSS Data URI.
+- [Pomodoro Focus Timer](https://tools.oopssecurity.in/tools/pomodoro-timer/): Pomodoro focus timer with live tab countdown, optional chime and recent local session log.
+- [CSS Gradient Generator](https://tools.oopssecurity.in/tools/css-gradient-generator/): Design linear, radial & conic CSS gradients with presets, live preview and PNG wallpaper export.
+- [Favicon & App Icon Generator](https://tools.oopssecurity.in/tools/favicon-generator/): Create favicon.ico, Apple Touch & Android PNG icons plus HTML tags — all locally.
+- [Image EXIF & Metadata Remover](https://tools.oopssecurity.in/tools/image-exif-remover/): Remove supported photo metadata locally and review the cleaned output.
+- [Online Voice Recorder (WAV)](https://tools.oopssecurity.in/tools/voice-recorder/): Record microphone audio with live waveform and download WAV or the supported native recording format.
+- [Markdown & Text to PDF](https://tools.oopssecurity.in/tools/markdown-to-pdf/): Convert Markdown or plain text into clean, watermark-free multi-page PDFs locally.
 
 ## Guides
-- [Practical guides](https://i-have-tools.vercel.app/guides/)
-- [How to compress images for the web and upload limits](https://i-have-tools.vercel.app/guides/compress-images-for-web-and-upload-limits/): Choose JPEG, WebP or PNG, reduce dimensions without stretching, and check actual file size and quality before uploading.
-- [How to merge PDF files in the right order](https://i-have-tools.vercel.app/guides/merge-pdf-files-in-correct-order/): Combine PDF documents and select individual pages, keep the intended sequence, and check the finished PDF before sharing.
-- [How to fix invalid JSON without changing your data](https://i-have-tools.vercel.app/guides/fix-json-errors-without-changing-data/): Diagnose JSON syntax errors, preserve long IDs and escaped text, and verify a JSON repair before using it in an app or configuration.
-- [How to convert CSV to JSON without losing leading zeros](https://i-have-tools.vercel.app/guides/convert-csv-to-json-preserve-leading-zeros/): Preserve product codes and other string identifiers, handle quoted fields and header names, and verify CSV-to-JSON output with practical examples.
+- [Practical guides](https://tools.oopssecurity.in/guides/)
+- [How to compress images for the web and upload limits](https://tools.oopssecurity.in/guides/compress-images-for-web-and-upload-limits/): Choose JPEG, WebP or PNG, reduce dimensions without stretching, and check actual file size and quality before uploading.
+- [How to merge PDF files in the right order](https://tools.oopssecurity.in/guides/merge-pdf-files-in-correct-order/): Combine PDF documents and select individual pages, keep the intended sequence, and check the finished PDF before sharing.
+- [How to fix invalid JSON without changing your data](https://tools.oopssecurity.in/guides/fix-json-errors-without-changing-data/): Diagnose JSON syntax errors, preserve long IDs and escaped text, and verify a JSON repair before using it in an app or configuration.
+- [How to convert CSV to JSON without losing leading zeros](https://tools.oopssecurity.in/guides/convert-csv-to-json-preserve-leading-zeros/): Preserve product codes and other string identifiers, handle quoted fields and header names, and verify CSV-to-JSON output with practical examples.
 
 ## About this site
-- [About](https://i-have-tools.vercel.app/about/)
-- [Privacy Policy](https://i-have-tools.vercel.app/privacy-policy/)
-- [Terms of Use](https://i-have-tools.vercel.app/terms/)
+- [About](https://tools.oopssecurity.in/about/)
+- [Privacy Policy](https://tools.oopssecurity.in/privacy-policy/)
+- [Terms of Use](https://tools.oopssecurity.in/terms/)

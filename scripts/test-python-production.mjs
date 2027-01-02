@@ -1,7 +1,8 @@
 // Independent deployed-runtime smoke test. Uses the public site, not the local CI server.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-const origin = 'https://i-have-tools.vercel.app';
+import { site } from '../assets/js/registry.js';
+const origin = site.url;
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined, headless:true, args:['--no-sandbox']});
 try {
   const context = await browser.newContext({serviceWorkers:'allow'});
