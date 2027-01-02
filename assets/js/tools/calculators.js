@@ -734,11 +734,12 @@ const defs = {
         status.set('Calculated ✓', 'success');
       } catch (e) { status.set(e.message, 'error'); }
     };
-    root.append(field({ label: 'Calculation type', control: mode }),
+    const form = h('div', {class:'calculator-fields'}, field({ label: 'Calculation type', control: mode }),
       h('div', { class: 'field-row' }, field({ label: 'X', control: a, id: 'pa' }), field({ label: 'Y', control: b, id: 'pb' })),
-      // fix: labels above are duplicated by field(); use fields' own labels
-      actionsRow(btn({ label: 'Calculate', icon: 'percent', onClick: run })),
-      grid, formula, status);
+      actionsRow(btn({ label: 'Calculate', icon: 'percent', onClick: run })), status);
+    const result = h('section', {class:'calculator-result', 'aria-label':'Calculation result'},
+      h('h2',{text:'Result'}), h('p',{class:'result-empty',text:'Enter both numbers and select Calculate.'}), grid, formula);
+    root.append(h('div',{class:'calculator-workspace'}, form, result));
     // Replace the two actual input labels; preserve the mode's group label.
     root.querySelector('label[for="pa"]').replaceWith(labelA);
     root.querySelector('label[for="pb"]').replaceWith(labelB);

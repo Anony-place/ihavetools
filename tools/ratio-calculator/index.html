@@ -54,13 +54,14 @@
 <nav class="breadcrumb container" aria-label="Breadcrumb"><ol>
 <li><a href="/">Home</a></li><li><a href="/categories/math/">Math</a></li><li><span aria-current="page">Ratio Calculator</span></li>
 </ol></nav>
-<div class="container">
-  <header class="page-head">
-    <span class="kicker"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-grid"/></svg> Math</span>
-    <h1>Ratio Calculator</h1>
-    <p class="lede">Reduce positive decimal ratios exactly and solve proportions like a:b = c:x, with decimal results.</p>
-    <span class="privacy-note"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-shield-check"/></svg> Calculations and text processing happen in your browser. Optional share links can contain inputs; see the Privacy Policy.</span>
-    <div class="page-head-actions">
+<div class="container tool-intro">
+  <header class="page-head tool-page-head">
+    <div class="tool-heading">
+      <h1><span class="tool-heading-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-grid"/></svg></span><span>Ratio Calculator</span></h1>
+      <p class="lede">Reduce positive decimal ratios exactly and solve proportions like a:b = c:x, with decimal results.</p>
+      <p class="privacy-note"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-shield-check"/></svg> <span>Calculations and text processing happen in your browser. Optional share links can contain inputs; see the Privacy Policy.</span></p>
+    </div>
+    <div class="page-head-actions" aria-label="Tool shortcuts">
       <button type="button" class="btn btn-secondary btn-sm" data-fav-toggle="ratio-calculator" aria-pressed="false" title="Save to favourites"><span style="display:inline-flex"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-star"/></svg></span> <span data-fav-label>Add to favourites</span></button>
       <button type="button" class="btn btn-secondary btn-sm" data-copy-link title="Copy a clean link to this page without inputs"><span style="display:inline-flex"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-link"/></svg></span> <span data-copy-label>Copy page link</span></button>
     </div>
@@ -68,7 +69,8 @@
 </div>
 <div class="container tool-wrap">
   <div class="tool-panel">
-    <noscript><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <noscript><style>.tool-loading{display:none!important}</style><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <div class="tool-loading" role="status">Loading tool…</div>
     <div id="tool-app" data-tool-id="ratio-calculator"></div>
   </div>
   <nav class="workflow-strip" aria-label="Continue your workflow"><span class="workflow-head">Continue your workflow</span><div class="workflow-links"><a class="workflow-link" href="/tools/right-triangle-calculator/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-calculator"/></svg></span><span>Right Triangle Calculator</span><span class="workflow-arrow" aria-hidden="true">→</span></a><a class="workflow-link" href="/tools/circle-calculator/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-calculator"/></svg></span><span>Circle Calculator</span><span class="workflow-arrow" aria-hidden="true">→</span></a><a class="workflow-link" href="/tools/aspect-ratio-calculator/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-grid"/></svg></span><span>Aspect Ratio Calculator</span><span class="workflow-arrow" aria-hidden="true">→</span></a></div></nav>
@@ -140,7 +142,7 @@
   </div>
 </footer>
 <script type="module" src="/assets/js/site.js"></script>
-<script type="module">import { mount } from '/assets/js/tools/math.js'; mount('ratio-calculator');</script>
+<script type="module">import('/assets/js/tools/math.js').then(({mount}) => mount('ratio-calculator')).catch(() => { const app = document.getElementById('tool-app'); const message = document.createElement('p'); message.className = 'error-banner'; message.setAttribute('role', 'alert'); message.textContent = 'The tool could not load. Check your connection and refresh this page.'; app.replaceChildren(message); });</script>
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </body>
 </html>

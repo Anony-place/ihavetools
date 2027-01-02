@@ -111,7 +111,11 @@ export function field({ label, hint, control, id }) {
   const wrap = h('div', { class: 'field' });
   if (label) wrap.append(h('label', { for: id, text: label }));
   if (control) { if (id && control.id !== id) control.id = id; wrap.append(control); }
-  if (hint) wrap.append(h('span', { class: 'hint', text: hint }));
+  if (hint) {
+    const hintId = `${id}-hint`;
+    wrap.append(h('span', { class: 'hint', id: hintId, text: hint }));
+    if (control) control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), hintId].filter(Boolean).join(' '));
+  }
   return wrap;
 }
 
@@ -244,6 +248,8 @@ export function dropzone({ accept = '', multiple = false, onFiles, onReject, tit
     sub ? h('span', { class: 'dz-sub', text: sub }) : null,
     h('input', { type: 'file', accept, multiple: multiple ? true : null, 'aria-label': title }));
   const fi = zone.querySelector('input[type=file]');
+  const description = zone.querySelector('.dz-sub');
+  if (description) { description.id = `dz-hint-${++uid}`; fi.setAttribute('aria-describedby', description.id); }
   const handle = (files) => {
     const list = [...files];
     // Capture File objects before clearing, so selecting the same file again works.
@@ -252,13 +258,14 @@ export function dropzone({ accept = '', multiple = false, onFiles, onReject, tit
     if (!multiple && list.length > 1) { onReject?.(list[0]); toast('Choose one file at a time for this tool.', 'error'); return; }
     for (const f of list) if (f.size > MAX_FILE_MB * 1024 * 1024) { onReject?.(f); toast(`"${f.name}" is larger than ${MAX_FILE_MB} MB.`, 'error'); return; }
     onFiles?.(list);
+    if (description && !description.isConnected) fi.removeAttribute('aria-describedby');
   };
   fi.addEventListener('change', () => handle(fi.files));
   fi.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fi.click(); } });
   ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('is-dragover'); }));
   ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('is-dragover'); }));
   zone.addEventListener('drop', (e) => handle(e.dataTransfer.files));
-  zone.clear = () => { fi.value = ''; zone.classList.remove('has-file'); };
+  zone.clear = () => { fi.value = ''; zone.classList.remove('has-file'); if (description && !description.isConnected) fi.removeAttribute('aria-describedby'); };
   return zone;
 }
 
@@ -363,7 +370,7 @@ export function shareState(root, pairs, run) {
   const output = input({ type: 'text', readonly: true, 'aria-label': 'Generated link with inputs' });
   const fallback = h('div', { hidden: true }, field({ label: 'Link with inputs (select and copy if needed)', control: output }));
   const message = h('p', { class: 'hint', role: 'status', 'aria-live': 'polite' });
-  const copy = btn({ label: 'Copy link with inputs', icon: 'link', onClick: async () => {
+  const copy = btn({ label: 'Copy link with inputs', variant: 'secondary', icon: 'link', onClick: async () => {
     try {
       const params = new URLSearchParams();
       for (const [key, target] of pairs) {

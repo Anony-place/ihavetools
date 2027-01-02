@@ -195,7 +195,7 @@ ${adBand}
   </div>
 </footer>
 <script type="module" src="${ROOT_PREFIX}assets/js/site.js"></script>
-${moduleEntry ? `<script type="module">import { mount } from '${moduleEntry.module}'; mount('${moduleEntry.id}');</script>` : ''}
+${moduleEntry ? `<script type="module">import('${moduleEntry.module}').then(({mount}) => mount('${moduleEntry.id}')).catch(() => { const app = document.getElementById('tool-app'); const message = document.createElement('p'); message.className = 'error-banner'; message.setAttribute('role', 'alert'); message.textContent = 'The tool could not load. Check your connection and refresh this page.'; app.replaceChildren(message); });</script>` : ''}
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </body>
 </html>
@@ -213,13 +213,13 @@ function toolCard(t) {
   <span class="card-meta"><span>${esc(cat?.name || '')}</span> <span class="go">Open →</span></span>
 </a><button type="button" class="fav-toggle" data-fav-toggle="${t.id}" aria-pressed="false" aria-label="Save ${esc(t.name)} to favourites" title="Save to favourites">${icon('star')}</button></div>`;
 }
-function categoryCard(c) {
+function categoryCard(c, compact = false) {
+  compact = compact === true;
   const count = toolsByCategory(c.id).length;
-  return `<a class="category-card" href="${ROOT_PREFIX}categories/${c.id}/">
+  return `<a class="category-card${compact ? ' category-card-compact' : ''}" href="${ROOT_PREFIX}categories/${c.id}/">
   <span class="tool-icon">${icon(c.icon)}</span>
   <h3>${esc(c.name)}</h3>
-  <p>${esc(c.description)}</p>
-  <span class="cat-count">${count} tool${count === 1 ? '' : 's'}</span>
+${compact ? '' : `  <p>${esc(c.description)}</p>\n`}  <span class="cat-count">${count} tool${count === 1 ? '' : 's'}</span>
 </a>`;
 }
 const breadcrumb = (items) => `<nav class="breadcrumb container" aria-label="Breadcrumb"><ol>
@@ -248,35 +248,39 @@ function buildGuides() {
 }
 
 function buildHome() {
-  const allFeatured = tools.filter((t) => t.featured).sort((a, b) => b.popularity - a.popularity);
   const popular = tools.slice().sort((a, b) => b.popularity - a.popularity).slice(0, 12);
-  // Featured should surface *different* tools from Popular, not repeat them.
-  const featuredFresh = allFeatured.filter((t) => !popular.slice(0, 8).includes(t));
-  const featured = featuredFresh.length >= 4 ? featuredFresh : allFeatured;
-  const recent = tools.slice().sort((a, b) => (a.added < b.added ? 1 : -1)).slice(0, 6);
   const atoz = tools.slice().sort((a, b) => a.name.localeCompare(b.name));
 
   const content = `
 <section class="hero">
   <div class="container">
     <h1>Free Online Tools for Everyday Work</h1>
-    <p class="lede">Finish everyday tasks without installing software. Search ${tools.length} free tools for documents, images, calculations and more.</p>
+    <p class="lede">Find the right tool for documents, images, calculations and everyday work. No installation or sign-up.</p>
     <div class="search-box" role="search">
       <span class="search-glyph">${icon('search')}</span>
       <label class="sr-only" for="global-search">Search tools</label>
-      <input id="global-search" type="search" placeholder="Search tools, e.g. PDF or JSON…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+      <input id="global-search" type="search" placeholder="Search tools, e.g. merge PDF…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
       <kbd aria-hidden="true">/</kbd>
       <ul class="search-results" id="search-results" role="listbox" aria-label="Matching tools" hidden></ul>
       <span class="sr-only search-status" role="status" aria-live="polite"></span>
     </div>
     <nav class="quick-links" aria-label="Quick access to tools">
-      <span>Quick picks</span><a href="/tools/python-playground/">Python 3 Playground</a><a href="/tools/pdf-compress/">Compress PDF</a><a href="/tools/pdf-merge/">Merge PDF</a><a href="/tools/invoice-generator/">Invoice Generator</a><a href="/tools/json-formatter/">Format JSON</a><a href="/tools/mortgage-calculator/">Mortgage Calculator</a>
+      <span>Start with</span><a href="/tools/python-playground/">Python 3 Playground</a><a href="/tools/pdf-compress/">Compress PDF</a><a href="/tools/pdf-merge/">Merge PDF</a><a href="/tools/invoice-generator/">Invoice Generator</a><a href="/tools/json-formatter/">Format JSON</a><a href="/tools/mortgage-calculator/">Mortgage Calculator</a>
     </nav>
-    <p class="hero-meta"><span>${tools.length} free tools</span><span class="meta-sep" aria-hidden="true">·</span><span>Runs in your browser</span><span class="meta-sep" aria-hidden="true">·</span><span>No sign-up</span></p>
+    <p class="hero-meta"><span>${tools.length} free tools</span><span class="meta-sep" aria-hidden="true">·</span><span>Most processing stays in your browser</span><span class="meta-sep" aria-hidden="true">·</span><span>No sign-up</span></p>
   </div>
 </section>
 
-<section class="section" id="recent-section" hidden>
+<section class="section home-categories" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <div><h2>Browse by category</h2><p class="section-sub">Choose a kind of task. Some tools appear in more than one category.</p></div>
+    </div>
+    <div class="card-grid home-category-grid">${categories.map(c => categoryCard(c, true)).join('')}</div>
+  </div>
+</section>
+
+<section class="section personal-section" id="recent-section" hidden>
   <div class="container">
     <div class="section-head">
       <div><h2>Recently used</h2><p class="section-sub">Pick up where you left off — remembered only in this browser.</p></div>
@@ -285,7 +289,7 @@ function buildHome() {
   </div>
 </section>
 
-<section class="section tint" id="favourites-section" hidden>
+<section class="section personal-section" id="favourites-section" hidden>
   <div class="container">
     <div class="section-head">
       <div><h2>Your favourites</h2><p class="section-sub">Star any tool to pin it here. Saved on this device only — no account needed.</p></div>
@@ -301,33 +305,6 @@ function buildHome() {
       <a class="section-link" href="#all-tools">All ${tools.length} tools ↓</a>
     </div>
     <div class="card-grid">${popular.slice(0, 8).map(toolCard).join('')}</div>
-  </div>
-</section>
-
-<section class="section tint" id="categories">
-  <div class="container">
-    <div class="section-head">
-      <div><h2>Browse by category</h2><p class="section-sub">${categories.length} categories. Some tools appear in more than one category; category counts are not unique totals.</p></div>
-    </div>
-    <div class="card-grid cols-3">${categories.map(categoryCard).join('')}</div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <div><h2>Featured tools</h2><p class="section-sub">Hand-picked starting points.</p></div>
-    </div>
-    <div class="card-grid">${featured.slice(0, 8).map(toolCard).join('')}</div>
-  </div>
-</section>
-
-<section class="section tint">
-  <div class="container">
-    <div class="section-head">
-      <div><h2>Recently added</h2><p class="section-sub">Fresh tools, same quality bar.</p></div>
-    </div>
-    <div class="card-grid">${recent.map(toolCard).join('')}</div>
   </div>
 </section>
 
@@ -418,12 +395,12 @@ ${breadcrumb([[c.name]])}
     <h1>${esc(c.name)}</h1>
     <p class="lede">${esc(c.description)}</p>
   </header>
-</div>${journeyHtml}
-<section class="section" style="padding-top:22px">
+</div>
+<section class="section category-tools">
   <div class="container">
     <div class="card-grid cols-3">${list.map(toolCard).join('')}</div>
   </div>
-</section>${guideSection}
+</section>${journeyHtml}${guideSection}
 ${articlesForCategory(c.id).length ? `<section class="section"><div class="container"><h2>Guides for ${esc(c.name)} tasks</h2>${articleCards(articlesForCategory(c.id))}</div></section>` : ''}
 <section class="section tint">
   <div class="container">
@@ -463,13 +440,14 @@ function buildTool(originalTool) {
   const groupName = { developer: 'developer', text: 'text', calculators: 'calculators', converters: 'converters', security: 'security', image: 'image', color: 'color', webseo: 'webseo', student: 'student', math: 'math', planning: 'planning', datetime: 'datetime', data: 'data', misc: 'misc', pdf: 'pdf', audio: 'audio' }[t.engine] || t.categories[0];
   const content = `
 ${breadcrumb([[cat.name, `/categories/${cat.id}/`], [t.name]])}
-<div class="container">
-  <header class="page-head">
-    <span class="kicker">${icon(t.icon)} ${esc(cat.name)}</span>
-    <h1>${esc(t.name)}</h1>
-    <p class="lede">${esc(t.description)}</p>
-    <span class="privacy-note">${icon('shield-check')} ${esc(privacy)}</span>
-    <div class="page-head-actions">
+<div class="container tool-intro">
+  <header class="page-head tool-page-head">
+    <div class="tool-heading">
+      <h1><span class="tool-heading-icon" aria-hidden="true">${icon(t.icon)}</span><span>${esc(t.name)}</span></h1>
+      <p class="lede">${esc(t.description)}</p>
+      <p class="privacy-note">${icon('shield-check')} <span>${esc(privacy)}</span></p>
+    </div>
+    <div class="page-head-actions" aria-label="Tool shortcuts">
       <button type="button" class="btn btn-secondary btn-sm" data-fav-toggle="${t.id}" aria-pressed="false" title="Save to favourites"><span style="display:inline-flex">${icon('star')}</span> <span data-fav-label>Add to favourites</span></button>
       <button type="button" class="btn btn-secondary btn-sm" data-copy-link title="Copy a clean link to this page without inputs"><span style="display:inline-flex">${icon('link')}</span> <span data-copy-label>Copy page link</span></button>
     </div>
@@ -477,7 +455,8 @@ ${breadcrumb([[cat.name, `/categories/${cat.id}/`], [t.name]])}
 </div>
 <div class="container tool-wrap">
   <div class="tool-panel">
-    <noscript><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <noscript><style>.tool-loading{display:none!important}</style><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <div class="tool-loading" role="status">Loading tool…</div>
     <div id="tool-app" data-tool-id="${t.id}"></div>
   </div>
   ${related.length ? `<nav class="workflow-strip" aria-label="Continue your workflow"><span class="workflow-head">Continue your workflow</span><div class="workflow-links">${related.slice(0, 3).map((r) => `<a class="workflow-link" href="${ROOT_PREFIX}tools/${r.id}/"><span class="workflow-icon" aria-hidden="true">${icon(r.icon)}</span><span>${esc(r.name)}</span><span class="workflow-arrow" aria-hidden="true">→</span></a>`).join('')}</div></nav>` : ''}

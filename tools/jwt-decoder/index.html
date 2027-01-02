@@ -54,13 +54,14 @@
 <nav class="breadcrumb container" aria-label="Breadcrumb"><ol>
 <li><a href="/">Home</a></li><li><a href="/categories/developer/">Developer</a></li><li><span aria-current="page">JWT Decoder</span></li>
 </ol></nav>
-<div class="container">
-  <header class="page-head">
-    <span class="kicker"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-key"/></svg> Developer</span>
-    <h1>JWT Decoder</h1>
-    <p class="lede">Paste a JSON Web Token to decode its header and payload, inspect an expiry claim and see signature details. The signature and claims are not verified.</p>
-    <span class="privacy-note"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-shield-check"/></svg> This tool processes or generates its content locally in your browser.</span>
-    <div class="page-head-actions">
+<div class="container tool-intro">
+  <header class="page-head tool-page-head">
+    <div class="tool-heading">
+      <h1><span class="tool-heading-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-key"/></svg></span><span>JWT Decoder</span></h1>
+      <p class="lede">Paste a JSON Web Token to decode its header and payload, inspect an expiry claim and see signature details. The signature and claims are not verified.</p>
+      <p class="privacy-note"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-shield-check"/></svg> <span>This tool processes or generates its content locally in your browser.</span></p>
+    </div>
+    <div class="page-head-actions" aria-label="Tool shortcuts">
       <button type="button" class="btn btn-secondary btn-sm" data-fav-toggle="jwt-decoder" aria-pressed="false" title="Save to favourites"><span style="display:inline-flex"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-star"/></svg></span> <span data-fav-label>Add to favourites</span></button>
       <button type="button" class="btn btn-secondary btn-sm" data-copy-link title="Copy a clean link to this page without inputs"><span style="display:inline-flex"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-link"/></svg></span> <span data-copy-label>Copy page link</span></button>
     </div>
@@ -68,7 +69,8 @@
 </div>
 <div class="container tool-wrap">
   <div class="tool-panel">
-    <noscript><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <noscript><style>.tool-loading{display:none!important}</style><p>JavaScript is required to use this tool. Instructions and any available guide remain accessible below.</p></noscript>
+    <div class="tool-loading" role="status">Loading tool…</div>
     <div id="tool-app" data-tool-id="jwt-decoder"></div>
   </div>
   <nav class="workflow-strip" aria-label="Continue your workflow"><span class="workflow-head">Continue your workflow</span><div class="workflow-links"><a class="workflow-link" href="/tools/uuid-generator/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-fingerprint"/></svg></span><span>UUID Generator</span><span class="workflow-arrow" aria-hidden="true">→</span></a><a class="workflow-link" href="/tools/hash-generator/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-hash"/></svg></span><span>Hash Generator</span><span class="workflow-arrow" aria-hidden="true">→</span></a><a class="workflow-link" href="/tools/url-encoder/"><span class="workflow-icon" aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#i-link"/></svg></span><span>URL Encoder &amp; Decoder</span><span class="workflow-arrow" aria-hidden="true">→</span></a></div></nav>
@@ -140,7 +142,7 @@
   </div>
 </footer>
 <script type="module" src="/assets/js/site.js"></script>
-<script type="module">import { mount } from '/assets/js/tools/developer.js'; mount('jwt-decoder');</script>
+<script type="module">import('/assets/js/tools/developer.js').then(({mount}) => mount('jwt-decoder')).catch(() => { const app = document.getElementById('tool-app'); const message = document.createElement('p'); message.className = 'error-banner'; message.setAttribute('role', 'alert'); message.textContent = 'The tool could not load. Check your connection and refresh this page.'; app.replaceChildren(message); });</script>
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </body>
 </html>

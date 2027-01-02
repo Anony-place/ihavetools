@@ -62,16 +62,15 @@ try {
     }
     console.log(`✓ ${tools.length} mounts and document widths at ${width}px`);
   }
-  // Shared workspace should use the available desktop width on every tool,
-  // without introducing page-level horizontal scrolling.
+  // The aligned reading/work rail should remain comfortably wide without overflowing.
   await page.setViewportSize({ width: 1600, height: 900 });
   for (const tool of tools) {
     await go(tool.id);
     const size = await page.evaluate(() => ({ width: document.querySelector('.tool-wrap').getBoundingClientRect().width, panel: document.querySelector('.tool-panel').getBoundingClientRect().width, viewport: innerWidth, scroll: document.documentElement.scrollWidth }));
-    assert.ok(size.width >= size.viewport - 1 && size.panel >= size.viewport - 65, `${tool.id} workspace too narrow: ${JSON.stringify(size)}`);
+    assert.ok(size.width >= 1278 && size.width <= 1281 && size.panel >= 1220 && size.panel <= 1281, `${tool.id} workspace misaligned or too narrow: ${JSON.stringify(size)}`);
     assert.ok(size.scroll <= size.viewport + 1, `${tool.id} desktop overflow: ${JSON.stringify(size)}`);
   }
-  console.log(`✓ ${tools.length} full-width desktop workspaces without overflow`);
+  console.log(`✓ ${tools.length} aligned desktop workspaces without overflow`);
   }
   // Exercise the new workflows and their accessible controls at narrow width.
   await page.setViewportSize({width:320,height:844});
