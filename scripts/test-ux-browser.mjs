@@ -23,7 +23,25 @@ try{
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage',...(process.env.CHROMIUM_SINGLE_PROCESS==='1'?['--single-process','--no-zygote']:[])]});
   const ctx=await browser.newContext({serviceWorkers:'block'});await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   const page=await ctx.newPage();
-  const go=async(path)=>{const r=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);if(path.startsWith('/tools/'))await page.locator('#tool-app > *').first().waitFor({state:'attached'});await page.evaluate(()=>document.fonts.ready);};
+  let expectedTheme;
+  const go=async(path)=>{const r=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);if(path.startsWith('/tools/'))await page.locator('#tool-app > *').first().waitFor({state:'attached'});await page.evaluate(()=>document.fonts.ready);if(expectedTheme)assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),expectedTheme,path+' applied theme');};
+  const chooseTheme=async theme=>{
+    // Set the same preference the real theme toggle persists, before
+    // navigation. This tests the steady user-visible theme without sampling
+    // intermediate animated foreground/background colors.
+    await page.emulateMedia({colorScheme:theme});
+    await page.evaluate(value=>localStorage.setItem('iht-theme',value),theme);
+    expectedTheme=theme;
+  };
+  await go('/');
+  // Keep the actual theme-toggle interaction covered independently of the
+  // steady-theme Axe scans. Verify the new mode and persisted preference.
+  const beforeTheme=await page.evaluate(()=>document.documentElement.dataset.theme);
+  const toggledTheme=beforeTheme==='dark'?'light':'dark';
+  await page.locator('.theme-toggle').click();
+  await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,toggledTheme);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('iht-theme')),toggledTheme,'theme toggle persists the actual user preference');
+  console.log('✓ actual theme toggle changes and persists theme');
   const toolPath=id=>'/tools/'+id+'/';
   const paths=['/','/categories/pdf/',toolPath('pdf-merge'),toolPath('json-formatter'),toolPath('image-compressor'),toolPath('percentage-calculator')];
   const layout=(await readFile(resolve(root,'assets/css/styles.css'),'utf8'));
@@ -35,10 +53,10 @@ try{
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:900});
     for(const theme of ['light','dark']){
-      await page.emulateMedia({colorScheme:theme});await page.evaluate(theme=>localStorage.setItem('iht-theme',theme),theme).catch(()=>{});
+      await chooseTheme(theme);
       for(const path of paths){
         await go(path);
-        await page.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
+
         const info=await page.evaluate(()=>{
           const panel=document.querySelector('.tool-panel');const intro=document.querySelector('.tool-intro');const b=panel?.getBoundingClientRect();const heading=intro?.querySelector('.tool-heading')?.getBoundingClientRect();
           return {width:document.documentElement.scrollWidth,viewport:innerWidth,panelTop:b?.top,panelLeft:b?.left,headingLeft:heading?.left,categoryTop:document.querySelector('.category-tools .card-grid,.home-category-grid')?.getBoundingClientRect().top};
@@ -90,9 +108,8 @@ try{
   // verify the actual semantic backgrounds rather than ignoring contrast.
   await page.setViewportSize({width:320,height:844});
   for(const theme of ['light','dark']){
-    await page.emulateMedia({colorScheme:theme});
+    await chooseTheme(theme);
     await go(toolPath('open-graph-preview'));
-    await page.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
     await page.getByLabel('Social image URL (optional)').fill('https://example.com/image.jpg?a=1&b=2');
     await page.getByLabel('Social image alt text (optional)').fill('A "cat"');
     assert.match(await page.getByRole('region',{name:'Open Graph tags output'}).innerText(),/og:image:alt" content="A &quot;cat&quot;"/);
@@ -101,6 +118,11 @@ try{
     assert.match(await warning.innerText(),/Basic Open Graph data missing/);
     const contrastFor=async locator=>contrast(...await locator.evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).backgroundColor]));
     assert.ok(await contrastFor(warning)>=4.5,`warning contrast ${theme}`);
+    for(const selector of ['span[data-fav-label]','span[data-copy-label]','button[aria-label="Copy"]']){
+      const control=page.locator(selector);
+      const colors=await control.evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el.closest('button')||el).backgroundColor]);
+      assert.ok(contrast(...colors)>=4.5,theme+' '+selector+' stable control contrast: '+JSON.stringify(colors));
+    }
     const social=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
     assert.deepEqual(social.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],`social preview ${theme}`);
     await page.getByLabel('URL',{exact:true}).fill('javascript:alert(1)');
