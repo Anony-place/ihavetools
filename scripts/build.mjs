@@ -187,14 +187,14 @@ ${adBand}
     </div>
     <div class="footer-bottom">
       <span>© <span id="footer-year">2026</span> iHaveTools. Free tools. Most processing runs in your browser.</span>
-      <span><a href="${ROOT_PREFIX}guides/">Guides</a> · <a href="${ROOT_PREFIX}about/">About</a> · <a href="${ROOT_PREFIX}privacy-policy/">Privacy Policy</a> · <a href="${ROOT_PREFIX}terms/">Terms</a> · <a href="https://github.com/Anony-place/ihavetools">GitHub</a></span>
+      <span><a href="${ROOT_PREFIX}guides/">Guides</a> · <a href="/journal/" rel="noreferrer">Journal</a> · <a href="/pages/" rel="noreferrer">Pages</a> · <a href="${ROOT_PREFIX}about/">About</a> · <a href="${ROOT_PREFIX}privacy-policy/">Privacy Policy</a> · <a href="${ROOT_PREFIX}terms/">Terms</a> · <a href="https://github.com/Anony-place/ihavetools">GitHub</a></span>
       <span>Built for speed, privacy and everyday usefulness. <button class="install-app" type="button" hidden>Install app</button></span>
     </div>
   </div>
 </footer>
 <script type="module" src="${ROOT_PREFIX}assets/js/site.js"></script>
 ${moduleEntry ? `<script type="module">import('${moduleEntry.module}').then(({mount}) => mount('${moduleEntry.id}')).catch(() => { const app = document.getElementById('tool-app'); const message = document.createElement('p'); message.className = 'error-banner'; message.setAttribute('role', 'alert'); message.textContent = 'The tool could not load. Check your connection and refresh this page.'; app.replaceChildren(message); });</script>` : ''}
-<script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/journal/*","/pages/*","/library-sitemap.xml"]}}]},"eagerness":"moderate"}]}</script>
 </body>
 </html>
 `;
@@ -307,7 +307,7 @@ function buildHome() {
 </section>
 
 <section class="section" id="guides">
-  <div class="container"><div class="section-head"><div><h2>Learn practical workflows</h2><p class="section-sub">Examples, checks and guides to help you get more from the tools.</p></div><a class="section-link" href="/guides/">All guides →</a></div>${articleCards(articles.slice(0,6))}</div>
+  <div class="container"><div class="section-head"><div><h2>Learn practical workflows</h2><p class="section-sub">Examples, checks and guides to help you get more from the tools. Browse the <a href="/journal/" rel="noreferrer">Journal</a> and <a href="/pages/" rel="noreferrer">Pages</a> for published editorial content.</p></div><a class="section-link" href="/guides/">All guides →</a></div>${articleCards(articles.slice(0,6))}</div>
 </section>
 
 <section class="section" id="all-tools">
@@ -669,7 +669,7 @@ function buildMeta() {
   write('assets/icons/sprite.svg', `<svg xmlns="http://www.w3.org/2000/svg">${Object.entries(iconBodies).map(([n, b]) => `<symbol id="i-${n}" viewBox="0 0 24 24">${b}</symbol>`).join('')}</svg>\n`);
   // llms.txt — a clean map of the site for AI search/answer engines.
   write('llms.txt', `# ${site.name}\n\n> ${site.description} ${tools.length} tools, free, no sign-up. Most processing is local; optional calculator links contain inputs, YouTube thumbnails load from its CDN, referenced Markdown images may contact their hosts, and user-run code in the HTML, JavaScript and Python playgrounds may contact external services. See the Privacy Policy.\n\n## Categories\n${categories.map((c) => `- [${c.name} tools](${pageUrl(`/categories/${c.id}/`)}): ${c.description}`).join('\n')}\n\n## Tools\n${tools.map((t) => `- [${t.name}](${pageUrl(`/tools/${t.id}/`)}): ${t.blurb}`).join('\n')}\n\n## Guides\n- [Practical guides](${pageUrl('/guides/')})\n${articles.map(a=>`- [${a.title}](${pageUrl(articlePath(a))}): ${a.description}`).join('\n')}\n\n## About this site\n- [About](${pageUrl('/about/')})\n- [Privacy Policy](${pageUrl('/privacy-policy/')})\n- [Terms of Use](${pageUrl('/terms/')})\n`);
-  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pageUrl('/sitemap.xml')}\n`);
+  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pageUrl('/sitemap.xml')}\nSitemap: ${pageUrl('/library-sitemap.xml')}\n`);
   write('manifest.webmanifest', JSON.stringify({
     name: site.name,
     short_name: site.name,

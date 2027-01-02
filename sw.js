@@ -1,6 +1,6 @@
 // Static, same-origin resources only. Never cache tool inputs or uploaded files.
 // No remote scripts: the root service worker must have no third-party code.
-const VERSION = 'iht-v12';
+const VERSION = 'iht-v13';
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const CORE = ['/', '/offline.html', '/assets/css/styles.css', '/assets/js/icons.js',
@@ -30,6 +30,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Published/unpublished content comes from the central public library.
+  // Let normal networking handle these paths, never Cache Storage or an
+  // offline copy that could keep an unpublished article visible.
+  if (/^\/(?:journal|pages)(?:\/|$)/.test(url.pathname) || url.pathname === '/library-sitemap.xml') return;
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {

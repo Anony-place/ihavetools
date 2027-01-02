@@ -110,3 +110,6 @@ jobs:
           CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -n "$CHROMIUM_PATH"
           CHROMIUM_PATH="$CHROMIUM_PATH" node scripts/test-tool-banner-browser.mjs
+
+      - name: Central CMS routing and crawl discovery
+        run: node scripts/test-network-cms.mjs
